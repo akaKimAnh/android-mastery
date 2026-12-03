@@ -1,0 +1,22 @@
+import { useState } from 'react'
+
+const tokens = /("(?:[^"\\]|\\.)*"|\/\/[^\n]*|\b(?:class|data|fun|val|var|return|if|else|when|true|false|null|in|for)\b|\b\d+\b)/g
+
+export function Code({ code, plain = false }: { code: string; plain?: boolean }) {
+  const [status, setStatus] = useState('')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setStatus('Đã sao chép')
+    } catch {
+      setStatus('Hãy chọn và sao chép mã trực tiếp.')
+    }
+  }
+  return <div className="code-block">
+    {!plain && <div className="code-bar"><span>Kotlin</span><button type="button" className="quiet" onClick={() => void copy()}>Sao chép</button></div>}
+    <pre tabIndex={0}><code>{plain ? code : code.split(tokens).map((token, index) =>
+      index % 2 ? <span key={index} className="code-token">{token}</span> : token,
+    )}</code></pre>
+    {status && <span role="status" className="code-status">{status}</span>}
+  </div>
+}

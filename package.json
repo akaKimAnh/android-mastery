@@ -1,0 +1,31 @@
+{
+  "name": "android-mastery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "dev": "vite --configLoader native",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "validate": "node --experimental-strip-types scripts/validate.ts",
+    "test": "node --experimental-strip-types --test --test-isolation=none tests/*.test.ts",
+    "build": "npm run validate -- --complete && vite build --configLoader native && node scripts/precache.mjs",
+    "preview": "vite preview --configLoader native",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "oxlint": "1.89.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.8.3",
+    "vite": "8.3.5"
+  }
+}

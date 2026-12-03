@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Android Mastery",
+  "short_name": "Android Mastery",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f2",
+  "theme_color": "#10231d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

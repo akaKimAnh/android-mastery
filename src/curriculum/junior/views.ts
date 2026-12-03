@@ -1,0 +1,114 @@
+import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
+
+export const views = kotlinLesson({
+  id: 'android-views-recyclerview', topic: 'views', title: 'XML Views, ViewBinding, RecyclerView và measure/layout',
+  level: 2, module: 'Android UI', prerequisites: ['android-components-lifecycle', 'android-viewmodel-saved-state'], minutes: 75,
+  overview: 'Đọc cây View, dùng lifecycle đúng và thiết kế RecyclerView sao cho ViewHolder tái sử dụng vẫn hiển thị dữ liệu chính xác.',
+  assumptions: 'Android project có RecyclerView 1.3.1 và ViewBinding bật qua android.buildFeatures.viewBinding. Ví dụ chỉ rõ cấu trúc resource và host; Kotlin/JVM thích hợp cho kiểm thử logic thuần tách khỏi View.',
+  objectives: ['Hiểu layout params, measure specs và vị trí sau layout.', 'Bind toàn bộ trạng thái một dòng theo item ID.', 'Giữ ViewBinding theo đúng lifecycle và chọn custom view khi cần.'],
+  definitions: [
+    ['LayoutParams và MeasureSpec', 'LayoutParams mô tả yêu cầu của child cho parent. MeasureSpec là constraint kích thước parent truyền khi measure: EXACTLY, AT_MOST hoặc UNSPECIFIED.'],
+    ['ViewBinding', 'Build sinh lớp binding có kiểu từ tệp XML để truy cập các View ID tương ứng.'],
+    ['ViewHolder và adapter', 'RecyclerView tái sử dụng holder/View; adapter tạo và bind dữ liệu. LayoutManager quyết định vị trí và item cần trên viewport.'],
+  ],
+  mechanism: [
+    'Inflater tạo cây View theo XML. Khi LayoutManager/parent inflate row, truyền parent và attachToRoot=false để giữ LayoutParams đúng kiểu mà không gắn view sớm. ViewBinding sinh class theo tên file như item_ticket.xml thành ItemTicketBinding.',
+    'Measure chọn kích thước theo constraints, layout đặt vị trí trong parent, draw vẽ. Custom View phải dùng setMeasuredDimension/resolveSize và tính cả padding khi cần. requestLayout yêu cầu đo/bố trí lại; invalidate yêu cầu vẽ lại khi hình dạng layout không đổi.',
+    'RecyclerView bind holder nhiều lần cho các item khác. Gán lại text, checkbox, trạng thái visibility và listener ở mỗi lượt bind. Listener click nên capture item/ID hiện tại thay vì giữ index ban đầu. Với ListAdapter, ID so identity, fields hiển thị so content. Gửi snapshot list mới thay vì mutate list đã submit.',
+    'Activity có thể giữ binding theo lifetime Activity. Fragment phải tách binding theo view lifecycle, clear ở onDestroyView. Logic lấy data thuộc ViewModel/state owner, adapter chỉ trình bày. Dùng ContentDescription cho icon có nghĩa và kiểm focus/đọc màn hình cho control.',
+  ],
+  examples: [
+    ['ListAdapter bind đủ state', 'Tạo res/layout/item_ticket.xml có root LinearLayout, TextView id ticketTitle và TextView id ticketStatus. Đặt cả hai nằm trong cùng row root. Đổi import binding theo namespace app. Host gán LinearLayoutManager và adapter cho RecyclerView.',
+      `import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import viet.mastery.views.databinding.ItemTicketBinding
+
+data class Ticket(val id: String, val name: String, val sent: Boolean)
+
+class TicketAdapter(private val selected: (String) -> Unit) :
+    ListAdapter<Ticket, TicketAdapter.Holder>(diff) {
+
+    class Holder(val binding: ItemTicketBinding) : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
+        Holder(ItemTicketBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val item = getItem(position)
+        with(holder.binding) {
+            ticketTitle.text = item.name
+            ticketStatus.text = if (item.sent) "Sent" else "Pending"
+            root.setOnClickListener { selected(item.id) }
+        }
+    }
+
+    companion object {
+        val diff = object : DiffUtil.ItemCallback<Ticket>() {
+            override fun areItemsTheSame(old: Ticket, new: Ticket) = old.id == new.id
+            override fun areContentsTheSame(old: Ticket, new: Ticket) = old == new
+        }
+    }
+}`, 'Hai dòng gửi/chưa gửi hiển thị Sent/Pending đúng sau khi cuộn và bind lại. Bấm dòng bất kỳ gửi đúng ID của item đang hiển thị.',
+      'Không giữ position khi click. Cả hai nhánh status đều set lại khi reuse. Tách strings thành resources trong app thực.', 'android'],
+    ['View chọn kích thước trong constraint', 'Thêm SquareBadge vào một layout, test wrap_content và constraint nhỏ hơn kích thước gợi ý.',
+      `import android.content.Context
+import android.util.AttributeSet
+import android.view.View
+
+class SquareBadge(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val desiredPx = (48 * resources.displayMetrics.density + 0.5f).toInt()
+        val width = resolveSize(maxOf(suggestedMinimumWidth, desiredPx + paddingLeft + paddingRight), widthMeasureSpec)
+        val height = resolveSize(maxOf(suggestedMinimumHeight, desiredPx + paddingTop + paddingBottom), heightMeasureSpec)
+        setMeasuredDimension(width, height)
+    }
+}`, 'Nếu parent cho kích thước mong muốn thì view nhận khoảng 48 dp cộng padding. Nếu EXACTLY buộc 60x30 px thì kết quả 60x30 px dù tên chứa Square.',
+      'Constraint cha được ưu tiên; muốn bảo toàn tỷ lệ nội dung trong bounds khác vuông có thể vẽ một hình vuông nhỏ hơn ở giữa bằng onDraw.', 'android'],
+  ],
+  applications: [
+    ['Danh sách dữ liệu thay đổi và cần giữ UI cũ của app', 'RecyclerView + ListAdapter với ID/domain snapshot rõ.', 'Views có lifecycle và imperative binding. Compose LazyColumn phù hợp GUI mới khi team có hạ tầng tương ứng.'],
+    ['Component hình học đặc thù', 'Custom View nếu cần measure/draw chính xác. Tái sử dụng component mặc định nếu đã đáp ứng semantics.', 'Custom view buộc tự xử lý accessibility, input, padding và state.'],
+  ],
+  mistakes: [
+    ['Một dòng đã đọc khiến dòng khác cũng hiện đã đọc khi cuộn.', 'Không bind lại đầy đủ cả hai nhánh state.', 'Đặt mọi thuộc tính biến động ở onBind theo item mới.'],
+    ['Fragment giữ binding sau onDestroyView.', 'Giữ view cũ qua vòng đời fragment instance.', 'Clear binding và chỉ observe khi view owner hoạt động.'],
+  ],
+  practices: ['Kiểm list rỗng, insert/remove và cuộn qua nhiều lượt reuse.', 'Dùng px trong measure callback, chuyển dp bằng density.', 'Dùng semantic label và kiểm kích thước font lớn.'],
+  summary: ['Measure chọn size; layout đặt vị trí.', 'ViewBinding theo view lifecycle.', 'RecyclerView reuse View, nên bind state theo item hiện hành.'],
+  glossary: [['DiffUtil', 'So identity và content của danh sách cũ/mới để suy ra cập nhật.'], ['AT_MOST', 'Constraint cho phép kích thước không vượt quá mức parent cấp.']],
+  references: [['Android RecyclerView', 'https://developer.android.com/develop/ui/views/layout/recyclerview'], ['Android View binding', 'https://developer.android.com/topic/libraries/view-binding'], ['Android Custom view components', 'https://developer.android.com/develop/ui/views/layout/custom-views/custom-components']],
+  exercises: [
+    ['Bind hàng tồn kho theo state', 'Trong app Android thử tạo TextViews bằng host hiện có. Viết bindStock luôn thiết lập hai field, kể cả khi recycled.',
+      'import android.view.View\nimport android.widget.TextView\n\nfun renderStock(name: TextView, label: TextView, inStock: Boolean) {\n    bindStock(name, label, "Notebook", inStock)\n}',
+      'Notebook luôn hiện. Khi inStock=true, label hiện In stock; sau đó inStock=false thì label chuyển GONE.',
+      'fun bindStock(name: TextView, label: TextView, title: String, inStock: Boolean) {\n    name.text = title\n    label.text = if (inStock) "In stock" else ""\n    label.visibility = if (inStock) View.VISIBLE else View.GONE\n}',
+      'Cả visible lẫn gone được gán trực tiếp, không phụ thuộc lượt bind trước.', ['Test false sau true.', 'Test true sau false.', 'Không giữ index.'], 'android'],
+    ['Xác định kích thước đo', 'Trong custom View có desired 80 px, viết measureWidth dùng Android resolveSize. Kiểm EXACTLY 40, AT_MOST 50 và UNSPECIFIED.',
+      'import android.view.View\n\nfun testWidths(): List<Int> = listOf(\n    measureWidth(View.MeasureSpec.makeMeasureSpec(40, View.MeasureSpec.EXACTLY)),\n    measureWidth(View.MeasureSpec.makeMeasureSpec(50, View.MeasureSpec.AT_MOST)),\n    measureWidth(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))\n)',
+      '[40, 50, 80]', 'fun measureWidth(spec: Int): Int = View.resolveSize(80, spec)',
+      'EXACTLY yêu cầu đúng size, AT_MOST cắt theo cap, UNSPECIFIED cho desired.', ['Đúng 3 mode.', 'Không hiểu size là dp trong callback.'], 'android'],
+  ],
+  interviews: [
+    ['Vì sao pin click bằng adapter position dễ lỗi?', 'Vị trí có thể đổi qua cập nhật list. Capture ID hiện bind hoặc lấy bindingAdapterPosition rồi kiểm NO_POSITION đúng lúc.'],
+    ['invalidate và requestLayout khác nhau gì?', 'invalidate yêu cầu vẽ lại; requestLayout yêu cầu pass đo/layout nếu kích thước/vị trí cần đổi.'],
+    ['Khi nào ViewBinding của Fragment phải clear?', 'Ở onDestroyView, vì view lifecycle ngắn hơn instance Fragment.'],
+  ],
+  quiz: [
+    choice('rebind', 'Dòng mới đang unselected, holder cũ selected. Binding cần gì?', 'Gán lại trạng thái ở cả hai nhánh.', [['Set selected = false cho row mới', 'Ghi đè state từ reuse.'], ['Không set vì default View là false', 'Holder cũ có state khác.']], [0], 'single', undefined, true),
+    truth('measure', 'EXACTLY nghĩa là child có thể luôn chọn desired size riêng.', false, 'EXACTLY buộc kích thước trong spec.', 'Desired không override constraint.'),
+    fill('layoutmanager', 'Điền tên thành phần RecyclerView chịu trách nhiệm sắp xếp các item trên màn hình.', 'LayoutManager', 'Adapter cung cấp item, LayoutManager bố trí.'),
+    choice('diff-identity', 'DiffUtil.areItemsTheSame nên dùng gì cho Ticket?', 'Identity cần giữ khi content đổi.', [['id ổn định', 'Row giữ định danh.'], ['Toàn bộ field gồm trạng thái sent', 'Đổi trạng thái có thể bị xem thành item khác.']], [0]),
+    choice('binding-lifecycle', 'Chọn thao tác phù hợp với Fragment binding.', 'Binding gắn view lifecycle.', [['Tạo sau khi tạo view', 'Đúng lifecycle.'], ['Clear onDestroyView', 'Không giữ root cũ.'], ['Giữ tới singleton app', 'Scope sai.']], [0, 1], 'multiple'),
+  ],
+  retry: [
+    choice('retry-position', 'Giữ adapter position lúc bind để click sau insert có ổn không?', 'List có thể đổi trước click.', [['Không, capture ID item đang bind hoặc lấy vị trí hợp lệ lúc click', 'Tránh dùng index cũ.'], ['Có, position không đổi', 'Update có thể dịch item.']], [0], 'single', undefined, true),
+    truth('retry-layout', 'Layout đặt vị trí sau khi kích thước được đo.', true, 'Layout dùng kết quả measure để bố trí.', 'Draw là giai đoạn khác.'),
+    fill('retry-clear', 'Điền callback Fragment để clear view binding.', 'onDestroyView', 'Cuối lifecycle view.'),
+    choice('retry-xml', 'Inflate row từ XML với parent và attach=false có tác dụng gì?', 'Parent cung cấp LayoutParams, adapter gắn row về sau.', [['Giữ LayoutParams đúng và chưa attach', 'Phù hợp holder.'], ['Gắn ngay hai lần', 'attach=false tránh gắn ở inflate.']], [0]),
+    choice('retry-sizing', 'Đổi màu custom View nhưng size/position không đổi, thường gọi gì?', 'Chỉ cần draw lại.', [['invalidate()', 'Yêu cầu vẽ lại.'], ['requestLayout() bắt buộc', 'Không cần đo lại theo ca này.']], [0]),
+  ],
+  cards: [['reuse', 'Vì sao phải bind đủ mọi trạng thái RecyclerView?', 'Holder đã từng hiện item khác, mọi thuộc tính biến động cần cập nhật lại.'], ['binding-owner', 'Clear Fragment binding ở đâu?', 'onDestroyView.']],
+})

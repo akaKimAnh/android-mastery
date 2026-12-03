@@ -1,0 +1,109 @@
+import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
+
+export const dependencyInjection = kotlinLesson({
+  id: 'android-hilt-scopes-components', topic: 'di', title: 'Manual DI, Hilt/Dagger components và scopes',
+  level: 3, module: 'Kiến trúc và kiểm thử', prerequisites: ['android-clean-boundaries', 'android-udf-di'], minutes: 60,
+  overview: 'Nối dependency graph theo lifecycle, giữ quyền chủ động thay implementation và tránh scope sống quá lâu.',
+  assumptions: 'Mẫu Hilt dùng dagger/hilt-android 2.55 với plugin và processor tương ứng. Mẫu manual DI chạy Kotlin/JVM.',
+  objectives: ['Dự đoán instance reuse với component và scope.', 'Tách binding, qualifiers và factory có dependency.', 'Chọn test boundary và phát hiện mismatch scope.'],
+  definitions: [
+    ['Component', 'Graph giữ tập bindings khả dụng theo một owner. Component con có thể thấy bindings từ cha phù hợp; cha không phụ thuộc lifecycle con.'],
+    ['Scope', 'Quyết định tái sử dụng một instance trong một component. Không đổi quyền truy cập hay thread safety.'],
+    ['Qualifier', 'Annotation phân biệt nhiều bindings có cùng kiểu, ví dụ hai HTTP clients có cấu hình khác nhau.'],
+  ],
+  mechanism: [
+    'Manual DI tạo object ở entry/composition root rồi truyền qua constructor. Để tài nguyên dùng chung tồn tại theo app, root giữ instance. Tạo một factory khác theo screen để state không chia sẻ ngoài owner. Dagger làm graph typed và kiểm thiếu/đụng binding ở build.',
+    'Trong Hilt, SingletonComponent sống theo ứng dụng trong process. ActivityRetainedComponent sống qua configuration change của cùng Activity; ActivityComponent thuộc instance cụ thể. ViewModelComponent thuộc từng ViewModel và là con của ActivityRetainedComponent; không thể inject binding chỉ có trong ActivityComponent vào ViewModelComponent.',
+    'Binding không scoped có thể tạo ở mỗi request. @Singleton, @ActivityScoped, @ViewModelScoped tương ứng với component phù hợp; một singleton có thể giữ dependency unscoped mà nó đã nhận, không có nghĩa mọi request đến kiểu đó đều ra cùng instance.',
+    'Dùng @Qualifier khi hai nguồn cùng kiểu khác hợp đồng. Inject bằng chính qualifier ở consumer. Với test, constructor manual dễ thay fake ở unit, @TestInstallIn hoặc test replacement dùng cho integration graph. Không thay concurrency/persistence bằng scope.',
+  ],
+  examples: [
+    ['Manual root giữ một cache chung', 'Hai screens dùng cùng cache nhưng không cùng state riêng.',
+      `class Cache { var writes = 0 }
+class Screen(private val cache: Cache) {
+    var visits = 0
+        private set
+    fun visit() { visits++; cache.writes++ }
+}
+class AppGraph {
+    val cache = Cache()
+    fun screen() = Screen(cache)
+}
+
+fun main() {
+    val graph = AppGraph()
+    val first = graph.screen()
+    val second = graph.screen()
+    first.visit()
+    second.visit()
+    second.visit()
+    println(first.visits)
+    println(graph.cache.writes)
+}`, '1\n3',
+      'Reuse là do owner AppGraph giữ cache. Đây là JVM demo single-thread; không dùng var này làm atomic production.'],
+    ['Hai binding cùng kiểu bằng qualifier', 'Ví dụ thêm vào project Hilt. Inject @CatalogTag vào constructor consumer khi cần label catalog.',
+      `import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
+import javax.inject.Qualifier
+
+@Qualifier annotation class CatalogTag
+@Qualifier annotation class UploadTag
+
+@Module
+@InstallIn(SingletonComponent::class)
+object Labels {
+    @Provides @CatalogTag fun catalog(): String = "Catalog"
+    @Provides @UploadTag fun upload(): String = "Upload"
+}
+
+class CatalogHeader @Inject constructor(@param:CatalogTag private val tag: String) {
+    fun title() = tag
+}`, 'CatalogHeader.title() trả Catalog từ graph đã cấu hình. Consumer yêu cầu String không qualifier sẽ thiếu binding nếu không có binding mặc định.',
+      'Qualifier là một phần của binding key. InstallIn đặt module ở component process-level, còn phương thức trong mẫu không scoped.', 'android'],
+  ],
+  applications: [
+    ['Nhiều ViewModel đều gọi repository', 'Singleton theo process nếu repository có cache/app-level và không giữ Activity. Dependency contextual screen đặt scope riêng.', 'Global cache cần invalidation và kiểm thread-safety; không để scope dài hơn dữ liệu cá nhân.'],
+    ['Hai backend chia sẻ HTTP kiểu giống nhau', 'Qualifier mỗi client/config với tên contract riêng.', 'Thêm qualifier vào mọi injection point liên quan giúp đọc đúng; đôi khi wrapper typed giảm nhầm lẫn hơn.'],
+  ],
+  mistakes: [
+    ['Inject Activity-scoped dependency vào ViewModel sống qua config.', 'Phụ thuộc scope ngắn hơn và cha/con graph không tương thích.', 'Dùng abstraction phù hợp ViewModel hoặc giữ ở Activity.'],
+    ['Gắn @Singleton để sửa race.', 'Scope chỉ reuse, mutable data vẫn có race.', 'Thiết kế atomicity riêng hoặc immutability.'],
+  ],
+  practices: ['Dò owner của dependency trước khi chọn annotation.', 'Giữ composition root và constructor explicit.', 'Test integration graph cho qualifiers và missing bindings quan trọng.'],
+  summary: ['Component quyết định binding khả dụng; scope quyết định reuse.', 'Qualifier phân biệt kiểu trùng. Lifetime consumer không được dựa vào object đã hết scope.'],
+  glossary: [['Binding key', 'Cặp kiểu và qualifier dùng chọn provider.'], ['Composition root', 'Điểm wiring các concrete dependencies vào consumer.']],
+  references: [['Android Hilt components', 'https://dagger.dev/hilt/components.html'], ['Android Dependency injection with Hilt', 'https://developer.android.com/training/dependency-injection/hilt-android']],
+  exercises: [
+    ['Factory tách state giữa hai màn hình', 'Viết Graph có một Source, screen tạo hai owner khác nhưng truyền cùng source.',
+      'class Source\nclass Owner(val source: Source)\n\nfun main() {\n    val graph = Graph()\n    val a = graph.screen()\n    val b = graph.screen()\n    println(a === b)\n    println(a.source === b.source)\n}', 'false\ntrue',
+      'class Graph {\n    private val source = Source()\n    fun screen(): Owner = Owner(source)\n}',
+      'Reuse instance ở root, không tái dùng Owner của màn hình.', ['Hai owner khác.', 'Source cùng định danh.']],
+    ['Adapter inject fake clock', 'Viết Presenter nhận Clock qua constructor và in nhãn dựa vào now. Fake trả 7.',
+      'interface Clock { fun now(): Int }\n\nfun main() {\n    val fake = object : Clock { override fun now() = 7 }\n    println(Presenter(fake).title())\n}', 'Time=7',
+      'class Presenter(private val clock: Clock) {\n    fun title(): String = "Time=" + clock.now()\n}',
+      'Unit test không cần Hilt vì consumer được tạo manual bằng fake.', ['Không tự new clock.', 'Không dùng wall clock thật.']],
+  ],
+  interviews: [
+    ['ActivityRetainedComponent khác ActivityComponent ở đâu?', 'Retained scope giữ qua config, Activity scope theo instance cụ thể.'],
+    ['Qualifier làm gì?', 'Phân biệt bindings cùng kiểu. Injection key gồm qualifier.'],
+    ['Tại sao ViewModel không inject ActivityComponent?', 'Component ViewModel không phải child của ActivityComponent; lifetime ViewModel có thể dài hơn instance Activity.'],
+  ],
+  quiz: [
+    choice('singleton', 'Gắn @Singleton có tự thread-safe cho mutable repository?', 'Reuse không đồng nghĩa đồng bộ.', [['Không', 'Cần thiết kế bảo vệ trạng thái.'], ['Có', 'Scope chỉ quản instance/lifetime.']], [0], 'single', undefined, true),
+    truth('retained', 'ActivityRetainedComponent có thể sống qua configuration change.', true, 'Lifetime retained khác Activity instance.', 'Cùng task màn hình qua rotate giữ owner tương ứng.'),
+    fill('qualifier', 'Điền tên annotation meta không kèm @ phân biệt hai bindings cùng kiểu.', 'Qualifier', 'Một phần của dependency key.'),
+    choice('visibility', 'ViewModel cần binding chỉ có trong ActivityComponent. Nên làm gì?', 'Đặt contract phù hợp và đưa binding vào component khả dụng.', [['Tách interface không giữ Activity', 'Đổi lifecycle theo nhu cầu thực.'], ['Ép inject child scope vào scope không liên quan', 'Graph không hợp lệ.']], [0]),
+    choice('manual', 'Manual DI có thể reuse cùng instance bằng cách nào?', 'Root giữ tài nguyên chung.', [['Giữ một instance và truyền vào nhiều consumer', 'Explicit lifetime.'], ['Mỗi consumer tự new lại', 'Không còn reuse.']], [0]),
+  ],
+  retry: [
+    choice('retry-qualifier', 'Có hai String bindings @Catalog và @Upload. Consumer cần Catalog thì sao?', 'Injection cần qualifier chính xác.', [['Tham số @Catalog', 'Khớp key.'], ['Tham số String không qualifier luôn tự chọn Catalog', 'Không có rule này.']], [0], 'single', undefined, true),
+    truth('retry-child', 'Component cha có thể lấy dependency chỉ được định nghĩa ở component con tùy ý.', false, 'Child thấy parent phù hợp; chiều ngược không bảo đảm.', 'Cha sống lâu hơn con.'),
+    fill('retry-app', 'Điền tên Hilt component app-process-level.', 'SingletonComponent', 'Lifetime theo Application trong process.'),
+    choice('retry-testing', 'Unit test class đã constructor-inject interface nên bắt đầu bằng gì?', 'Tạo class trực tiếp với fake.', [['Manual fake', 'Không cần boot Hilt cho unit.'], ['Bắt buộc Android instrumentation', 'Không cần cho logic JVM thuần.']], [0]),
+    choice('retry-lifetime', 'Object giữ View reference nên sống bao lâu?', 'Không kéo dài quá owner của view.', [['Scope view phù hợp hoặc tránh giữ', 'Reference được nhả theo lifecycle.'], ['SingletonComponent mặc định', 'Giữ view lâu hơn.']], [0]),
+  ],
+  cards: [['lifetime', 'Scope khác component ở đâu?', 'Component xác định graph/lifetime bindings; scope bảo toàn instance trong component tương ứng.'], ['key', 'Binding key gồm gì?', 'Kiểu và qualifier nếu có.']],
+})
