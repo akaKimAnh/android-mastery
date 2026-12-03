@@ -27,7 +27,7 @@ Dùng Cài đặt để tải bản sao JSON hoặc khôi phục. Khôi phục t
 
 ## GitHub Pages
 
-Trong repository đích, chọn **Settings → Pages → Source → GitHub Actions**. Khi đã sẵn sàng xuất bản, chạy thủ công workflow **Android Mastery on Pages** trên nhánh cần phát hành. Workflow kiểm tra và build trước khi upload `dist/` và deploy. Đường dẫn tương đối và URL hash hỗ trợ project site dưới đường dẫn con. [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+Trong repository đích, chọn **Settings → Pages → Source → GitHub Actions**. Mỗi lần push lên `main`, workflow **Android Mastery on Pages** tự kiểm tra, build rồi phát hành `dist/`. Có thể chạy lại thủ công trên `main` từ tab **Actions**. Pull request chạy kiểm tra và build. Đường dẫn tương đối và URL hash hỗ trợ project site dưới đường dẫn con. [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 ## Cấu trúc
 

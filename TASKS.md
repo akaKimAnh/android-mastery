@@ -90,5 +90,10 @@ Mỗi bài công bố cần ID ổn định, cấp/module, prerequisite, thời 
 
 - Chrome và Edge headless không khởi chạy được trong môi trường Windows giới hạn quyền. Còn kiểm tra bàn phím, hiển thị mobile, chấm bài qua UI, ghi và chuyển đổi IndexedDB, sao lưu/khôi phục, tải lại offline sau khi Service Worker sẵn sàng và cập nhật cache trên trình duyệt thật.
 - Còn chạy mẫu Android trong project sạch với đầy đủ code generation và trên thiết bị hoặc emulator hoạt động. Các bài benchmark cần thiết bị thực và kết quả đo riêng.
-- Repository đích là `akaKimAnh/android-mastery`. Lần chạy đầu trên GitHub Actions dừng ở `npm ci` với `Invalid Version:`. Đã bổ sung metadata từ registry npm cho 5 dependency tùy chọn bị thiếu phiên bản trong lockfile, đồng thời đối chiếu các binding Linux x64. Cài mới offline và `npm run check` trên Windows đã qua. Còn đẩy bản sửa và xác nhận lại job build/deploy trên runner Ubuntu.
+- Repository đích là `akaKimAnh/android-mastery`. Lần chạy đầu trên GitHub Actions dừng ở `npm ci` với `Invalid Version:`. Commit `0d1e9ed` bổ sung metadata từ registry npm cho 5 dependency tùy chọn bị thiếu phiên bản trong lockfile. Cài mới offline và `npm run check` trên Windows đã qua. Phiên làm việc chưa kiểm tra được kết quả từ runner Ubuntu.
+
+### Thiết kế giao diện và tự phát hành
+
+- Đã cập nhật trang tổng quan, lộ trình, trang đọc bài và màu giao diện sáng/tối. Chạy lại `npm run check`, render tĩnh 78 route, kiểm tra markup tiến độ và phục vụ đúng 13 tệp precache dưới `/android-mastery/`. Còn kiểm tra bố cục trên trình duyệt thật.
+- Workflow đã cấu hình push lên `main` sẽ chạy build rồi deploy. Kiểm tra YAML, trigger, điều kiện phát hành và liên kết giữa artifact build với job deploy đã qua. Xác nhận deploy thật cần kết nối đến repository GitHub đích.
 

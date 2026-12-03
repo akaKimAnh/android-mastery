@@ -10,8 +10,9 @@ import { AssessmentPage } from './assessment/AssessmentPage.tsx'
 import { Handbook } from './handbook/Handbook.tsx'
 
 const nav = [
-  ['/', 'Tổng quan'], ['/roadmap', 'Lộ trình'], ['/review', 'Ôn tập'],
-  ['/assessment', 'Kiểm tra'], ['/interview', 'Phỏng vấn'], ['/handbook', 'Handbook'], ['/settings', 'Cài đặt'],
+  ['/', 'Tổng quan', '⌂'], ['/roadmap', 'Lộ trình', '▤'], ['/review', 'Ôn tập', '↻'],
+  ['/assessment', 'Kiểm tra', '✓'], ['/interview', 'Phỏng vấn', '◫'], ['/handbook', 'Handbook', '▱'],
+  ['/settings', 'Cài đặt', '⚙'],
 ] as const
 const allCards = lessons.flatMap(lesson => lesson.cards.map(card => ({
   ...card, lessonId: lesson.id, lessonTitle: lesson.title, key: cardKey(lesson.id, card.id),
@@ -36,53 +37,70 @@ function currentDue(progress: Progress) {
 function Dashboard({ progress }: { progress: Progress }) {
   const mastered = new Set(progress.attempts.filter(item => item.mastered).map(item => item.lessonId))
   const next = lessons.find(lesson => !mastered.has(lesson.id))
+  const due = currentDue(progress).length
   const weak = progress.attempts.filter((attempt, index) =>
     !attempt.mastered && !progress.attempts.slice(index + 1).some(later => later.lessonId === attempt.lessonId))
   return <>
     <header className="hero">
-      <p className="eyebrow">Lộ trình tự học Android</p>
-      <h1>Tự học Android<br />từ Foundation đến Expert</h1>
-      <p>{next ? `Bài tiếp theo · ${next.title} · ${next.minutes} phút` : 'Bạn đã đạt mastery ở các bài đã xuất bản.'}</p>
-      <a className="button" href={next ? `#/lesson/${next.id}` : '#/review'}>{next ? 'Vào bài học' : 'Mở lịch ôn'}</a>
+      <div className="hero-copy">
+        <h1>Tự học Android<span>Từ Foundation đến Expert</span></h1>
+        <p>Luyện Kotlin, xây dựng ứng dụng và học cách thiết kế hệ thống Android qua ví dụ, bài tập và ôn tập.</p>
+        <div className="hero-actions">
+          <a className="button" href={next ? `#/lesson/${next.id}` : '#/review'}>{next ? 'Vào bài học' : 'Mở lịch ôn'} <span aria-hidden="true">→</span></a>
+          <a className="button hero-secondary" href="#/roadmap">Xem lộ trình</a>
+        </div>
+      </div>
+      <div className="hero-preview">
+        <div className="next-card">
+          <p className="eyebrow">{next ? 'Bài tiếp theo' : 'Tiến độ học'}</p>
+          <h2>{next?.title ?? 'Đã đạt mastery toàn bộ'}</h2>
+          {next && <p>{roadmap[next.level].title} · {next.minutes} phút</p>}
+          <progress className="progress-meter" aria-label="Tiến độ toàn bộ giáo trình" value={mastered.size} max={lessons.length} />
+          <p className="next-caption">{mastered.size}/{lessons.length} bài đã đạt mastery</p>
+        </div>
+      </div>
     </header>
-    <div className="stats">
-      <div className="panel"><strong>{mastered.size}/{lessons.length}</strong><span>Bài đã đạt mastery</span></div>
-      <div className="panel"><strong>{progress.attempts.length}</strong><span>Lần làm quiz</span></div>
-      <div className="panel"><strong>{currentDue(progress).length}</strong><span>Thẻ đến hạn</span></div>
+    <div className="stats" role="group" aria-label="Thống kê học tập">
+      <a className="panel stat" href="#/roadmap"><span className="stat-icon" aria-hidden="true">▤</span><span>Bài đã đạt mastery <strong>{mastered.size}<small>/{lessons.length}</small></strong></span></a>
+      <div className="panel stat"><span className="stat-icon" aria-hidden="true">✓</span><span>Lần làm quiz <strong>{progress.attempts.length}</strong></span></div>
+      <a className="panel stat" href="#/review"><span className="stat-icon" aria-hidden="true">↻</span><span>Thẻ đến hạn <strong>{due}</strong></span></a>
     </div>
     <div className="dashboard-grid">
       <section className="panel dashboard-section">
-        <h2>Tiến độ theo cấp</h2>
-        <ul className="plain-list">{roadmap.map((level, index) => {
+        <div className="section-heading"><h2>Tiến độ theo cấp</h2><a href="#/roadmap">Lộ trình <span aria-hidden="true">→</span></a></div>
+        <ol className="level-progress">{roadmap.map((level, index) => {
           const available = lessons.filter(lesson => lesson.level === index)
           const done = available.filter(lesson => mastered.has(lesson.id)).length
           const modules = new Set(available.map(lesson => lesson.module))
           return <li key={level.title}>
-            <div><a href={`#/roadmap/${index}`}>{level.title}</a>
-              {[...modules].map(name => {
-                const items = available.filter(lesson => lesson.module === name)
-                return <div className="muted" key={name}>
-                  {name} · {items.filter(lesson => mastered.has(lesson.id)).length}/{items.length}
-                </div>
-              })}
+            <span className="level-index" aria-hidden="true">L{index}</span>
+            <div className="level-progress-content">
+              <div className="level-progress-title"><a href={`#/roadmap/${index}`}>{level.title}</a><span>{done}/{available.length} bài</span></div>
+              <progress className="progress-meter" aria-label={`Tiến độ ${level.title}`} value={done} max={available.length || 1} />
+              <details>
+                <summary>Tiến độ theo module</summary>
+                <ul>{[...modules].map(name => {
+                  const items = available.filter(lesson => lesson.module === name)
+                  return <li key={name}>{name} · {items.filter(lesson => mastered.has(lesson.id)).length}/{items.length}</li>
+                })}</ul>
+              </details>
             </div>
-            <span>{available.length ? `${done}/${available.length}` : 'Chưa có bài'}</span>
           </li>
-        })}</ul>
+        })}</ol>
       </section>
       <div className="dashboard-stack">
         <section className="panel dashboard-section">
           <h2>Kết quả gần đây</h2>
           {progress.attempts.length ? <ul className="plain-list">{progress.attempts.slice(-5).reverse().map(item =>
             <li key={item.id}><a href={`#/lesson/${item.lessonId}`}>{lessonsById.get(item.lessonId)?.title ?? item.lessonId}</a><strong>{Math.round(item.score)}%</strong></li>,
-          )}</ul> : <p>Điểm sẽ xuất hiện sau khi bạn hoàn thành quiz.</p>}
+          )}</ul> : <p className="empty-state">Điểm sẽ xuất hiện sau khi bạn hoàn thành quiz.</p>}
         </section>
         <section className="panel dashboard-section">
           <h2>Chủ đề cần xem lại</h2>
           {weak.length ? <ul className="plain-list">{weak.map(item => <li key={item.id}>
             <a href={`#/lesson/${item.lessonId}`}>{lessonsById.get(item.lessonId)?.title ?? item.lessonId}</a>
             <span>{item.mistakes.length} câu sai</span>
-          </li>)}</ul> : <p>Chưa có chủ đề từ lần làm gần nhất cần xem lại.</p>}
+          </li>)}</ul> : <p className="empty-state">Chưa có chủ đề từ lần làm gần nhất cần xem lại.</p>}
         </section>
       </div>
     </div>
@@ -100,25 +118,30 @@ function Roadmap({ level, progress }: { level: string; progress: Progress }) {
     return topics.length ? [{ ...item, index, topics }] : []
   })
   return <>
-    <h1>Lộ trình học</h1>
-    <p className="lead">Chọn cấp hoặc tìm một chủ đề. Các bài đã xuất bản có thể mở trực tiếp.</p>
+    <header className="page-intro">
+      <h1>Lộ trình học</h1>
+      <p className="lead">Chọn cấp hoặc tìm một chủ đề để học.</p>
+    </header>
     <div className="filters panel">
-      <label>Tìm chủ đề<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <label>Tìm chủ đề<input type="search" placeholder="Ví dụ Flow hoặc Compose" value={query} onChange={event => setQuery(event.target.value)} /></label>
       <label>Cấp học<select value={filter} onChange={event => setFilter(event.target.value)}>
         <option value="">Tất cả cấp</option>{roadmap.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}
       </select></label>
       <label className="option"><input type="checkbox" checked={published} onChange={event => setPublished(event.target.checked)} /> Chỉ bài đã xuất bản</label>
     </div>
     {matched.length ? matched.map(item => <section className="panel level-list" key={item.title}>
-      <h2>{item.title}</h2><p>{item.outcome}</p>
-      <ul className="plain-list">
-        {item.topics.map(([id, name]) => <li key={id}>
-          {lessonsByTopic.get(id)?.map(lesson => <div className="topic" key={lesson.id}>
-            <a href={`#/lesson/${lesson.id}`}>{lesson.title}</a>
-            <span>{progress.attempts.some(attempt => attempt.lessonId === lesson.id && attempt.mastered) ? 'Đạt mastery' : progress.lessons[lesson.id] ? 'Đang học' : 'Có thể học'}</span>
-            {lesson.prerequisites.length > 0 && <small>Tiên quyết: {lesson.prerequisites.map(key => lessonsById.get(key)?.title).join(', ')}</small>}
-          </div>) ?? <><span>{name}</span><span className="muted">Chưa xuất bản</span></>}
-        </li>)}
+      <header className="level-header"><span className="level-index" aria-hidden="true">L{item.index}</span><div><h2>{item.title}</h2><p>{item.outcome}</p></div></header>
+      <ul className="lesson-list">
+        {item.topics.flatMap(([id, name]) => lessonsByTopic.get(id)?.map(lesson => {
+          const mastered = progress.attempts.some(attempt => attempt.lessonId === lesson.id && attempt.mastered)
+          const visited = !!progress.lessons[lesson.id]
+          return <li className="topic" key={lesson.id}>
+            <div><a href={`#/lesson/${lesson.id}`}>{lesson.title}</a>
+              {lesson.prerequisites.length > 0 && <small>Tiên quyết: {lesson.prerequisites.map(key => lessonsById.get(key)?.title).join(', ')}</small>}
+            </div>
+            <span className={mastered ? 'lesson-status achieved' : 'lesson-status'}>{mastered ? 'Đạt mastery' : visited ? 'Đang học' : `${lesson.minutes} phút`}</span>
+          </li>
+        }) ?? [<li className="topic" key={id}><span>{name}</span><span className="lesson-status">Chưa xuất bản</span></li>])}
       </ul>
     </section>) : <p>Không tìm thấy chủ đề phù hợp.</p>}
   </>
@@ -326,9 +349,9 @@ export function App() {
   return <>
     <a className="skip" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus() }}>Bỏ qua điều hướng</a>
     <aside className="sidebar">
-      <a className="brand" href="#/"><span aria-hidden="true">A</span> Android Mastery</a>
-      <nav aria-label="Điều hướng chính">{nav.map(([path, label]) => <a key={path} href={`#${path}`}
-        aria-current={page === path || (path === '/roadmap' && ['roadmap', 'lesson'].includes(view)) ? 'page' : undefined}>{label}</a>)}</nav>
+      <a className="brand" href="#/"><span className="brand-mark" aria-hidden="true">A</span> Android Mastery</a>
+      <nav aria-label="Điều hướng chính">{nav.map(([path, label, icon]) => <a key={path} href={`#${path}`}
+        aria-current={page === path || (path === '/roadmap' && ['roadmap', 'lesson'].includes(view)) ? 'page' : undefined}><span aria-hidden="true">{icon}</span>{label}</a>)}</nav>
       <div className="offline" role="status">{offline}{update && <button onClick={update}>Cập nhật</button>}</div>
     </aside>
     <main id="main" tabIndex={-1}>
