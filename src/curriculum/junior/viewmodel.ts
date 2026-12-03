@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const viewModel = kotlinLesson({
   id: 'android-viewmodel-saved-state', topic: 'process-death', title: 'ViewModel, SavedStateHandle và process death',
   level: 2, module: 'Trạng thái màn hình', prerequisites: ['android-flow-hot-lifecycle', 'android-components-lifecycle'], minutes: 60,
-  overview: 'Chọn đúng nơi giữ state theo tình huống xoay máy, bỏ màn hình, hệ thống thu hồi process hoặc mở lại ứng dụng.',
+  overview: 'Chọn nơi giữ trạng thái tùy trường hợp: xoay màn hình, rời màn hình, Android tạo lại tiến trình hoặc người dùng mở lại ứng dụng.',
   assumptions: 'Các ví dụ cần AndroidX Lifecycle 2.9.4. Khởi tạo ViewModel qua owner có SavedStateRegistry và factory hỗ trợ SavedStateHandle; ví dụ unit cần dependency Lifecycle và kotlinx-coroutines.',
   objectives: ['So configuration change và process recreation.', 'Phân biệt state tái tạo, dữ liệu bền vững và nội dung có thể tải lại.', 'Dùng SavedStateHandle giữ ID/filter nhỏ và kiểm ca restore.'],
   definitions: [
@@ -12,10 +12,10 @@ export const viewModel = kotlinLesson({
     ['Process death', 'Tiến trình app kết thúc và mọi object trong RAM mất. Khi Android tái tạo task/back stack phù hợp, state đã ghi nhận có thể phục hồi.'],
   ],
   mechanism: [
-    'Khi Activity được tái tạo vì configuration change, ViewModel thuộc store được giữ qua sự thay instance nếu scope còn. Khi destination bị pop hoặc owner kết thúc, ViewModel có thể bị clear. Khi process chết, không còn instance ViewModel; owner mới tạo lại với state hợp lệ được hệ thống cung cấp.',
+    'Khi Activity được tái tạo vì configuration change, ViewModel thuộc store được giữ qua sự thay instance nếu scope còn. Khi destination bị pop hoặc owner kết thúc, ViewModel có thể bị clear. Khi tiến trình bị kết thúc, không còn instance ViewModel; owner mới tạo lại với state hợp lệ được hệ thống cung cấp.',
     'Giữ search query, tab hoặc ID bản ghi trong SavedStateHandle. Tạo lại UI state từ thông tin tối thiểu và repository. Không lưu hình bitmap, list hàng nghìn mục, network response lớn hoặc View. State bền vững của người dùng ghi Room/DataStore/file theo nghiệp vụ.',
     'Saved state gắn với back stack/task và thời điểm owner lưu state. Không cam kết phục hồi sau mọi thao tác, chẳng hạn force-stop, xóa task, hoặc khởi chạy độc lập mới. Test riêng rotate và hệ thống tái tạo process ở task được giữ.',
-    'viewModelScope bị hủy khi ViewModel clear. Process death không bảo đảm cleanup callback. Chọn work bền vững nếu hợp đồng yêu cầu tiếp tục khi app không hiện. ViewModel nên giữ state và dependency theo scope thay vì giữ Activity context/View.',
+    'viewModelScope bị hủy khi ViewModel clear. Process death không bảo đảm cleanup callback. Chọn work bền vững nếu hợp đồng yêu cầu tiếp tục khi ứng dụng không hiện. ViewModel nên giữ state và dependency theo scope thay vì giữ Activity context/View.',
   ],
   examples: [
     ['Tạo query từ handle', 'Thêm vào app Android dùng Lifecycle ViewModel và SavedStateHandle. Tạo từ Activity hoặc Fragment có default factory hỗ trợ handle.',
@@ -58,12 +58,12 @@ class SelectionModel(
     ['Bản nháp người dùng muốn mở sau vài ngày', 'Lưu vào local persistence theo hành vi sản phẩm, dùng saved state để nhớ ID/dữ liệu tạm nhỏ.', 'Persistence cần schema/điều kiện xóa và chính sách quyền riêng tư. Saved state đơn giản cho trạng thái ngắn hạn.'],
   ],
   mistakes: [
-    ['Nói ViewModel sống qua process death.', 'Nhầm rotate với việc toàn bộ RAM mất.', 'Test hai tình huống riêng và khởi tạo model mới từ handle có dữ liệu.'],
+    ['Nói ViewModel sống sau khi tiến trình bị kết thúc rồi được tạo lại.', 'Nhầm rotate với việc toàn bộ RAM mất.', 'Test hai tình huống riêng và khởi tạo model mới từ handle có dữ liệu.'],
     ['Giữ View trong ViewModel để cập nhật khi có kết quả.', 'View lifecycle ngắn hơn ViewModel.', 'Công bố state và collect ở UI lifecycle.'],
   ],
   practices: ['Định danh owner ViewModel trước khi chọn scope.', 'Phân loại mỗi field state theo thời gian cần tồn tại.', 'Test restored ID, thiếu ID và bản ghi bị xóa.'],
   summary: ['ViewModel giữ state qua config theo owner; process death tạo instance mới.', 'SavedStateHandle giữ input nhỏ để tái tạo. Persistence giữ dữ liệu người dùng.'],
-  glossary: [['Config recreation', 'Tái tạo UI cùng process khi cấu hình đổi, ví dụ rotate.'], ['Restoration', 'Dựng lại trạng thái từ DTO nhỏ hoặc local source khi không còn object cũ.']],
+  glossary: [['Config recreation', 'Tái tạo UI cùng process khi cấu hình đổi, ví dụ rotate.'], ['Restoration', 'Dựng lại trạng thái từ DTO nhỏ hoặc local source khi không còn đối tượng cũ.']],
   references: [['Android ViewModel overview', 'https://developer.android.com/topic/libraries/architecture/viewmodel'], ['Android Saved State module for ViewModel', 'https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-savedstate']],
   exercises: [
     ['Phục hồi tab đang chọn', 'Trong unit test của module Android, tạo SavedStateHandle với tab=2, truyền vào TabsModel rồi chọn tab 1. Viết class theo lời giải và quan sát giá trị.',
@@ -76,23 +76,23 @@ class SelectionModel(
       'Handle giữ ID chứ không giữ toàn bộ nội dung. Đưa dữ liệu bền vững vào repository thật khi triển khai.', ['ID restore đọc đúng.', 'No-ID không gọi nguồn đọc.', 'ID không tồn tại trả null.'], 'android'],
   ],
   interviews: [
-    ['ViewModel còn sống khi hệ thống giết process không?', 'Không. Có thể tạo instance mới và tái tạo từ saved state và persistence.'],
+    ['ViewModel còn sống khi hệ thống kết thúc tiến trình không?', 'Không. Có thể tạo instance mới và tái tạo từ saved state và persistence.'],
     ['Khi nào SavedStateHandle phù hợp hơn Room?', 'State UI nhỏ cần tái tạo, gắn với back stack. Room phù hợp dữ liệu bền vững có query và migration.'],
     ['Test ViewModel restore bằng cách nào?', 'Unit test khởi tạo instance mới với handle có key cũ; thêm test hệ thống để kiểm behavior thật của task/process.'],
   ],
   quiz: [
-    choice('process', 'Sau process death, object ViewModel cũ thế nào?', 'Mọi RAM của tiến trình cũ mất.', [['Không còn; tạo object mới', 'Tái tạo từ nguồn khác.'], ['Giữ nguyên instance như khi rotate', 'Nhầm hai phạm vi.']], [0], 'single', undefined, true),
-    truth('handle-db', 'SavedStateHandle phù hợp thay database lưu ghi chú dài hạn.', false, 'Handle cho state nhỏ, gắn restoration.', 'Ghi chú cần storage bền vững.'),
-    fill('scope', 'Điền tên scope coroutine mặc định thuộc ViewModel.', 'viewModelScope', 'Scope được hủy khi ViewModel bị clear.'),
-    choice('id', 'Khôi phục chi tiết từ bản ghi đã lưu: giữ gì trong handle?', 'Giữ ID tối thiểu.', [['ID bản ghi', 'Tải lại nội dung từ repository.'], ['Bitmap và toàn bộ danh sách', 'Quá lớn cho mục tiêu.']], [0]),
-    choice('owner', 'Chọn các trường hợp không nên suy rằng ViewModel cũ vẫn tồn tại.', 'Ownership stop hoặc cả process kết thúc.', [['Destination bị pop khỏi back stack', 'Owner có thể bị giải phóng.'], ['Hệ thống giết process', 'RAM mất.'], ['Mọi recomposition của Compose', 'Recomposition không đổi store tự động.']], [0, 1], 'multiple'),
+    choice('process', 'Sau khi hệ thống kết thúc tiến trình ứng dụng và tạo tiến trình mới, `ViewModel` cũ còn tồn tại không?', 'Mọi RAM của tiến trình cũ mất.', [['Không còn; tạo object mới', 'Tái tạo từ nguồn khác.'], ['Giữ nguyên instance như khi xoay màn hình', 'Nhầm hai phạm vi.']], [0], 'single', undefined, true),
+    truth('handle-db', 'Nên dùng `SavedStateHandle` thay cơ sở dữ liệu để lưu ghi chú lâu dài.', false, 'Handle cho state nhỏ, gắn restoration.', 'Ghi chú cần storage bền vững.'),
+    fill('scope', 'Phạm vi coroutine nào có sẵn trên `ViewModel` và bị hủy khi `ViewModel` được giải phóng?', 'viewModelScope', 'Scope được hủy khi ViewModel bị clear.'),
+    choice('id', 'Bạn muốn khôi phục màn hình chi tiết từ dữ liệu đã lưu trong cơ sở dữ liệu. Nên giữ thông tin nào trong `SavedStateHandle`?', 'Giữ ID tối thiểu.', [['ID bản ghi', 'Tải lại nội dung từ repository.'], ['Bitmap và toàn bộ danh sách', 'Quá lớn cho mục tiêu.']], [0]),
+    choice('owner', 'Trong những tình huống nào bạn không thể tiếp tục dùng `ViewModel` cũ của màn hình?', 'Ownership stop hoặc cả process kết thúc.', [['Destination bị pop khỏi back stack', 'Owner có thể bị giải phóng.'], ['Hệ thống kết thúc tiến trình', 'RAM mất.'], ['Mọi recomposition của Compose', 'Recomposition không đổi store tự động.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-rotate', 'Khi rotate và owner store vẫn còn, điều gì phù hợp?', 'ViewModel có thể được giữ trong store qua config.', [['UI instance mới lấy lại ViewModel', 'State owner giữ qua recreation.'], ['Toàn bộ process chắc chắn chết', 'Không phải contract rotate.']], [0], 'single', undefined, true),
-    truth('retry-force', 'SavedStateHandle cam kết phục hồi mọi lần force-stop.', false, 'Task và saved state contract có giới hạn.', 'Dữ liệu dài hạn phải lưu bền.'),
-    fill('retry-api', 'Điền kiểu AndroidX key-value phục hồi state dùng với ViewModel.', 'SavedStateHandle', 'Dùng cho state nhỏ để dựng lại UI.'),
-    choice('retry-view', 'ViewModel có nên sở hữu trực tiếp View?', 'View sống ngắn hơn model.', [['Không, công bố state', 'UI collect theo lifecycle.'], ['Có, để sửa View từ background', 'Leak và vi phạm UI thread.']], [0]),
-    choice('retry-missing', 'ID phục hồi nhưng bản ghi đã bị xóa, xử lý nào phù hợp?', 'State phục hồi không bảo đảm data cũ còn nguyên.', [['Hiển thị chưa có hoặc đã xóa và thoát có kiểm soát', 'Contract phục hồi an toàn.'], ['Force unwrap record', 'Có thể crash khi state cũ.']], [0]),
+    choice('retry-rotate', 'Khi xoay màn hình, `Activity` được tạo lại nhưng `ViewModelStore` tương ứng vẫn được giữ. Điều gì xảy ra với `ViewModel`?', 'ViewModel có thể được giữ trong store qua config.', [['UI instance mới lấy lại ViewModel', 'State owner giữ qua recreation.'], ['Toàn bộ process chắc chắn chết', 'Không phải contract rotate.']], [0], 'single', undefined, true),
+    truth('retry-force', '`SavedStateHandle` bảo đảm khôi phục dữ liệu sau mọi lần buộc dừng ứng dụng (force stop).', false, 'Task và saved state contract có giới hạn.', 'Dữ liệu dài hạn phải lưu bền.'),
+    fill('retry-api', 'Kiểu nào trong AndroidX cho phép `ViewModel` đọc và ghi dữ liệu khôi phục theo cặp khóa và giá trị?', 'SavedStateHandle', 'Dùng cho state nhỏ để dựng lại UI.'),
+    choice('retry-view', 'Một `ViewModel` có nên giữ trực tiếp tham chiếu tới View của màn hình không?', 'View sống ngắn hơn model.', [['Không, công bố state', 'UI collect theo lifecycle.'], ['Có, để sửa View từ background', 'Leak và vi phạm UI thread.']], [0]),
+    choice('retry-missing', 'Ứng dụng khôi phục được ID, nhưng bạn tra cơ sở dữ liệu và thấy bản ghi đã bị xóa. Màn hình nên xử lý thế nào?', 'State phục hồi không bảo đảm data cũ còn nguyên.', [['Hiển thị chưa có hoặc đã xóa và thoát có kiểm soát', 'Contract phục hồi an toàn.'], ['Force unwrap record', 'Có thể crash khi state cũ.']], [0]),
   ],
   cards: [['lifetime', 'Rotate và process death khác nhau ở ViewModel?', 'Rotate có thể giữ store, death luôn mất instance.'], ['state-split', 'Dữ liệu nào nên đưa vào SavedStateHandle?', 'ID, query, tab nhỏ dùng tái tạo; dữ liệu nghiệp vụ lưu persistence.']],
 })

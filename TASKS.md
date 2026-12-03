@@ -97,3 +97,9 @@ Mỗi bài công bố cần ID ổn định, cấp/module, prerequisite, thời 
 - Đã cập nhật trang tổng quan, lộ trình, trang đọc bài và màu giao diện sáng/tối. Chạy lại `npm run check`, render tĩnh 78 route, kiểm tra markup tiến độ và phục vụ đúng 13 tệp precache dưới `/android-mastery/`. Còn kiểm tra bố cục trên trình duyệt thật.
 - Workflow đã cấu hình push lên `main` sẽ chạy build rồi deploy. Kiểm tra YAML, trigger, điều kiện phát hành và liên kết giữa artifact build với job deploy đã qua. Xác nhận deploy thật cần kết nối đến repository GitHub đích.
 
+### Rà tiếng Việt trong bài học và bài kiểm tra
+
+- Đã rà 640 câu trong hai bộ đề của 64 bài, chỉnh lời dẫn của 614 câu và bổ sung cách viết được chấp nhận cho 76 câu điền. Rà thêm phần giới thiệu bài, thuật ngữ nền tảng, lời giải, phương án lựa chọn, nhãn giao diện và Sổ tay Android. Giao diện ghi rõ câu cần đúng để qua bài và hiện đáp án mẫu của câu điền sau khi chấm.
+- Đã đối chiếu ID, khóa trắc nghiệm, mã ví dụ, mã bài tập và đáp án điền cũ với bản trước. Kotlin/JVM chạy 27 đoạn mã dự đoán kết quả, tất cả khớp với đáp án. `npm run check` qua 12 unit test và production build. Đã render tĩnh 78 route, kiểm tra định dạng mã trong câu hỏi, nhãn loại câu và 13 tệp precache dưới `/android-mastery/`.
+- Bản sửa đang ở workspace. Chưa kiểm thử thao tác qua trình duyệt thật hoặc xác nhận bản sửa trên GitHub Pages.
+

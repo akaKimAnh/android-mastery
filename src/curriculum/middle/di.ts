@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const dependencyInjection = kotlinLesson({
   id: 'android-hilt-scopes-components', topic: 'di', title: 'Manual DI, Hilt/Dagger components và scopes',
   level: 3, module: 'Kiến trúc và kiểm thử', prerequisites: ['android-clean-boundaries', 'android-udf-di'], minutes: 60,
-  overview: 'Nối dependency graph theo lifecycle, giữ quyền chủ động thay implementation và tránh scope sống quá lâu.',
+  overview: 'Cung cấp dependency ở phạm vi phù hợp với vòng đời của nó. Giữ khả năng thay lớp triển khai và tránh giữ đối tượng đã hết vòng đời.',
   assumptions: 'Mẫu Hilt dùng dagger/hilt-android 2.55 với plugin và processor tương ứng. Mẫu manual DI chạy Kotlin/JVM.',
   objectives: ['Dự đoán instance reuse với component và scope.', 'Tách binding, qualifiers và factory có dependency.', 'Chọn test boundary và phát hiện mismatch scope.'],
   definitions: [
@@ -92,18 +92,18 @@ class CatalogHeader @Inject constructor(@param:CatalogTag private val tag: Strin
     ['Tại sao ViewModel không inject ActivityComponent?', 'Component ViewModel không phải child của ActivityComponent; lifetime ViewModel có thể dài hơn instance Activity.'],
   ],
   quiz: [
-    choice('singleton', 'Gắn @Singleton có tự thread-safe cho mutable repository?', 'Reuse không đồng nghĩa đồng bộ.', [['Không', 'Cần thiết kế bảo vệ trạng thái.'], ['Có', 'Scope chỉ quản instance/lifetime.']], [0], 'single', undefined, true),
-    truth('retained', 'ActivityRetainedComponent có thể sống qua configuration change.', true, 'Lifetime retained khác Activity instance.', 'Cùng task màn hình qua rotate giữ owner tương ứng.'),
-    fill('qualifier', 'Điền tên annotation meta không kèm @ phân biệt hai bindings cùng kiểu.', 'Qualifier', 'Một phần của dependency key.'),
-    choice('visibility', 'ViewModel cần binding chỉ có trong ActivityComponent. Nên làm gì?', 'Đặt contract phù hợp và đưa binding vào component khả dụng.', [['Tách interface không giữ Activity', 'Đổi lifecycle theo nhu cầu thực.'], ['Ép inject child scope vào scope không liên quan', 'Graph không hợp lệ.']], [0]),
-    choice('manual', 'Manual DI có thể reuse cùng instance bằng cách nào?', 'Root giữ tài nguyên chung.', [['Giữ một instance và truyền vào nhiều consumer', 'Explicit lifetime.'], ['Mỗi consumer tự new lại', 'Không còn reuse.']], [0]),
+    choice('singleton', 'Gắn `@Singleton` có tự làm một repository có thể sửa trở nên an toàn khi nhiều luồng cùng cập nhật không?', 'Reuse không đồng nghĩa đồng bộ.', [['Không', 'Cần thiết kế bảo vệ trạng thái.'], ['Có', 'Scope chỉ quản instance/lifetime.']], [0], 'single', undefined, true),
+    truth('retained', '`ActivityRetainedComponent` có thể tồn tại qua thay đổi cấu hình làm `Activity` được tạo lại.', true, 'Lifetime retained khác Activity instance.', 'Cùng task màn hình qua rotate giữ owner tương ứng.'),
+    fill('qualifier', 'Dùng meta-annotation nào để tạo annotation phân biệt hai dependency cùng kiểu trong Hilt/Dagger? Nhập tên, có thể kèm `@`.', ['Qualifier', '@Qualifier'], 'Qualifier là một phần của khóa dùng để xác định dependency.'),
+    choice('visibility', 'Một ViewModel cần dữ liệu từ dependency hiện chỉ được cung cấp trong `ActivityComponent` và có thể giữ `Activity`. Nên thiết kế lại thế nào?', 'Đặt contract phù hợp và đưa binding vào component khả dụng.', [['Đưa phần logic cần dùng sang dependency phù hợp với vòng đời của ViewModel, không giữ Activity', 'Đổi lifecycle theo nhu cầu thực.'], ['Buộc ViewModel lấy dependency trực tiếp từ ActivityComponent', 'Graph không hợp lệ.']], [0]),
+    choice('manual', 'Khi tự truyền dependency không qua framework DI, cách nào giúp nhiều lớp dùng cùng một đối tượng?', 'Root giữ tài nguyên chung.', [['Giữ một instance và truyền vào nhiều consumer', 'Explicit lifetime.'], ['Mỗi consumer tự new lại', 'Không còn reuse.']], [0]),
   ],
   retry: [
-    choice('retry-qualifier', 'Có hai String bindings @Catalog và @Upload. Consumer cần Catalog thì sao?', 'Injection cần qualifier chính xác.', [['Tham số @Catalog', 'Khớp key.'], ['Tham số String không qualifier luôn tự chọn Catalog', 'Không có rule này.']], [0], 'single', undefined, true),
-    truth('retry-child', 'Component cha có thể lấy dependency chỉ được định nghĩa ở component con tùy ý.', false, 'Child thấy parent phù hợp; chiều ngược không bảo đảm.', 'Cha sống lâu hơn con.'),
-    fill('retry-app', 'Điền tên Hilt component app-process-level.', 'SingletonComponent', 'Lifetime theo Application trong process.'),
-    choice('retry-testing', 'Unit test class đã constructor-inject interface nên bắt đầu bằng gì?', 'Tạo class trực tiếp với fake.', [['Manual fake', 'Không cần boot Hilt cho unit.'], ['Bắt buộc Android instrumentation', 'Không cần cho logic JVM thuần.']], [0]),
-    choice('retry-lifetime', 'Object giữ View reference nên sống bao lâu?', 'Không kéo dài quá owner của view.', [['Scope view phù hợp hoặc tránh giữ', 'Reference được nhả theo lifecycle.'], ['SingletonComponent mặc định', 'Giữ view lâu hơn.']], [0]),
+    choice('retry-qualifier', 'Có hai giá trị `String` được phân biệt bằng `@Catalog` và `@Upload`. Nếu một lớp cần giá trị Catalog, phải khai báo tham số ra sao?', 'Injection cần qualifier chính xác.', [['Tham số @Catalog', 'Khớp key.'], ['Tham số String không qualifier luôn tự chọn Catalog', 'Không có rule này.']], [0], 'single', undefined, true),
+    truth('retry-child', 'Component cha có thể tùy ý lấy dependency chỉ được khai báo ở component con.', false, 'Child thấy parent phù hợp; chiều ngược không bảo đảm.', 'Cha sống lâu hơn con.'),
+    fill('retry-app', 'Hilt dùng component nào cho các dependency có vòng đời gắn với `Application` trong một tiến trình?', 'SingletonComponent', 'Lifetime theo Application trong process.'),
+    choice('retry-testing', 'Bạn cần unit test một lớp nhận dependency qua constructor. Cách nào đơn giản để thay dependency thật?', 'Tạo class trực tiếp với fake.', [['Tự truyền một bản giả qua constructor', 'Không cần boot Hilt cho unit.'], ['Bắt buộc dùng kiểm thử trên thiết bị Android', 'Không cần cho logic JVM thuần.']], [0]),
+    choice('retry-lifetime', 'Đối tượng phải giữ tham chiếu đến View nên có vòng đời thế nào để hạn chế rò rỉ?', 'Không kéo dài quá owner của view.', [['Scope view phù hợp hoặc tránh giữ', 'Reference được nhả theo lifecycle.'], ['SingletonComponent mặc định', 'Giữ view lâu hơn.']], [0]),
   ],
   cards: [['lifetime', 'Scope khác component ở đâu?', 'Component xác định graph/lifetime bindings; scope bảo toàn instance trong component tương ứng.'], ['key', 'Binding key gồm gì?', 'Kiểu và qualifier nếu có.']],
 })

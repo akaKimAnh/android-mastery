@@ -18,8 +18,8 @@ export function truth(id: string, prompt: string, value: boolean, explanation: s
   ], [value ? 0 : 1], 'boolean')
 }
 
-export function fill(id: string, prompt: string, accepted: string, explanation: string): Question {
-  return { id, kind: 'fill', prompt, accepted: [accepted], explanation }
+export function fill(id: string, prompt: string, accepted: string | string[], explanation: string, ignoreCase = false): Question {
+  return { id, kind: 'fill', prompt, accepted: typeof accepted === 'string' ? [accepted] : accepted, explanation, ignoreCase }
 }
 
 type Input = Omit<Lesson, 'track' | 'assumptions' | 'examples' | 'exercises' | 'definitions' | 'glossary'

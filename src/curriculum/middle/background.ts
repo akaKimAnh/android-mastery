@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const background = kotlinLesson({
   id: 'android-background-work-selection', topic: 'background', title: 'WorkManager, foreground service và AlarmManager',
   level: 3, module: 'Dữ liệu bền vững', prerequisites: ['android-offline-first-sync', 'android-coroutines-cancel-mutex'], minutes: 65,
-  overview: 'Chọn cơ chế theo thời điểm thực thi, độ bền và kỳ vọng người dùng thay vì mặc định mở service.',
+  overview: 'Chọn cơ chế chạy nền theo thời điểm cần chạy, yêu cầu phục hồi sau khi tiến trình bị dừng và những gì người dùng cần thấy.',
   assumptions: 'Ví dụ Android dùng androidx.work:work-runtime:2.12.0 với JVM target 17. Kiểm targetSdk và tài liệu trước release: Android 12 giới hạn khởi động FGS từ nền, Android 14 yêu cầu khai báo loại/quyền tương ứng cho nhiều FGS. Hành vi exact alarms phụ thuộc quyền và phiên bản.',
   objectives: ['Phân biệt công việc UI, deferrable persistent, foreground và alarm.', 'Thiết kế unique work, constraints và retry.', 'Nêu giới hạn background/FGS và lựa chọn fallback.'],
   definitions: [
@@ -64,7 +64,7 @@ fun main() {
   ],
   practices: ['Test constraint đổi, doWork bị hủy và restart.', 'Chọn tên unique liên quan đúng scope tài nguyên.', 'Diễn giải downtime hoặc pending cho người dùng khi cần.'],
   summary: ['Scope UI cho việc ngắn, WorkManager cho deferrable persistent.', 'FGS và exact alarm có nghĩa sản phẩm và giới hạn hệ thống riêng.'],
-  glossary: [['Backoff', 'Tăng khoảng đợi giữa các lần retry theo policy.'], ['Constraint', 'Điều kiện cần thỏa trước khi scheduler được phép chạy work.']],
+  glossary: [['Backoff', 'Tăng khoảng đợi giữa các lần gửi lại theo policy.'], ['Constraint', 'Điều kiện cần thỏa trước khi scheduler được phép chạy work.']],
   references: [['Android Task scheduling', 'https://developer.android.com/develop/background-work/background-tasks/persistent'], ['Android FGS background restrictions', 'https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start'], ['Android Schedule alarms', 'https://developer.android.com/develop/background-work/services/alarms/schedule']],
   exercises: [
     ['Phân loại upload', 'Viết action trả failure cho lỗi input 400; retry cho 429 và 5xx khi lần thử chưa qua 2; success cho 2xx; các ca khác failure.',
@@ -82,18 +82,18 @@ fun main() {
     ['FGS có thay cho mọi background work?', 'Không. Có quyền, loại, UI notification và hạn chế khởi động; chọn theo workload và target SDK.'],
   ],
   quiz: [
-    choice('schedule', 'Sync bền vững, đợi đến khi có mạng và không cần đúng phút. Chọn gì?', 'Deferrable persistent work với constraints.', [['WorkManager', 'Hợp contract.'], ['Exact alarm mỗi phút', 'Không cần thiết và chịu giới hạn.']], [0], 'single', undefined, true),
-    truth('exact', 'WorkManager periodic chạy đúng tại thời điểm chỉ định như báo thức.', false, 'Scheduler đợi hệ thống/constraints.', 'Precision có cơ chế khác.'),
-    fill('android', 'Điền nền tảng dùng exact alarm theo bài, tên API Android.', 'AlarmManager', 'AlarmManager có cơ chế exact nếu đủ điều kiện.'),
-    choice('retry', 'Lỗi request thiếu ID vĩnh viễn, trả gì?', 'Retry không sửa input lỗi.', [['Result.failure', 'Dừng để điều tra/sửa.'], ['Result.retry mãi', 'Lặp vô ích.']], [0]),
-    choice('states', 'Chọn thứ cần kiểm cho worker durable.', 'Rủi ro về interruption và retry.', [['Mạng mất trong lúc chạy', 'Đường dừng/retry.'], ['Process restart', 'Phục hồi outbox.'], ['Màu nút settings', 'Không liên quan worker contract.']], [0, 1], 'multiple'),
+    choice('schedule', 'Cần lên lịch đồng bộ bền vững khi có mạng, nhưng có thể chạy trễ. API Android nào phù hợp?', 'Deferrable persistent work với constraints.', [['WorkManager', 'Hợp contract.'], ['Exact alarm mỗi phút', 'Không cần thiết và chịu giới hạn.']], [0], 'single', undefined, true),
+    truth('exact', 'Công việc định kỳ trong WorkManager chạy chính xác tại thời điểm chỉ định như báo thức.', false, 'Scheduler đợi hệ thống/constraints.', 'Precision có cơ chế khác.'),
+    fill('android', 'API Android nào quản lý báo thức, gồm báo thức chính xác nếu ứng dụng đáp ứng điều kiện?', 'AlarmManager', 'AlarmManager có cơ chế exact nếu đủ điều kiện.'),
+    choice('retry', 'Worker nhận yêu cầu thiếu ID bắt buộc. Gửi lại cùng đầu vào vẫn lỗi. Worker nên trả kết quả nào?', 'Retry không sửa input lỗi.', [['Result.failure', 'Dừng để điều tra/sửa.'], ['Result.retry mãi', 'Lặp vô ích.']], [0]),
+    choice('states', 'Những tình huống nào nên kiểm thử để biết công việc nền có thể chạy lại hoặc phục hồi đúng?', 'Rủi ro về interruption và retry.', [['Mạng mất trong lúc chạy', 'Đường dừng/retry.'], ['Process restart', 'Phục hồi outbox.'], ['Màu nút settings', 'Không liên quan worker contract.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-effects', 'Upload timeout sau commit. Worker được chạy lại, làm gì?', 'Giữ operation ID và xử lý theo idempotency.', [['Retry cùng ID nếu contract server cho phép', 'Không tạo effect mới.'], ['Sinh ID mới luôn', 'Server xem là lệnh độc lập.']], [0], 'single', undefined, true),
-    truth('retry-fgs', 'Foreground service khởi động từ nền luôn được phép ở mọi target SDK.', false, 'Có hạn chế platform và điều kiện quyền.', 'Đọc hướng dẫn theo version/target.'),
-    fill('retry-policy', 'Điền tên policy Unique Work giữ công việc đang có.', 'KEEP', 'Giữ work theo tên nếu còn phù hợp contract.'),
-    choice('retry-input', 'Worker cần đọc payload lớn. Đặt gì trong input Data?', 'Đưa key nhỏ rồi đọc từ nguồn bền vững.', [['ID bản ghi/outbox', 'Payload nằm ngoài scheduler metadata.'], ['Bitmap dung lượng lớn', 'Input Data không phù hợp.']], [0]),
-    choice('retry-owner', 'Màn hình đóng thì load kết quả tạm có thể hủy. Cơ chế nào đủ?', 'Lifecycle owner scope.', [['Coroutine của owner thích hợp', 'Hủy đúng biên.'], ['WorkManager lưu tất cả tải UI', 'Durability không cần thiết.']], [0]),
+    choice('retry-effects', 'Lượt tải lên trước có thể đã được máy chủ ghi nhưng ứng dụng không nhận được phản hồi. Khi Worker chạy lại, làm gì để tránh ghi trùng?', 'Giữ operation ID và xử lý theo idempotency.', [['Retry cùng ID nếu contract server cho phép', 'Không tạo effect mới.'], ['Sinh ID mới luôn', 'Server xem là lệnh độc lập.']], [0], 'single', undefined, true),
+    truth('retry-fgs', 'Android luôn cho phép khởi động foreground service từ nền, bất kể phiên bản và target SDK.', false, 'Có hạn chế platform và điều kiện quyền.', 'Đọc hướng dẫn theo version/target.'),
+    fill('retry-policy', 'Trong Unique Work của WorkManager, tên chính sách nào giữ công việc hiện tại khi một công việc cùng tên vẫn chưa hoàn tất?', 'KEEP', 'Giữ work theo tên nếu còn phù hợp contract.'),
+    choice('retry-input', 'Worker cần xử lý dữ liệu lớn. Thông tin nào phù hợp để đặt trong `Data` đầu vào thay vì đặt cả nội dung?', 'Đưa key nhỏ rồi đọc từ nguồn bền vững.', [['ID bản ghi/outbox', 'Payload nằm ngoài scheduler metadata.'], ['Bitmap dung lượng lớn', 'Input Data không phù hợp.']], [0]),
+    choice('retry-owner', 'Việc tải dữ liệu tạm chỉ phục vụ một màn hình và có thể dừng khi màn hình đóng. Cách nào đủ dùng?', 'Lifecycle owner scope.', [['Coroutine của owner thích hợp', 'Hủy đúng biên.'], ['WorkManager lưu tất cả tải UI', 'Durability không cần thiết.']], [0]),
   ],
   cards: [['choose', 'Chọn WorkManager hay alarm?', 'WorkManager cho lịch durable có thể trì hoãn; alarm cho trigger theo thời điểm khi hợp điều kiện.'], ['dedup', 'Unique Work có thay idempotency key không?', 'Không. Dedup work trên client khác dedup effect server.']],
 })

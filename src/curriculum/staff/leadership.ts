@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const leadership = kotlinLesson({
   id: 'android-staff-technical-leadership', topic: 'technical-leadership', title: 'ADR, code review, nợ kỹ thuật, mentoring và rollout liên nhóm',
   level: 5, module: 'Thiết kế hệ thống', prerequisites: ['android-legacy-migration-build', 'android-ci-signing-rollout'], minutes: 70,
-  overview: 'Chuyển quyết định kỹ thuật thành hợp đồng có người sở hữu, phương án thay thế, kế hoạch triển khai và tiêu chí có thể đo.',
+  overview: 'Ghi quyết định cùng lý do, phương án thay thế, người phụ trách và tiêu chí theo dõi. Dùng chúng để phối hợp qua nhiều nhóm.',
   objectives: ['Viết ADR theo context, decision và consequences.', 'Review theo rủi ro, ưu tiên nợ kỹ thuật và ước lượng có bất định.', 'Lập contract, mentoring và rollout qua nhiều nhóm.'],
   definitions: [
     ['ADR', 'Bản ghi quyết định kiến trúc: bối cảnh, lựa chọn, hậu quả, trạng thái và khi nào cần xem lại.'],
@@ -64,18 +64,18 @@ fun main() {
     ['Dữ liệu nào cần khi ưu tiên nợ kỹ thuật?', 'Impact, tần suất, sự cố, build/lead time, chi phí và phương án chia nhỏ.'],
   ],
   quiz: [
-    choice('adr', 'ADR thiếu phần consequences gây vấn đề gì?', 'Không thấy tác động và khi nào đánh đổi cần đánh giá lại.', [['Khó bảo trì quyết định về sau', 'Thiếu trade-off.'], ['Không thể compile Java', 'ADR không phải build source.']], [0], 'single', undefined, true),
-    truth('estimate', 'Ước lượng theo range có thể ghi kèm dependency và giả định.', true, 'Làm rõ bất định.', 'Có lead time cập nhật sau spike.'),
-    fill('record', 'Điền acronym Architecture Decision Record.', 'ADR', 'Ghi quyết định và bối cảnh.'),
-    choice('review', 'PR migration chưa kiểm hàng cũ. Nên review gì trước?', 'Rủi ro mất dữ liệu cao hơn format.', [['Yêu cầu test mở DB cũ và xác minh dữ liệu', 'Kiểm correctness.'], ['Chỉ đổi tên biến', 'Bỏ qua rủi ro chính.']], [0]),
-    choice('rollout', 'Điều gì cần thống nhất trước rollout liên nhóm?', 'Contract và guardrails có owner.', [['API compatibility trong thời gian cùng tồn tại', 'Giảm regression.'], ['Tiêu chí halt và người trực', 'Có người hành động.'], ['Chỉ chọn tên repo', 'Không đủ.']], [0, 1], 'multiple'),
+    choice('adr', 'Nếu biên bản quyết định kiến trúc thiếu phần nêu hệ quả và chi phí phải chấp nhận, vấn đề gì có thể phát sinh về sau?', 'Không thấy tác động và khi nào đánh đổi cần đánh giá lại.', [['Khó bảo trì quyết định về sau', 'Thiếu trade-off.'], ['Không thể compile Java', 'ADR không phải build source.']], [0], 'single', undefined, true),
+    truth('estimate', 'Khi ước lượng bằng một khoảng thời gian, có thể ghi kèm các phụ thuộc và giả định ảnh hưởng đến khoảng đó.', true, 'Làm rõ bất định.', 'Có lead time cập nhật sau spike.'),
+    fill('record', 'Architecture Decision Record được viết tắt thế nào?', 'ADR', 'Ghi quyết định và bối cảnh.', true),
+    choice('review', 'Pull request thay cấu trúc cơ sở dữ liệu nhưng chưa kiểm tra dữ liệu đã tồn tại. Ưu tiên yêu cầu gì khi review?', 'Rủi ro mất dữ liệu cao hơn format.', [['Yêu cầu test mở DB cũ và xác minh dữ liệu', 'Kiểm correctness.'], ['Chỉ đổi tên biến', 'Bỏ qua rủi ro chính.']], [0]),
+    choice('rollout', 'Khi nhiều nhóm cùng phát hành một thay đổi có phụ thuộc lẫn nhau, những điều nào cần thống nhất trước?', 'Contract và guardrails có owner.', [['API compatibility trong thời gian cùng tồn tại', 'Giảm regression.'], ['Tiêu chí halt và người trực', 'Có người hành động.'], ['Chỉ chọn tên repo', 'Không đủ.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-owner', 'Một nợ kỹ thuật có impact rõ nhưng không owner/timebox. Điều gì thiếu?', 'Kế hoạch hành động và accountability.', [['Chọn owner, milestone và số đo', 'Biến nợ thành work có thể theo dõi.'], ['Chỉ thêm label high', 'Không giải thực thi.']], [0], 'single', undefined, true),
-    truth('retry-history', 'ADR cũ có thể đánh dấu superseded khi có quyết định mới.', true, 'Giữ lịch sử lý do.', 'Không giả vờ quyết định trước chưa tồn tại.'),
-    fill('retry-spike', 'Điền tên bước khám phá giới hạn thời gian để giảm bất định kỹ thuật.', 'spike', 'Cần đầu ra đo hoặc thử cụ thể.'),
-    choice('retry-mentor', 'Review lặp một lỗi ở junior, mentoring tốt là gì?', 'Giải thích cách phát hiện và tăng ownership.', [['Cùng viết ca tái hiện và giao biến thể để thực hành', 'Học được cơ chế.'], ['Chỉ thay hộ code không giải thích', 'Không tăng khả năng tự lập.']], [0]),
-    choice('retry-scope', 'Trước cutover nhiều team, nếu API trục trặc chưa có retry contract làm gì?', 'Giảm rủi ro và chốt responsibility.', [['Giữ rollout nhỏ/hold, thống nhất contract và test lỗi', 'Xử lý dependency chưa sẵn sàng.'], ['Mở toàn bộ để lấy dữ liệu nhanh', 'Tăng blast radius.']], [0]),
+    choice('retry-owner', 'Nhóm đã biết hậu quả của một khoản nợ kỹ thuật nhưng chưa có người phụ trách hay thời hạn. Cần bổ sung gì?', 'Kế hoạch hành động và accountability.', [['Chọn owner, milestone và số đo', 'Biến nợ thành work có thể theo dõi.'], ['Chỉ thêm label high', 'Không giải thực thi.']], [0], 'single', undefined, true),
+    truth('retry-history', 'Khi có một quyết định kiến trúc mới thay thế quyết định cũ, có thể giữ ADR cũ và ghi rõ nó đã được thay thế.', true, 'Giữ lịch sử lý do.', 'Không giả vờ quyết định trước chưa tồn tại.'),
+    fill('retry-spike', 'Trong phát triển phần mềm, một lượt thử nghiệm giới hạn thời gian để làm rõ điều chưa biết về kỹ thuật gọi là gì? Nhập tên tiếng Anh.', ['spike', 'technical spike'], 'Một spike nên cho ra bằng chứng hoặc kết quả thử để giúp nhóm ra quyết định.', true),
+    choice('retry-mentor', 'Một lập trình viên mới lặp lại cùng lỗi qua nhiều lần review. Cách hướng dẫn nào giúp họ nhận ra và tự xử lý lỗi?', 'Giải thích cách phát hiện và tăng ownership.', [['Cùng viết ca tái hiện và giao biến thể để thực hành', 'Học được cơ chế.'], ['Chỉ thay hộ code không giải thích', 'Không tăng khả năng tự lập.']], [0]),
+    choice('retry-scope', 'Nhiều nhóm chuẩn bị chuyển sang API mới nhưng chưa có quy tắc gửi lại khi API gặp lỗi. Nên làm gì trước khi mở rộng phát hành?', 'Giảm rủi ro và chốt responsibility.', [['Giữ rollout nhỏ/hold, thống nhất contract và test lỗi', 'Xử lý dependency chưa sẵn sàng.'], ['Mở toàn bộ để lấy dữ liệu nhanh', 'Tăng blast radius.']], [0]),
   ],
-  cards: [['adr', 'ADR cần các phần tối thiểu gì?', 'Bối cảnh, quyết định, lựa chọn/hậu quả, trạng thái và trigger xem lại.'], ['review', 'Review nên ưu tiên gì?', 'Correctness, data loss, security, compatibility và ca test trước tiểu tiết.']],
+  cards: [['adr', 'ADR cần các phần tối thiểu gì?', 'Bối cảnh, quyết định, lựa chọn/hậu quả, trạng thái và trigger xem lại.'], ['review', 'Review nên ưu tiên gì?', 'Correctness, data loss, security, compatibility và trường hợp kiểm thử trước tiểu tiết.']],
 })

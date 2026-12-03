@@ -3,11 +3,11 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const dataCopy = kotlinLesson({
   id: 'kotlin-data-copy', topic: 'copy', title: 'Data class, snapshot và ranh giới của copy()',
   level: 1, module: 'Kotlin Core', prerequisites: ['kotlin-references'], minutes: 50,
-  overview: 'Thiết kế model có equality đúng với ý nghĩa dữ liệu và tạo bản nháp có thể sửa độc lập.',
+  overview: 'Thiết kế data class sao cho phép so sánh phản ánh đúng dữ liệu. Tạo bản nháp có thể sửa riêng ngay cả khi đối tượng chứa danh sách lồng nhau.',
   objectives: ['Xác định thuộc tính tham gia equality, destructuring và copy.', 'Chẩn đoán alias ở lớp container và phần tử.', 'Chọn snapshot đủ sâu và kiểm tra bằng phép thay đổi.'],
   definitions: [
     ['Data property', 'Thuộc tính là val hoặc var trong primary constructor của data class. Compiler dùng chúng khi sinh equals, hashCode, toString, componentN và copy.'],
-    ['Shallow copy', 'Tạo đối tượng ngoài mới bằng các đối số hiện tại. Một đối số là tham chiếu vẫn trỏ đến đối tượng cũ nếu caller giữ giá trị mặc định.'],
+    ['Shallow copy', 'Tạo đối tượng ngoài mới bằng các đối số hiện tại. Một đối số là tham chiếu vẫn trỏ đến đối tượng cũ nếu bên gọi giữ giá trị mặc định.'],
     ['Deep copy', 'Sao chép trạng thái có thể sửa bên dưới theo một ranh giới sở hữu đã xác định. Graph có vòng hoặc quan hệ cần giữ định danh đòi hỏi quy tắc riêng.'],
   ],
   mechanism: [
@@ -89,18 +89,18 @@ fun main() {
     ['Khi nào immutable model vẫn có lỗi alias?', 'Khi val giữ collection read-only nhưng backing collection hoặc phần tử khả biến bị caller khác sửa. Thiết kế ownership là một phần của bất biến.'],
   ],
   quiz: [
-    choice('constructor', 'Trong data class A(val id: Int) { var text = "" }, thuộc tính nào tham gia equals được sinh?', 'Data properties đến từ primary constructor.', [['id', 'id được khai báo ở constructor.'], ['text', 'text nằm trong thân class.'], ['Cả hai', 'Compiler không đưa trường body vào equals được sinh.']], [0], 'single', undefined, true),
-    truth('wrapper', 'copy() tạo một wrapper khác cho một data class instance.', true, 'Constructor tạo instance mới.', 'copy không đơn thuần gán cùng tham chiếu ngoài.'),
-    fill('arg', 'Điền phương thức data class được sinh để đặt một constructor property mới bằng named argument.', 'copy', 'copy cho phép thay một đối số và lấy các tham số còn lại từ instance.'),
-    choice('shared', 'Bản sao của data class giữ cùng MutableList. Chọn hiệu ứng đúng.', 'Hai đường gọi ghi vào cùng list.', [['add ở bản sao ảnh hưởng gốc', 'Cùng container.'], ['Có thể kiểm tra list bằng ===', 'Hai list reference cùng định danh.'], ['Thay field copy bằng argument khiến original đổi field', 'Named argument chỉ đi vào constructor mới.']], [0, 1], 'multiple'),
+    choice('constructor', 'Với `data class A(val id: Int) { var text = "" }`, Kotlin dùng thuộc tính nào trong hàm `equals()` được sinh tự động?', 'Data properties đến từ primary constructor.', [['id', 'id được khai báo ở constructor.'], ['text', 'text nằm trong thân class.'], ['Cả hai', 'Compiler không đưa trường body vào equals được sinh.']], [0], 'single', undefined, true),
+    truth('wrapper', 'Gọi hàm `copy()` do Kotlin sinh cho một data class sẽ tạo một đối tượng data class mới.', true, 'Constructor tạo instance mới.', 'copy không đơn thuần gán cùng tham chiếu ngoài.'),
+    fill('arg', 'Hàm nào do Kotlin sinh cho data class cho phép tạo một bản sao và thay riêng một giá trị trong constructor chính? Nhập tên hàm.', ['copy', 'copy()'], '`copy()` giữ giá trị cũ cho các tham số bạn không truyền.'),
+    choice('shared', 'Bản sao data class vẫn dùng cùng một `MutableList` với bản gốc. Những nhận định nào đúng khi truy cập danh sách qua hai đối tượng?', 'Hai đường gọi ghi vào cùng list.', [['add ở bản sao ảnh hưởng gốc', 'Cùng container.'], ['Có thể kiểm tra list bằng ===', 'Hai list reference cùng định danh.'], ['Thay field copy bằng argument khiến original đổi field', 'Named argument chỉ đi vào constructor mới.']], [0, 1], 'multiple'),
     choice('default', 'Đoạn này in gì?', 'Trường body được khởi tạo lại thành 2.', [['2', 'Default initializer chạy lại.'], ['8', 'n không đi qua copy.']], [0], 'output', 'data class X(val id: Int) { var n = 2 }\nval a = X(1)\na.n = 8\nprintln(a.copy().n)'),
   ],
   retry: [
-    truth('retry-id', 'Sau a.copy() với model có ID trong constructor, ID mặc định vẫn giữ nguyên.', true, 'Đối số mặc định lấy ID hiện tại.', 'Instance mới không sinh ID mới trừ khi logic riêng làm việc đó.'),
-    choice('retry-wrapped', 'Sao chép phần tử có var details: MutableList<String> bằng it.copy(). Điều gì còn chia sẻ?', 'MutableList trong từng phần tử giữ cùng reference.', [['details', 'Copy lớp ngoài của phần tử.'], ['Chính phần tử it', 'Wrapper phần tử đã mới.']], [0], 'single', undefined, true),
-    choice('retry-equality', 'Hai instance bằng id, khác body counter, in gì?', 'Equality mặc định chỉ xét id.', [['true', 'Cùng id.'], ['false', 'Trường body không được xét.']], [0], 'output', 'data class Item(val id: Int) { var count = 0 }\nval a = Item(1)\nval b = Item(1)\nb.count = 5\nprintln(a == b)'),
-    fill('retry-destruct', 'Điền tên phương thức thứ hai được gọi khi destructuring data class.', 'component2', 'Chỉ số component bắt đầu từ 1 và theo thứ tự data properties.'),
-    choice('retry-scope', 'Tình huống nào shallow copy đủ cho snapshot độc lập?', 'Chia sẻ giá trị bất biến không mang theo quyền sửa.', [['Mọi trường con bất biến theo contract', 'Hai snapshot có thể dùng chung an toàn.'], ['Một MutableList được ghi bởi cả hai snapshot', 'Thao tác ghi vẫn lộ qua alias.']], [0]),
+    truth('retry-id', 'Thuộc tính `id` nằm trong constructor chính. Nếu gọi `a.copy()` mà không truyền đối số, `id` của bản sao bằng `id` của `a`.', true, 'Đối số mặc định lấy ID hiện tại.', 'Instance mới không sinh ID mới trừ khi logic riêng làm việc đó.'),
+    choice('retry-wrapped', 'Phần tử có thuộc tính `var details: MutableList<String>` trong constructor chính. Sau `it.copy()`, đối tượng gốc và bản sao còn dùng chung phần nào?', 'MutableList trong từng phần tử giữ cùng reference.', [['details', 'Copy lớp ngoài của phần tử.'], ['Chính phần tử it', 'Wrapper phần tử đã mới.']], [0], 'single', undefined, true),
+    choice('retry-equality', 'Đoạn mã so sánh hai đối tượng có cùng `id` nhưng khác `count` sẽ in gì?', 'Equality mặc định chỉ xét id.', [['true', 'Cùng id.'], ['false', 'Trường body không được xét.']], [0], 'output', 'data class Item(val id: Int) { var count = 0 }\nval a = Item(1)\nval b = Item(1)\nb.count = 5\nprintln(a == b)'),
+    fill('retry-destruct', 'Khi tách một data class bằng `val (a, b) = item`, phương thức nào cung cấp giá trị của `b`? Nhập tên phương thức.', ['component2', 'component2()'], 'Kotlin gọi `component1()` cho `a` và `component2()` cho `b`.'),
+    choice('retry-scope', 'Khi nào sao chép nông (shallow copy) đủ để dùng bản sao mà không lo bản gốc thay đổi ngoài ý muốn?', 'Chia sẻ giá trị bất biến không mang theo quyền sửa.', [['Mọi trường con bất biến theo cam kết của API', 'Hai snapshot có thể dùng chung an toàn.'], ['Một MutableList được ghi bởi cả hai snapshot', 'Thao tác ghi vẫn lộ qua alias.']], [0]),
   ],
   cards: [['body', 'Thuộc tính trong body có đi vào copy mặc định không?', 'Không. Nó chạy initializer khi tạo instance mới.'], ['ownership', 'Kiểm tra deep-copy có phù hợp ra sao?', 'Sửa state từ bản nháp ở từng tầng cần cô lập rồi kiểm tra dữ liệu gốc.']],
 })

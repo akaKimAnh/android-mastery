@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const compiler = kotlinLesson({
   id: 'kotlin-compiler-coroutine-bytecode', topic: 'compiler', title: 'Kotlin/JVM bytecode, runtime representation và coroutine state machine',
   level: 6, module: 'Android internals', prerequisites: ['android-looper-binder-rendering', 'kotlin-inline-reified'], minutes: 80,
-  overview: 'Theo một hàm Kotlin từ source tới JVM/DEX và dùng javap để phân biệt ABI quan sát được với chi tiết codegen.',
+  overview: 'Theo một hàm Kotlin từ mã nguồn đến JVM và DEX. Dùng javap để đọc chữ ký nhị phân và xem coroutine tiếp tục chạy ở đâu sau khi tạm ngưng.',
   assumptions: 'Kotlin/JVM 2.3.10, kotlinx.coroutines-core 1.10.2 cho ví dụ suspend. Hình thức bytecode/field state có thể đổi theo compiler/flags, và R8/DEX làm artifact Android cuối khác file class ban đầu.',
   objectives: ['Phân biệt frontend, lowering, JVM bytecode và DEX.', 'Theo dõi Continuation, state label và local spill qua suspension.', 'Dùng javap và JVM fixtures để kiểm giả định ABI, boxing, inline.'],
   definitions: [
@@ -46,7 +46,7 @@ fun main() {
   ],
   applications: [
     ['Điều tra allocation ở coroutine hot path', 'Dùng bytecode/compiler flags và profiler để phân biệt continuation, boxing, lambda capture và resize.', 'Bytecode cho thấy shape, profiler xác minh lượng allocation/lifetime; cả hai có phiên bản.'],
-    ['Thiết kế public API Kotlin/Java', 'Xem descriptors và kiểm binary fixtures trước khi đổi overload, defaults hoặc value class signatures.', 'Giữ overload cầu nối có thêm API surface, nhưng tránh thay hành vi hoặc lỗi linkage của consumer cũ.'],
+    ['Thiết kế public API Kotlin/Java', 'Xem descriptors và kiểm binary fixtures trước khi đổi overload, defaults hoặc value class signatures.', 'Giữ overload cầu nối có thêm API surface, nhưng tránh thay hành vi hoặc lỗi linkage của bên sử dụng cũ.'],
   ],
   mistakes: [
     ['Mô tả suspend luôn sinh chính xác một trường I$0 ở mọi compile.', 'Field names và tối ưu không phải ABI public.', 'Báo output javap theo compiler/version và diễn giải trạng thái.'],
@@ -74,18 +74,18 @@ fun main() {
     ['Dùng javap đủ xác minh Android release chưa?', 'Nó xem JVM .class; D8/R8/ART có thêm bước. Kiểm DEX/artifact và runtime trace nếu câu hỏi liên quan bản ship.'],
   ],
   quiz: [
-    choice('resume', 'Biến local dùng sau suspension có thể cần gì?', 'Continuation cần dữ liệu để tiếp tục.', [['Spill vào state object', 'Giữ local qua lần suspend.'], ['Luôn bỏ vì frame cũ rời', 'Kết quả sau resume có thể cần local.']], [0], 'single', undefined, true),
-    truth('codegen-contract', 'Tên field trong coroutine state machine là public SDK guarantee.', false, 'Tên là chi tiết compiler.', 'Đo trên phiên bản cụ thể.'),
-    fill('javap', 'Điền công cụ JDK đọc JVM method descriptors và bytecode trong bài.', 'javap', 'Dùng -p -c để xem chi tiết.'),
-    choice('boxing', 'Int? ở JVM parameter mẫu dùng kiểu gì?', 'Nullable cần thể hiện null.', [['java.lang.Integer', 'Boxed representation.'], ['int', 'Primitive không chứa null.']], [0]),
-    choice('pipeline', 'Chọn bước thuộc Android build pipeline sau Kotlin/JVM.', 'JVM bytecode có thể được xử lý để ra DEX.', [['D8/R8 tạo hoặc tối ưu DEX', 'Artifact cuối khác class input.'], ['Javap chạy app trên ART', 'Javap là công cụ disassemble.']], [0]),
+    choice('resume', 'Một biến cục bộ còn được dùng sau khi coroutine tạm ngưng. Trình biên dịch có thể cần giữ giá trị đó ở đâu?', 'Continuation cần dữ liệu để tiếp tục.', [['Spill vào state object', 'Giữ local qua lần suspend.'], ['Luôn bỏ vì frame cũ rời', 'Kết quả sau resume có thể cần local.']], [0], 'single', undefined, true),
+    truth('codegen-contract', 'Tên trường do compiler sinh trong state machine của coroutine là cam kết công khai mà ứng dụng có thể dựa vào.', false, 'Tên là chi tiết compiler.', 'Đo trên phiên bản cụ thể.'),
+    fill('javap', 'Công cụ dòng lệnh nào trong JDK dùng để xem chữ ký phương thức JVM và bytecode?', 'javap', 'Dùng -p -c để xem chi tiết.'),
+    choice('boxing', 'Trong ví dụ của bài, tham số Kotlin kiểu `Int?` được biểu diễn bằng kiểu nào trên JVM?', 'Nullable cần thể hiện null.', [['java.lang.Integer', 'Boxed representation.'], ['int', 'Primitive không chứa null.']], [0]),
+    choice('pipeline', 'Sau khi Kotlin/JVM tạo bytecode JVM, bước nào chuyển hoặc tối ưu mã thành DEX trong quy trình build Android?', 'JVM bytecode có thể được xử lý để ra DEX.', [['D8/R8 tạo hoặc tối ưu DEX', 'Artifact cuối khác class input.'], ['Javap chạy app trên ART', 'Javap là công cụ disassemble.']], [0]),
   ],
   retry: [
-    choice('retry-cont', 'Suspend keyword có tự đổi dispatcher?', 'Dispatcher độc lập codegen suspend.', [['Không', 'Context/dispatcher và suspension là khái niệm riêng.'], ['Có, luôn IO', 'Sai contract.']], [0], 'single', undefined, true),
-    truth('retry-inline', 'Value class vẫn có thể boxing qua một số generic/nullable boundaries.', true, 'Không phải mọi use site đều optimized.', 'Kiểm representation khi cần.'),
-    fill('retry-target', 'Điền định dạng bytecode mà ART dùng trong Android.', 'DEX', 'Khác JVM class format.'),
-    choice('retry-artifacts', 'Muốn kiểm public ABI minified release, chỉ xem bytecode trước R8 đủ?', 'R8 có thể đổi representation/renames ở artifact cuối.', [['Không, kiểm artifact cuối và consumer thực', 'Đối chiếu toolchain.'], ['Đủ luôn vì R8 không thay gì', 'Không đúng.']], [0]),
-    choice('retry-model', 'Generated coroutine state machine mô tả điều gì?', 'Phần tiếp theo của computation.', [['Label chọn đoạn tiếp tục khi resume', 'Continuation giữ local cần.'], ['Tự tạo process Android mới', 'Không liên quan.']], [0]),
+    choice('retry-cont', 'Thêm từ khóa `suspend` vào hàm có tự chuyển hàm sang dispatcher khác không?', 'Dispatcher độc lập codegen suspend.', [['Không', 'Context/dispatcher và suspension là khái niệm riêng.'], ['Có, luôn IO', 'Sai contract.']], [0], 'single', undefined, true),
+    truth('retry-inline', 'Value class vẫn có thể được bọc thành đối tượng (boxing) khi đi qua một số API generic hoặc nullable.', true, 'Không phải mọi use site đều optimized.', 'Kiểm representation khi cần.'),
+    fill('retry-target', 'ART dùng định dạng bytecode nào khi chạy ứng dụng Android?', 'DEX', 'Khác JVM class format.', true),
+    choice('retry-artifacts', 'Để xác minh ABI của bản release đã qua R8, chỉ kiểm tra bytecode trước khi qua R8 có đủ không?', 'R8 có thể đổi representation/renames ở artifact cuối.', [['Không, kiểm artifact cuối và consumer thực', 'Đối chiếu toolchain.'], ['Đủ luôn vì R8 không thay gì', 'Không đúng.']], [0]),
+    choice('retry-model', 'Nhãn `label` trong state machine sinh cho coroutine giúp chọn phần mã nào khi tiếp tục chạy?', 'Phần tiếp theo của computation.', [['Label chọn đoạn tiếp tục khi resume', 'Continuation giữ local cần.'], ['Tự tạo process Android mới', 'Không liên quan.']], [0]),
   ],
   cards: [['lower', 'Suspend được lower thành gì về mặt mô hình?', 'Continuation passing và state machine ở những hàm cần tiếp tục sau suspend.'], ['evidence', 'Vì sao ghi compiler/flags khi xem bytecode?', 'Codegen có thể đổi, artifact Android còn qua D8/R8.']],
 })

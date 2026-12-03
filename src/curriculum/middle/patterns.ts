@@ -3,18 +3,18 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const designPatterns = kotlinLesson({
   id: 'android-design-patterns', topic: 'patterns', title: 'Factory, Builder, Strategy, Observer, Adapter, Decorator và State',
   level: 3, module: 'Kiến trúc và kiểm thử', prerequisites: ['android-solid-counterexamples', 'kotlin-dsl-reflection'], minutes: 75,
-  overview: 'Chọn mẫu theo vấn đề tạo object, chuyển contract, thêm hành vi hoặc quản lý sự kiện và chuyển trạng thái.',
+  overview: 'Chọn mẫu thiết kế theo việc cần làm: tạo đối tượng, nối hai interface, thay cách xử lý hoặc quản lý sự kiện và trạng thái.',
   objectives: ['Nhận diện bảy pattern từ vấn đề thực thay vì tên class.', 'Phối hợp các pattern và xác định trade-off.', 'Tránh state ẩn, observer leak và lớp trung gian thừa.'],
   definitions: [
     ['Factory và Builder', 'Factory chọn và tạo instance qua một điểm gọi. Builder tích lũy nhiều tùy chọn, validate rồi tạo object hợp lệ.'],
     ['Strategy và State', 'Strategy là policy có thể thay ở cùng boundary. State thay hành vi theo trạng thái hiện hành cùng các transition hợp lệ.'],
     ['Observer', 'Subscriber đăng ký nhận thay đổi từ một nguồn. Hợp đồng cần nêu thread, lifecycle, ordering và replay.'],
-    ['Adapter và Decorator', 'Adapter đổi contract để consumer dùng nguồn khác. Decorator giữ contract rồi thêm hành vi quanh delegate.'],
+    ['Adapter và Decorator', 'Adapter đổi contract để consumer dùng nguồn khác. Decorator giữ nguyên cam kết của API rồi thêm hành vi quanh delegate.'],
   ],
   mechanism: [
     'Dùng Factory khi phải chọn decoder theo định dạng hoặc cấu hình. Với chỉ một constructor rõ thì không cần lớp Factory. Dùng Builder khi nhiều tùy chọn liên hệ và phải chốt invariant ở build; giữ snapshot độc lập để thay đổi builder sau đó không sửa kết quả.',
     'Strategy phù hợp cho thuật toán vượt biến động như policy tính phí. Context chọn strategy, strategy không tự chuyển trạng thái của context. State phù hợp cho workflow Pending → Running → Finished/Failed, event thay đổi state theo rule. Nếu state chỉ là dữ liệu đơn giản, sealed type + reducer thường dễ test hơn nhiều class State.',
-    'Observer có thể là listener, Flow hoặc callback registry. Xác định khi subscribe có nhận snapshot không, ai tháo và làm gì khi subscriber ném lỗi. Tránh giữ registry có callback lâu hơn View owner; lifecycle-managed collection phù hợp UI Android.',
+    'Observer có thể là listener, Flow hoặc callback registry. Xác định khi subscribe có nhận snapshot không, ai tháo và làm gì khi subscriber ném ngoại lệ. Tránh giữ registry có callback lâu hơn View owner; lifecycle-managed collection phù hợp UI Android.',
     'Adapter map API cũ sang interface mới, bảo toàn semantics nullable và lỗi. Decorator bọc chính interface để thêm log, metric hoặc caching. Order decorator có nghĩa: metric ngoài retry có thể đếm một operation, metric trong retry có thể đếm từng attempt. Test biên này rõ khi lắp.',
   ],
   examples: [
@@ -64,7 +64,7 @@ fun main() {
   ],
   applications: [
     ['Thêm logging quanh repository', 'Decorator giữ interface và tách concern khỏi implementation.', 'Lồng quá sâu làm khó lần theo retries, cancellation và metric; vẽ thứ tự wrappers.'],
-    ['Config màn hình nhiều rule', 'Builder kiểm invariant tại build; dùng constructor nếu chỉ vài tham số độc lập.', 'Builder thêm mutable state tạm. Snapshot và validation phải rõ.'],
+    ['Config màn hình nhiều rule', 'Builder kiểm invariant tại build; dùng constructor nếu chỉ vài tham số độc lập.', 'Builder thêm trạng thái có thể thay đổi tạm. Snapshot và validation phải rõ.'],
   ],
   mistakes: [
     ['Lẫn Adapter với Decorator và thay đổi contract ngầm.', 'Consumer tưởng cùng interface giữ semantics nhưng wrapper đổi lỗi hoặc null.', 'Đặt adapter ở biên và ghi hành vi mới rõ.'],
@@ -90,18 +90,18 @@ fun main() {
     ['Strategy khác State?', 'Strategy chọn policy; State bao transition và hành vi theo trạng thái hiện tại.'],
   ],
   quiz: [
-    choice('adapter', 'Nguồn legacy trả sentinel -1, interface mới dùng null. Phù hợp mẫu nào?', 'Cần chuyển contract.', [['Adapter', 'Map định dạng và ý nghĩa.'], ['Observer', 'Không giải quyết mapping.']], [0], 'single', undefined, true),
-    truth('decorate', 'Decorator thường giữ interface của đối tượng được bọc.', true, 'Thêm hành vi mà consumer vẫn dùng cùng contract.', 'Đổi contract là dấu hiệu Adapter.'),
-    fill('build', 'Điền pattern tích lũy tùy chọn rồi build instance đã validate.', 'Builder', 'Builder có bước tạo output tách riêng.'),
-    choice('strategy', 'Đổi cách tính phí nhưng giữ luồng checkout, chọn gì?', 'Strategy thay policy.', [['Strategy', 'Checkout phụ thuộc abstraction.'], ['Observer', 'Không tập trung thay phép tính.']], [0]),
-    choice('observer', 'Điều gì cần nêu ở API Observer?', 'Hợp đồng nhận dữ liệu và vòng đời.', [['Cách hủy đăng ký', 'Tránh leak.'], ['Replay/ordering nếu quan trọng', 'Consumer hiểu dữ liệu thấy được.'], ['Số ký tự trong tên observer', 'Không phải hành vi.']], [0, 1], 'multiple'),
+    choice('adapter', 'Nguồn dữ liệu cũ dùng `-1` để báo không có kết quả, còn interface mới dùng `null`. Mẫu thiết kế nào chuyển đổi giữa hai quy ước?', 'Cần chuyển contract.', [['Adapter', 'Map định dạng và ý nghĩa.'], ['Observer', 'Không giải quyết mapping.']], [0], 'single', undefined, true),
+    truth('decorate', 'Decorator thường triển khai cùng interface với đối tượng nó bọc.', true, 'Thêm hành vi mà consumer vẫn dùng cùng contract.', 'Đổi contract là dấu hiệu Adapter.'),
+    fill('build', 'Mẫu thiết kế nào cho phép thiết lập tùy chọn qua nhiều bước rồi mới tạo đối tượng đã được kiểm tra? Nhập tên tiếng Anh.', 'Builder', 'Builder tách phần thiết lập tham số khỏi bước tạo đối tượng.', true),
+    choice('strategy', 'Bạn cần thay các cách tính phí mà vẫn giữ nguyên quy trình thanh toán. Mẫu thiết kế nào phù hợp?', 'Strategy thay policy.', [['Strategy', 'Checkout phụ thuộc abstraction.'], ['Observer', 'Không tập trung thay phép tính.']], [0]),
+    choice('observer', 'Khi thiết kế API Observer, cần ghi rõ những quy tắc nào nếu chúng ảnh hưởng cách bên nghe nhận sự kiện?', 'Hợp đồng nhận dữ liệu và vòng đời.', [['Cách hủy đăng ký', 'Tránh leak.'], ['Replay/ordering nếu quan trọng', 'Consumer hiểu dữ liệu thấy được.'], ['Số ký tự trong tên observer', 'Không phải hành vi.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-wrapper', 'Cần log trước/sau read mà consumer không đổi contract. Dùng gì?', 'Wrapper giữ API.', [['Decorator', 'Bọc method.'], ['Adapter đổi interface', 'Không cần đổi contract.']], [0], 'single', undefined, true),
-    truth('retry-factory', 'Factory có thể chọn implementation dựa vào config.', true, 'Nó gom policy construction.', 'Không cần mọi factory là singleton.'),
-    fill('retry-state', 'Điền pattern tổ chức hành vi theo state hiện tại và các transition.', 'State', 'Model thay hành vi theo state.'),
-    choice('retry-build', 'Builder trả list mutable nội bộ. Rủi ro?', 'Output còn alias với builder.', [['Sửa builder làm đổi output', 'Cần snapshot.'], ['Không có vì đã gọi build', 'Tên phương thức không tạo copy.']], [0]),
-    choice('retry-order', 'Metric ngoài retry và trong retry có khác không?', 'Thứ tự decorator ảnh hưởng số lần gọi.', [['Có, một operation so với từng attempt', 'Scope đo khác.'], ['Không vì cùng interface', 'Interface không fix thứ tự wrapper.']], [0]),
+    choice('retry-wrapper', 'Bạn muốn ghi log trước và sau thao tác đọc, đồng thời giữ nguyên interface mà bên sử dụng gọi. Dùng mẫu thiết kế nào?', 'Wrapper giữ API.', [['Decorator', 'Bọc method.'], ['Adapter đổi interface', 'Không cần đổi contract.']], [0], 'single', undefined, true),
+    truth('retry-factory', 'Factory có thể chọn lớp triển khai để tạo dựa trên cấu hình.', true, 'Nó gom policy construction.', 'Không cần mọi factory là singleton.'),
+    fill('retry-state', 'Mẫu thiết kế nào tổ chức hành vi khác nhau theo trạng thái hiện tại của đối tượng? Nhập tên tiếng Anh.', 'State', 'Model thay hành vi theo state.', true),
+    choice('retry-build', 'Builder trả về thẳng danh sách có thể sửa mà nó đang giữ. Điều gì có thể xảy ra nếu tiếp tục sửa builder?', 'Output còn alias với builder.', [['Sửa builder làm đổi output', 'Cần snapshot.'], ['Không có vì đã gọi build', 'Tên phương thức không tạo copy.']], [0]),
+    choice('retry-order', 'Một bộ đếm bao quanh cả vòng gửi lại và một bộ đếm nằm bên trong mỗi lần gửi có đếm cùng một thứ không?', 'Thứ tự decorator ảnh hưởng số lần gọi.', [['Có, một operation so với từng attempt', 'Scope đo khác.'], ['Không vì cùng interface', 'Interface không fix thứ tự wrapper.']], [0]),
   ],
   cards: [['pattern-choices', 'Adapter, Decorator, Strategy khác gì?', 'Adapter đổi contract, Decorator bọc contract, Strategy thay policy.'], ['observer', 'Ranh giới nào cần khi đăng ký observer?', 'Ai đăng ký/tháo, replay và lifetime nhận callback.']],
 })

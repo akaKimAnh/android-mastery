@@ -3,19 +3,19 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const concurrency = kotlinLesson({
   id: 'android-concurrency-invariants', topic: 'concurrency', title: 'Race, atomicity, deadlock, cancellation và backpressure',
   level: 4, module: 'Hiệu năng và độ tin cậy', prerequisites: ['android-coroutines-cancel-mutex', 'android-flow-hot-lifecycle'], minutes: 75,
-  overview: 'Xác định invariant nào có thể bị phá bởi interleaving, rồi chọn transaction, lock, atomic hoặc owner tuần tự.',
+  overview: 'Tìm điều kiện có thể bị phá khi nhiều tác vụ xen kẽ. Chọn giao dịch, khóa, toán tử nguyên tử hoặc một nơi cập nhật tuần tự.',
   assumptions: 'Ví dụ Kotlin/JVM với coroutines 1.10.2. Các mô hình khóa trong bộ nhớ chỉ áp dụng trong một tiến trình.',
   objectives: ['Giải thích visibility, atomicity và race bằng interleaving.', 'Tránh deadlock bằng lock ordering hoặc chuyển quyền ghi.', 'Đặt policy cancellation và backpressure theo độ bền của dữ liệu.'],
   definitions: [
     ['Race condition', 'Kết quả phụ thuộc thứ tự thao tác cạnh tranh. Data race cụ thể liên quan truy cập memory không được đồng bộ với ít nhất một write.'],
-    ['Atomicity', 'Một thao tác quan sát như xảy ra tại một điểm theo contract. Đọc rồi ghi không tự trở thành atomic chỉ vì từng bước riêng an toàn.'],
+    ['Atomicity', 'Một thao tác quan sát như xảy ra tại một điểm theo cam kết của API. Đọc rồi ghi không tự trở thành atomic chỉ vì từng bước riêng an toàn.'],
     ['Deadlock', 'Các tác vụ bị kẹt do chuỗi phụ thuộc vòng, ví dụ mỗi bên giữ lock và đợi lock của bên kia.'],
   ],
   mechanism: [
     'count++ gồm đọc, cộng và ghi. Hai worker có thể cùng thấy 0, cả hai ghi 1, làm mất một lần tăng. Volatile hỗ trợ visibility và ordering phù hợp JVM nhưng không ghép thao tác đó thành atomic. Với counter đơn dùng AtomicInteger; invariant nhiều field dùng lock hoặc transaction.',
     'Nếu phải giữ nhiều lock, dùng thứ tự toàn phần như account ID, tất cả đường lấy lock phải tuân. Giảm thời gian giữ lock, tránh gọi callback/I/O tùy ý trong critical section. Mutex không reentrant; cấu trúc nested lock cần review toàn đồ thị acquisition.',
-    'Cancellation là khía cạnh consistency. Nếu hủy sau khi một nửa state đã ghi, cần atomic transaction, compensation có contract hoặc làm công việc thêm bước xác nhận. Không kéo dài NonCancellable để che thời gian mạng hoặc đợi lock không giới hạn.',
-    'Backpressure bắt đầu bằng phân loại: mọi command durable, trạng thái latest-only, hay tín hiệu có thể drop. Đặt giới hạn queue, timeout, policy reject/suspend/drop, ghi metric queue depth và age. Buffer vô hạn giấu chậm và có thể dẫn OOM. Không block Main chờ queue trống.',
+    'Cancellation là khía cạnh consistency. Nếu hủy sau khi một nửa state đã ghi, cần atomic transaction, compensation có quy ước rõ ràng hoặc làm công việc thêm bước xác nhận. Không kéo dài NonCancellable để che thời gian mạng hoặc đợi lock không giới hạn.',
+    'Backpressure bắt đầu bằng phân loại: mọi command durable, trạng thái latest-only, hay tín hiệu có thể drop. Đặt giới hạn queue, timeout, policy reject/suspend/drop, ghi metric queue depth và age. Buffer vô hạn giấu chậm và có thể dẫn OOM. Không chặn luồng chính chờ queue trống.',
   ],
   examples: [
     ['Atomic counter trên nhiều threads', 'Dùng AtomicInteger và chờ mọi Thread hoàn tất trước đọc.',
@@ -38,11 +38,11 @@ fun main() {
     println(queue.tryReceive().getOrNull())
     queue.close()
 }`, 'true\nfalse\n1',
-      'trySend không chờ và caller phải xử lý failed. Với command durable, persist ở ngoài queue memory thay vì silently drop.'],
+      'trySend không chờ và bên gọi phải xử lý failed. Với command durable, persist ở ngoài queue memory thay vì silently drop.'],
   ],
   applications: [
     ['Transfer giữa hai account trong một tiến trình', 'Dùng transaction DB hoặc thống nhất thứ tự locks theo ID với invariant bảo toàn tổng.', 'Lock ngắn dễ đo; DB transaction phù hợp hơn khi dữ liệu durable hoặc nhiều process.'],
-    ['Render telemetry UI liên tục', 'Chọn latest-only và theo dõi backlog.', 'Có thể bỏ intermediate. Pipeline ghi log audit có contract khác và không được áp conflation vô tình.'],
+    ['Render telemetry UI liên tục', 'Chọn latest-only và theo dõi backlog.', 'Có thể bỏ intermediate. Pipeline ghi log audit có quy ước rõ ràng khác và không được áp conflation vô tình.'],
   ],
   mistakes: [
     ['Volatile counter++ bị coi atomic.', 'Đọc và ghi riêng lẻ không bảo vệ read–modify–write.', 'Dùng increment atomic hoặc khóa toàn đoạn.'],
@@ -68,18 +68,18 @@ fun main() {
     ['Tại sao queue vô hạn không phải backpressure?', 'Chỉ chuyển chậm sang chi phí memory và latency. Cần giới hạn và behavior explicit khi đầy.'],
   ],
   quiz: [
-    choice('volatile', 'Volatile count++ trở thành atomic không?', 'count++ là thao tác ghép.', [['Không', 'Còn read–modify–write cạnh tranh.'], ['Có', 'Visibility không ghép thao tác.']], [0], 'single', undefined, true),
-    truth('mutex', 'Mutex có thể giúp giữ invariant qua nhiều fields nếu mọi writer dùng cùng critical section.', true, 'Tách critical section khỏi writer khác.', 'Không bao phủ writer bỏ khóa.'),
-    fill('cycle', 'Điền thuật ngữ cho các tác vụ giữ tài nguyên và chờ nhau thành vòng.', 'deadlock', 'Không task nào tiếp tục được vì phụ thuộc vòng.'),
-    choice('bound', 'Mọi command phải tồn tại qua process death. Queue in-memory có đủ?', 'Memory queue không durable.', [['Không, persist commands', 'Có thể phục hồi.'], ['Đủ nếu capacity lớn', 'Process death làm mất RAM.']], [0]),
-    choice('safe', 'Chọn yếu tố giúp kiểm concurrency.', 'Boundary và order quyết định correctness.', [['Lock order thống nhất', 'Ngăn vòng acquire phổ biến.'], ['Atomic transaction cho invariant liên quan durable DB', 'Tránh cập nhật nửa phần.'], ['Chỉ thêm log delay', 'Không sửa race.']], [0, 1], 'multiple'),
+    choice('volatile', 'Khai báo biến đếm bằng `@Volatile` có khiến cả thao tác `count++` trở thành một thao tác nguyên tử không?', 'count++ là thao tác ghép.', [['Không', 'Còn read–modify–write cạnh tranh.'], ['Có', 'Visibility không ghép thao tác.']], [0], 'single', undefined, true),
+    truth('mutex', '`Mutex` có thể bảo vệ một điều kiện liên quan nhiều thuộc tính nếu mọi nơi cập nhật đều dùng cùng khóa cho toàn bộ phần cập nhật.', true, 'Tách critical section khỏi writer khác.', 'Không bao phủ writer bỏ khóa.'),
+    fill('cycle', 'Hiện tượng nhiều tác vụ giữ tài nguyên và chờ lẫn nhau thành vòng, khiến không tác vụ nào tiếp tục được, gọi là gì? Nhập thuật ngữ tiếng Anh.', 'deadlock', 'Đó là deadlock, hay bế tắc.', true),
+    choice('bound', 'Mọi lệnh cần còn nguyên sau khi tiến trình bị kết thúc. Chỉ dùng hàng đợi trong bộ nhớ có đủ không?', 'Memory queue không durable.', [['Không, persist commands', 'Có thể phục hồi.'], ['Đủ nếu capacity lớn', 'Process death làm mất RAM.']], [0]),
+    choice('safe', 'Những biện pháp nào giúp giữ quy tắc nhất quán khi nhiều tác vụ cùng chạy?', 'Boundary và order quyết định correctness.', [['Lock order thống nhất', 'Ngăn vòng acquire phổ biến.'], ['Atomic transaction cho invariant liên quan durable DB', 'Tránh cập nhật nửa phần.'], ['Chỉ thêm log delay', 'Không sửa race.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-invariant', 'Đọc stock rồi set stock - n ở hai atomic calls tách có giữ check không?', 'Giá trị có thể đổi giữa hai calls.', [['Không, dùng CAS/lock/transaction', 'Bảo vệ điều kiện và write.'], ['Có, mỗi call atomic là đủ', 'Không đủ cho nhóm thao tác.']], [0], 'single', undefined, true),
-    truth('retry-hang', 'Giữ lock khi chờ I/O có thể tăng contention hoặc đợi vòng.', true, 'Critical section kéo dài và tăng dependency.', 'Cân nhắc tách I/O.'),
-    fill('retry-strategy', 'Điền tên viết tắt của compare-and-set.', 'CAS', 'Chỉ commit khi kỳ vọng khớp.'),
-    choice('retry-cancel', 'Hủy khi mới ghi một trong hai row quan hệ. Cơ chế phòng lỗi?', 'Bảo vệ atomicity của cả nhóm.', [['Dùng chung database transaction', 'Có rollback nếu chưa commit.'], ['Giấu trạng thái bằng cách bỏ UI error', 'Không sửa dữ liệu.']], [0]),
-    choice('retry-latest', 'Giá trị UI chỉ cần latest, chấp nhận bỏ intermediate. Chọn gì?', 'Có thể dùng conflation nếu đúng contract.', [['Conflate theo semantics', 'Không tạo backlog mỗi mẫu.'], ['Queue vô hạn mọi state', 'Có thể tốn memory/latency.']], [0]),
+    choice('retry-invariant', 'Chương trình đọc `stock`, kiểm tra tồn kho rồi ghi `stock - n`. Nếu chỉ từng lần đọc và ghi là nguyên tử, cả quy tắc kiểm tra rồi trừ có được bảo đảm không?', 'Giá trị có thể đổi giữa hai calls.', [['Không, dùng CAS/lock/transaction', 'Bảo vệ điều kiện và write.'], ['Có, mỗi call atomic là đủ', 'Không đủ cho nhóm thao tác.']], [0], 'single', undefined, true),
+    truth('retry-hang', 'Giữ khóa trong lúc chờ I/O có thể khiến nhiều tác vụ chờ lâu hơn. Nếu các tác vụ tạo thành vòng chờ tài nguyên, còn có thể xảy ra bế tắc.', true, 'Critical section kéo dài và tăng dependency.', 'Cân nhắc tách I/O.'),
+    fill('retry-strategy', 'Compare-and-set được viết tắt thế nào?', 'CAS', 'Chỉ commit khi kỳ vọng khớp.', true),
+    choice('retry-cancel', 'Coroutine có thể bị hủy sau khi cập nhật một trong hai hàng liên quan. Cơ chế nào ngăn cơ sở dữ liệu chỉ ghi một nửa thay đổi?', 'Bảo vệ atomicity của cả nhóm.', [['Dùng chung database transaction', 'Có rollback nếu chưa commit.'], ['Giấu trạng thái bằng cách bỏ UI error', 'Không sửa dữ liệu.']], [0]),
+    choice('retry-latest', 'Giao diện chỉ cần trạng thái mới nhất và có thể bỏ qua các trạng thái trung gian. Cách xử lý luồng nào phù hợp?', 'Có thể dùng conflation nếu đúng cam kết.', [['Conflate theo semantics', 'Không tạo backlog mỗi mẫu.'], ['Queue vô hạn mọi state', 'Có thể tốn memory/latency.']], [0]),
   ],
   cards: [['atomic', 'Volatile visibility có chống mất count++?', 'Không. Cần atomic increment hoặc khóa.'], ['ordering', 'Cách tránh circular wait khi lấy nhiều khóa?', 'Toàn bộ paths dùng cùng thứ tự toàn phần hoặc thiết kế không giữ nhiều khóa cùng lúc.']],
 })

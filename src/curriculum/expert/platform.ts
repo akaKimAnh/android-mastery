@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const platformEvolution = kotlinLesson({
   id: 'android-platform-architecture-resilience', topic: 'platform', title: 'Kiến trúc quy mô lớn, plugin boundaries và tiến hóa nền tảng',
   level: 6, module: 'Kiến trúc và nền tảng', prerequisites: ['android-sdk-api-compatibility', 'android-staff-technical-leadership', 'android-looper-binder-rendering'], minutes: 85,
-  overview: 'Bảo vệ host khi plugin hoặc dependency lỗi, cô lập quyền và lập kế hoạch đổi contract qua nhiều bản Android và app versions.',
+  overview: 'Giữ ứng dụng chủ hoạt động khi plugin chậm hoặc gặp lỗi. Giới hạn quyền và duy trì tương thích qua nhiều phiên bản Android và ứng dụng.',
   objectives: ['Định nghĩa plugin boundary versioned và capability tối thiểu.', 'Thiết kế resilience, fallback và observability theo tier.', 'Bảo vệ lựa chọn kiến trúc bằng migration và benchmark có căn cứ.'],
   definitions: [
     ['Plugin boundary', 'Hợp đồng giữa host và extension gồm identity, protocol/version, capabilities, lifecycle, errors và cách cấp quyền.'],
@@ -54,7 +54,7 @@ fun main() {
     ['Đo một lần startup debug rồi kết luận plugin architecture nhanh hơn.', 'Điều kiện đo nhiễu và thiếu startup/interaction metrics.', 'Dùng cùng release/device/traffic, so phân bố và costs khác.'],
   ],
   practices: ['Giữ capability nhỏ và có version/owner.', 'Test compatibility matrix, failure injection benign và isolation.', 'Ghi ADR gồm metric, constraint, fallback và plan deprecation.'],
-  summary: ['Plugin contract cần version, capability, trust và error model.', 'Resilience là budget và fallback theo contract; tiến hóa nền tảng cần evidence.'],
+  summary: ['Plugin contract cần version, capability, trust và error model.', 'Resilience là budget và fallback theo cam kết của API; tiến hóa nền tảng cần evidence.'],
   glossary: [['Capability negotiation', 'Hai phía xác định behavior/feature hỗ trợ thay vì dựa vào giả định ngầm.'], ['Blast radius', 'Phạm vi người dùng/component chịu ảnh hưởng của một thất bại.']],
   references: [['Android Modularization patterns', 'https://developer.android.com/topic/modularization/patterns'], ['Android Architecture recommendations', 'https://developer.android.com/topic/architecture/recommendations'], ['AOSP Binder overview', 'https://source.android.com/docs/core/architecture/ipc/binder-overview'], ['Android Macrobenchmark', 'https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview']],
   exercises: [
@@ -73,18 +73,18 @@ fun main() {
     ['Bảo vệ một đề xuất architecture quy mô lớn bằng gì?', 'Constraints, alternatives, ADR, compatibility/migration plan và benchmark có workload/device/log bảo mật rõ.'],
   ],
   quiz: [
-    choice('trust', 'Plugin không tin cậy có nên chạy cùng process chỉ vì cùng name?', 'Tên không chứng minh trust hoặc giới hạn quyền.', [['Không, dùng distribution/trust/isolation rõ', 'Thu hẹp ranh giới.'], ['Có, name là quyền', 'Không xác thực.']], [0], 'single', undefined, true),
-    truth('fallback', 'Báo cached result như live có thể phá contract.', true, 'Freshness và consistency là observable behavior.', 'Expose degraded status.'),
-    fill('blast', 'Điền thuật ngữ tiếng Anh phạm vi chịu tác động của thất bại.', 'blast radius', 'Cô lập để giảm phạm vi.'),
-    choice('version', 'Capability plugin nên được kiểm thế nào?', 'Cần cả protocol compatibility và feature.', [['Kiểm version range và capability specific', 'Tách hai khái niệm.'], ['So tên hiển thị', 'Không chứng minh API semantics.']], [0]),
-    choice('evidence', 'Chọn phép đo khi đổi plugin architecture.', 'Cần xét developer và runtime impact.', [['Incremental build', 'Ảnh hưởng team.'], ['Startup/IPC latency theo kịch bản', 'Ảnh hưởng user.'], ['Chỉ số thư mục', 'Không đo experience.']], [0, 1], 'multiple'),
+    choice('trust', 'Có nên cho plugin chưa được xác minh chạy cùng tiến trình với ứng dụng chỉ vì nó có tên trùng với plugin đã biết?', 'Tên không chứng minh trust hoặc giới hạn quyền.', [['Không, dùng distribution/trust/isolation rõ', 'Thu hẹp ranh giới.'], ['Có, name là quyền', 'Không xác thực.']], [0], 'single', undefined, true),
+    truth('fallback', 'Hiển thị dữ liệu cũ từ cache như thể vừa đọc trực tiếp có thể phá vỡ cam kết của giao diện.', true, 'Freshness và consistency là observable behavior.', 'Expose degraded status.'),
+    fill('blast', 'Thuật ngữ tiếng Anh nào chỉ phạm vi người dùng hoặc hệ thống chịu ảnh hưởng khi xảy ra sự cố?', 'blast radius', 'Cô lập để giảm phạm vi.', true),
+    choice('version', 'Trước khi gọi một chức năng của plugin, cần kiểm tra những gì về khả năng hỗ trợ của plugin và phiên bản host?', 'Cần cả protocol compatibility và feature.', [['Kiểm version range và capability specific', 'Tách hai khái niệm.'], ['So tên hiển thị', 'Không chứng minh API semantics.']], [0]),
+    choice('evidence', 'Khi đổi kiến trúc plugin, các phép đo nào giúp đánh giá ảnh hưởng lên thời gian build và lúc ứng dụng chạy?', 'Cần xét developer và runtime impact.', [['Incremental build', 'Ảnh hưởng team.'], ['Startup/IPC latency theo kịch bản', 'Ảnh hưởng user.'], ['Chỉ số thư mục', 'Không đo experience.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-degrade', 'Plugin mới unsupported trên host cũ, phản ứng hợp lý?', 'Cần degrade/reject theo hợp đồng.', [['Không chạy capability không hỗ trợ', 'Báo rõ fallback/unsupported.'], ['Cố gọi bất kỳ entry point', 'Risk crash và behavior sai.']], [0], 'single', undefined, true),
-    truth('retry-api', 'Internal API AOSP có thể thay theo platform builds.', true, 'Không có cùng stable contract với SDK public.', 'Ưu tiên API công khai.'),
-    fill('retry-support', 'Điền tên tiếng Anh cho bảng tổ hợp host/plugin, OS và cấu hình cần hỗ trợ.', 'compatibility matrix', 'Bao gồm cả previous version khi rollout.'),
-    choice('retry-bounds', 'Giữ resilience cho plugin chậm, nên làm gì?', 'Đặt budget và fallback kiểm được.', [['Bounded queue, timeout và degraded policy', 'Giảm tác động.'], ['Queue vô hạn trên Main', 'Tăng latency và memory.']], [0]),
-    choice('retry-study', 'Kết luận hiệu năng có giá trị thế nào?', 'Dùng điều kiện so có thể lặp lại.', [['Giữ device/build/workload và nêu thống kê', 'Có thể audit.'], ['Một run warm debug vô ánh xạ', 'Không đủ.']], [0]),
+    choice('retry-degrade', 'Host cũ gặp plugin mới có chức năng mà host chưa hỗ trợ. Host nên xử lý chức năng đó như thế nào?', 'Cần degrade/reject theo hợp đồng.', [['Không chạy capability không hỗ trợ', 'Báo rõ fallback/unsupported.'], ['Cố gọi bất kỳ entry point', 'Risk crash và behavior sai.']], [0], 'single', undefined, true),
+    truth('retry-api', 'API nội bộ của AOSP có thể thay đổi giữa các bản build nền tảng.', true, 'Không có cùng stable contract với SDK public.', 'Ưu tiên API công khai.'),
+    fill('retry-support', 'Bảng liệt kê tổ hợp phiên bản host, plugin, hệ điều hành và cấu hình được hỗ trợ gọi là gì? Nhập tên tiếng Anh.', 'compatibility matrix', 'Bao gồm cả previous version khi rollout.', true),
+    choice('retry-bounds', 'Plugin đôi khi phản hồi rất chậm. Nên giới hạn và xử lý việc chờ plugin bằng cách nào để phần còn lại của ứng dụng vẫn hoạt động?', 'Đặt budget và fallback kiểm được.', [['Giới hạn hàng đợi, đặt thời hạn chờ và xác định cách hoạt động khi plugin lỗi', 'Giảm tác động.'], ['Xếp việc chờ plugin vào hàng đợi không giới hạn trên luồng chính', 'Tăng latency và memory.']], [0]),
+    choice('retry-study', 'Cần ghi rõ thông tin nào để người khác đọc và đối chiếu kết luận benchmark?', 'Dùng điều kiện so có thể lặp lại.', [['Ghi thiết bị, bản build, luồng thao tác và số liệu từ các lần đo', 'Có thể audit.'], ['Chỉ báo thời gian từ một lần chạy bản debug khi ứng dụng đã khởi động', 'Không đủ.']], [0]),
   ],
   cards: [['plugin', 'Plugin boundary cần hợp đồng gì?', 'Trust/identity, version, capability, lifecycle, errors, data scope và owner.'], ['resilience', 'Fallback là gì khi cached không được phép?', 'Trả trạng thái không khả dụng rõ, không giả thành công.']],
 })

@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const androidBasics = kotlinLesson({
   id: 'android-components-lifecycle', topic: 'android-basics', title: 'Android project, components và lifecycle',
   level: 1, module: 'Android Core', prerequisites: ['kotlin-constructors', 'kotlin-interface-abstract'], minutes: 70,
-  overview: 'Hiểu cách hệ thống khởi tạo component và tách vòng đời màn hình, view và dữ liệu người dùng.',
+  overview: 'Theo dõi cách Android tạo thành phần ứng dụng. Phân biệt vòng đời của màn hình, View và dữ liệu người dùng.',
   assumptions: 'Ví dụ dùng Kotlin trong app Android riêng, compileSdk 34 trở lên. Phần Fragment dùng AndroidX Fragment 1.6.2 hoặc mới hơn. Cần cấu hình manifest/resources theo hướng dẫn từng ví dụ. Kết quả mô tả hành vi cần quan sát trên thiết bị hoặc emulator.',
   objectives: ['Đọc cấu trúc module app, manifest, res và R.', 'Mở Activity bằng explicit Intent, giữ quyền ở boundary.', 'Chọn Context phù hợp và theo dõi Activity/Fragment view lifecycle.'],
   definitions: [
@@ -14,9 +14,9 @@ export const androidBasics = kotlinLesson({
   ],
   mechanism: [
     'Gradle build module app với mã ở src/main/java hoặc kotlin, tài nguyên ở src/main/res và manifest ở src/main/AndroidManifest.xml. Namespace định vị lớp R trong code; applicationId định danh app cài đặt. Layout tự lấy string theo locale từ resources. Kiểm tab Merged Manifest để biết cấu hình thực ở một variant.',
-    'Launcher Activity được công bố với MAIN/LAUNCHER và android:exported="true". Activity chi tiết chỉ dùng nội bộ có thể khai android:exported="false" và được mở bằng explicit Intent. Thành phần có intent-filter cần khai exported rõ khi target Android 12 trở lên. Dữ liệu từ entry point bên ngoài cần validate theo contract.',
+    'Launcher Activity được công bố với MAIN/LAUNCHER và android:exported="true". Activity chi tiết chỉ dùng nội bộ có thể khai android:exported="false" và được mở bằng explicit Intent. Thành phần có intent-filter cần khai exported rõ khi target Android 12 trở lên. Dữ liệu từ entry point bên ngoài cần validate theo cam kết của API.',
     'Activity onCreate tạo UI, onStart thể hiện bắt đầu hiển thị, onResume tương ứng tương tác foreground. onStop là nơi dừng công việc gắn với hiển thị. onDestroy không phải hook duy nhất để lưu dữ liệu người dùng; hệ thống có thể kết thúc process mà không gọi nó.',
-    'Xoay màn hình thường tạo Activity mới. Lưu state nhỏ, tạm thời qua onSaveInstanceState hoặc cơ chế AndroidX tương đương, dùng persistence cho dữ liệu cần qua lần mở app. Chỉ giữ ID/selection nhỏ trong Bundle thay vì cả collection lớn.',
+    'Xoay màn hình thường tạo Activity mới. Lưu state nhỏ, tạm thời qua onSaveInstanceState hoặc cơ chế AndroidX tương đương, dùng persistence cho dữ liệu cần qua lần mở ứng dụng. Chỉ giữ ID/selection nhỏ trong Bundle thay vì cả collection lớn.',
     'Fragment có vòng đời instance và vòng đời view riêng. Cài listener/view binding sau onViewCreated và giải phóng reference binding ở onDestroyView. Khi observe dữ liệu để vẽ view, gắn với viewLifecycleOwner; Fragment có thể còn sống khi view đã bị tháo.',
     'Dùng Activity/Context có theme khi dựng UI cần theme. Application context phù hợp collaborator sống lâu cần tài nguyên hoặc service cấp app. Không để singleton giữ Activity context cần được thu hồi.',
   ],
@@ -93,12 +93,12 @@ class DetailFragment : Fragment() {
     ['Singleton giữ Activity context.', 'Activity đã đóng vẫn reachable.', 'Dùng applicationContext khi đúng nhu cầu hoặc hạn scope object theo Activity.'],
     ['Launcher không mở được hoặc Activity bị expose sai.', 'Merged Manifest sai filter/exported hoặc component chưa đăng ký.', 'Kiểm variant và đăng ký entry point nhỏ nhất cần thiết.'],
   ],
-  practices: ['Đưa chuỗi UI thật vào res/values/strings.xml và dùng resources theo context.', 'Kiểm xoay máy, Back, ra nền rồi trở lại và start với extras thiếu.', 'Tách xử lý nghiệp vụ khỏi callback lifecycle để có thể kiểm thử.'],
+  practices: ['Đưa chuỗi UI thật vào res/values/strings.xml và dùng resources theo context.', 'Kiểm xoay màn hình, Back, ra nền rồi trở lại và start với extras thiếu.', 'Tách xử lý nghiệp vụ khỏi callback lifecycle để có thể kiểm thử.'],
   summary: ['Hệ thống mở component dựa trên manifest và Intent.', 'Chọn scope của Context và lifecycle owner có chủ đích.', 'Saved state cho dữ liệu nhỏ dùng tái tạo UI; persistence dùng cho dữ liệu bền vững.'],
-  glossary: [['Merged manifest', 'Manifest sau khi Gradle hợp nhất các nguồn của app, variant và dependency.'], ['Explicit Intent', 'Intent nêu rõ component đích.'], ['Configuration change', 'Thay đổi cấu hình như xoay máy; Android có thể thay instance màn hình để nạp lại resources phù hợp.']],
+  glossary: [['Merged manifest', 'Manifest sau khi Gradle hợp nhất các nguồn của app, variant và dependency.'], ['Explicit Intent', 'Intent nêu rõ component đích.'], ['Configuration change', 'Thay đổi cấu hình như xoay màn hình; Android có thể thay instance màn hình để nạp lại resources phù hợp.']],
   references: [['Android Application fundamentals', 'https://developer.android.com/guide/components/fundamentals'], ['Android App manifest overview', 'https://developer.android.com/guide/topics/manifest/manifest-intro'], ['Android Activity lifecycle', 'https://developer.android.com/guide/components/activities/activity-lifecycle'], ['Android Fragment lifecycle', 'https://developer.android.com/guide/fragments/lifecycle']],
   exercises: [
-    ['Bộ đếm giữ state khi xoay máy', 'Tạo app No Activity mới với namespace viet.mastery.counter. Dùng CounterActivity làm launcher, thêm khai báo MAIN/LAUNCHER với exported=true trong phần application của manifest. Ghép lời giải thành hàm top-level dùng Bundle rồi gọi từ Activity mẫu.',
+    ['Bộ đếm giữ state khi xoay màn hình', 'Tạo app No Activity mới với namespace viet.mastery.counter. Dùng CounterActivity làm launcher, thêm khai báo MAIN/LAUNCHER với exported=true trong phần application của manifest. Ghép lời giải thành hàm khai báo ngoài lớp dùng Bundle rồi gọi từ Activity mẫu.',
       `package viet.mastery.counter
 
 import android.app.Activity
@@ -156,18 +156,18 @@ class SlotActivity : Activity() {
     ['Tại sao tránh save database record hết vào Bundle?', 'Saved state có giới hạn và chỉ phục vụ tái tạo. Lưu ID hoặc input tối thiểu rồi đọc lại dữ liệu bền vững.'],
   ],
   quiz: [
-    choice('view', 'Nên clear binding Fragment ở callback nào?', 'Release cùng thời điểm view kết thúc lifecycle.', [['onDestroyView', 'View mới sẽ có binding mới.'], ['Chỉ onDestroy của Fragment', 'View có thể bị tháo sớm hơn.']], [0], 'single', undefined, true),
-    truth('process', 'onDestroy luôn chạy trước khi hệ thống chấm dứt process.', false, 'Không có bảo đảm phù hợp để chỉ ghi dữ liệu ở callback này.', 'Dữ liệu bền vững nên được lưu ở thời điểm nghiệp vụ phù hợp.'),
-    fill('extras', 'Điền method Intent dùng lấy một extra kiểu String theo key.', 'getStringExtra', 'Trả String nullable.'),
-    choice('manifest', 'Activity chi tiết cần mở nội bộ, không cần app khác mở. Chọn cấu hình.', 'Giới hạn bề mặt công bố.', [['exported=false và dùng explicit Intent', 'Không công bố component cho app ngoài.'], ['exported=true cho mọi Activity', 'Cấp quyền không cần thiết.']], [0]),
-    choice('context', 'Chọn kiểm tra về Context.', 'Một số lựa chọn phù hợp tùy vòng đời và theme.', [['Dùng context có theme để dựng UI có style', 'Context cần thuộc môi trường UI.'], ['Hạn chế giữ Activity trong singleton', 'Giảm đường giữ dài hạn.'], ['Dùng Application context tự thay mọi Activity Context', 'Một số API UI cần môi trường Activity.']], [0, 1], 'multiple'),
+    choice('view', 'Trong vòng đời của Fragment, callback nào thích hợp để bỏ tham chiếu ViewBinding vì View đã bị hủy?', 'Release cùng thời điểm view kết thúc lifecycle.', [['onDestroyView', 'View mới sẽ có binding mới.'], ['Chỉ onDestroy của Fragment', 'View có thể bị tháo sớm hơn.']], [0], 'single', undefined, true),
+    truth('process', 'Android luôn gọi `onDestroy()` trước khi kết thúc tiến trình ứng dụng.', false, 'Không có bảo đảm phù hợp để chỉ ghi dữ liệu ở callback này.', 'Dữ liệu bền vững nên được lưu ở thời điểm nghiệp vụ phù hợp.'),
+    fill('extras', 'Phương thức nào của `Intent` đọc giá trị phụ kiểu `String` theo khóa? Nhập tên phương thức.', ['getStringExtra', 'getStringExtra()'], '`getStringExtra()` trả về `String?` vì có thể không có giá trị tương ứng với khóa.'),
+    choice('manifest', 'Màn hình chi tiết chỉ được mở từ nội bộ ứng dụng. Cấu hình nào phù hợp?', 'Giới hạn bề mặt công bố.', [['exported=false và dùng explicit Intent', 'Không công bố component cho app ngoài.'], ['exported=true cho mọi Activity', 'Cấp quyền không cần thiết.']], [0]),
+    choice('context', 'Những cách sử dụng `Context` nào phù hợp khi dựng giao diện và tránh giữ `Activity` quá lâu?', 'Giao diện cần Context cung cấp theme thích hợp. Các đối tượng sống lâu nên tránh giữ Activity vì Activity có thể bị tạo lại.', [['Dùng Context có theme phù hợp để dựng giao diện', 'Theme ảnh hưởng giá trị dùng khi tạo View.'], ['Tránh giữ Activity trong singleton', 'Singleton có thể tồn tại lâu hơn Activity.'], ['Dùng Application Context thay cho Activity Context trong mọi tình huống', 'Application Context không thay được ngữ cảnh của Activity khi thành phần cần theme hoặc cửa sổ tương ứng.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-restore', 'Một bộ đếm UI cần phục hồi sau rotate, có thể lưu gì trong Bundle?', 'Giữ snapshot nhỏ có kiểu phù hợp.', [['Giá trị Int bộ đếm', 'Dữ liệu tối thiểu.'], ['Activity và các View', 'Không phù hợp saved state.']], [0], 'single', undefined, true),
-    truth('retry-host', 'Một Fragment có thể còn tồn tại sau khi view của nó bị hủy.', true, 'Hai lifecycle có biên riêng.', 'Binding phải đi theo view.'),
-    fill('retry-res', 'Điền thư mục dưới src/main chứa string/layout resources chuẩn của module Android.', 'res', 'AAPT và Gradle xử lý resources từ res của source set.'),
-    choice('retry-entry', 'Manifest thực của variant khác file source vì sao?', 'Build kết hợp nhiều nguồn.', [['Manifest của variant và thư viện được merge', 'Xem Merged Manifest để kiểm.'], ['Runtime sửa trực tiếp source XML', 'Source build không được runtime chỉnh.']], [0]),
-    choice('retry-launch', 'Truyền dữ liệu nào hợp lý khi mở chi tiết sản phẩm?', 'Truyền key và đọc data từ source appropriate.', [['ID sản phẩm ổn định', 'Payload nhỏ, state có thể tải lại.'], ['Cả tập catalog lớn', 'Tốn Bundle và có thể lỗi giới hạn.']], [0]),
+    choice('retry-restore', 'Sau khi xoay màn hình, bạn muốn khôi phục một bộ đếm trên giao diện. Dữ liệu nào phù hợp để lưu trong `Bundle`?', 'Giữ snapshot nhỏ có kiểu phù hợp.', [['Giá trị Int bộ đếm', 'Dữ liệu tối thiểu.'], ['Activity và các View', 'Không phù hợp saved state.']], [0], 'single', undefined, true),
+    truth('retry-host', 'Đối tượng `Fragment` có thể vẫn tồn tại sau khi `View` của nó bị hủy.', true, 'Hai lifecycle có biên riêng.', 'Binding phải đi theo view.'),
+    fill('retry-res', 'Dưới `src/main`, thư mục nào chứa tài nguyên Android như chuỗi và layout?', 'res', 'AAPT và Gradle xử lý resources từ res của source set.'),
+    choice('retry-entry', 'Vì sao manifest của bản build có thể khác tệp `AndroidManifest.xml` trong mã nguồn chính?', 'Build kết hợp nhiều nguồn.', [['Manifest của variant và thư viện được merge', 'Xem Merged Manifest để kiểm.'], ['Runtime sửa trực tiếp source XML', 'Source build không được runtime chỉnh.']], [0]),
+    choice('retry-launch', 'Bạn cần mở màn hình chi tiết sản phẩm. Nên truyền dữ liệu nào để màn hình tìm lại sản phẩm cần hiển thị?', 'Truyền key và đọc data từ source appropriate.', [['ID sản phẩm ổn định', 'Payload nhỏ, state có thể tải lại.'], ['Cả tập catalog lớn', 'Tốn Bundle và có thể lỗi giới hạn.']], [0]),
   ],
   cards: [['view-lifecycle', 'View của Fragment nên được observe theo lifecycle owner nào?', 'viewLifecycleOwner khi mục tiêu là cập nhật/sở hữu View.'], ['saved', 'Saved state có thay thế dữ liệu bền vững không?', 'Không. Giữ state nhỏ để tái tạo màn hình; lưu dữ liệu nghiệp vụ ở nơi bền vững.']],
 })

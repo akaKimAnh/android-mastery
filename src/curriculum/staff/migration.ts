@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const migrationStrategy = kotlinLesson({
   id: 'android-legacy-migration-build', topic: 'migration-strategy', title: 'Migration legacy, modularization và build performance',
   level: 5, module: 'Thiết kế hệ thống', prerequisites: ['android-mobile-system-design', 'android-feature-modules-boundaries'], minutes: 70,
-  overview: 'Chuyển đổi kiến trúc theo lát cắt có thể quay lui và đo tác động trên cả sản phẩm lẫn đội kỹ thuật.',
+  overview: 'Chuyển hệ thống cũ từng phần để có thể quay lui. Đo tác động đến hành vi sản phẩm và thời gian build của đội phát triển.',
   objectives: ['Lập đường migration với biên, parity và điểm rollback.', 'Phân biệt cấu hình Gradle, task cache và incremental work.', 'Chọn chỉ số build và product guardrails cho từng bước.'],
   definitions: [
     ['Strangler migration', 'Chuyển từng khả năng qua đường mới cân bằng với implementation cũ, rồi loại đường cũ khi đủ bằng chứng.'],
@@ -40,7 +40,7 @@ fun main() {
       'Clean chậm hơn nhưng incremental edit nhanh hơn. Cân theo tần suất CI và developer trước kết luận.'],
   ],
   applications: [
-    ['Tách module từ monolith', 'Ưu tiên feature có contract rõ, đo incremental và parity trước khi mở thêm.', 'Chi phí build logic và test fixtures; migration nhỏ hạn chế blast radius.'],
+    ['Tách module từ monolith', 'Ưu tiên feature có quy ước rõ ràng rõ, đo incremental và parity trước khi mở thêm.', 'Chi phí build logic và test fixtures; migration nhỏ hạn chế blast radius.'],
     ['Nâng schema storage cũ', 'Thêm schema đọc được cả cũ/mới, backfill retry được, kiểm count/idempotency trước contract.', 'Cần tài nguyên trong giai đoạn hai format, lập kế hoạch xóa đường cũ.'],
   ],
   mistakes: [
@@ -67,18 +67,18 @@ fun main() {
     ['Khi nào loại đường cũ?', 'Khi parity, telemetry usage, compatibility và rollout đủ, có owner xác nhận downstream không cần nữa.'],
   ],
   quiz: [
-    choice('cutover', 'Đã ghi schema mới mà app cũ không đọc. Tắt feature flag đủ để rollback?', 'Cần tương thích cả dữ liệu.', [['Không chắc, phải xem đường đọc và schema', 'Data có thể đã irreversible.'], ['Đủ cho mọi migration', 'Flag không đảo schema.']], [0], 'single', undefined, true),
-    truth('shadow', 'Shadow read không nên tạo side effect khác với luồng chính.', true, 'Mục tiêu là so sánh.', 'Double-write cần contract riêng.'),
-    fill('cache', 'Điền tên tiếng Anh cơ chế Gradle lưu task outputs để dùng lại khi inputs khớp.', 'build cache', 'Khác configuration cache.'),
-    choice('metrics', 'Đo build perf sau modularization thế nào?', 'Cần workloads thực.', [['Clean, incremental và cache behavior', 'Đánh giá từng cost.'], ['Chỉ tổng số modules', 'Không đo thời gian.']], [0]),
-    choice('seam', 'Migration legacy an toàn hơn khi nào?', 'Có biên adapter và bước có thể xác minh.', [['Pilot nhỏ với contract tests', 'Mở rộng sau parity.'], ['Đổi toàn hệ thống cùng lúc', 'Khó isolate lỗi.']], [0]),
+    choice('cutover', 'Dữ liệu đã được ghi theo cấu trúc mới mà phiên bản cũ không đọc được. Chỉ tắt cờ tính năng có đủ để quay về bản cũ không?', 'Cần tương thích cả dữ liệu.', [['Không chắc, phải xem đường đọc và schema', 'Data có thể đã irreversible.'], ['Đủ cho mọi migration', 'Flag không đảo schema.']], [0], 'single', undefined, true),
+    truth('shadow', 'Khi đọc song song để so kết quả với luồng chính (shadow read), luồng phụ không nên tạo thêm tác dụng phụ trong hệ thống.', true, 'Mục tiêu là so sánh.', 'Double-write cần contract riêng.'),
+    fill('cache', 'Cơ chế nào của Gradle lưu kết quả của task để dùng lại khi đầu vào phù hợp? Nhập tên tiếng Anh.', 'build cache', 'Build cache lưu đầu ra của task. Configuration cache lưu kết quả của giai đoạn cấu hình.', true),
+    choice('metrics', 'Cần đo những tình huống build nào để đánh giá việc tách module có cải thiện thời gian build hay không?', 'Cần workloads thực.', [['Clean, incremental và cache behavior', 'Đánh giá từng cost.'], ['Chỉ tổng số modules', 'Không đo thời gian.']], [0]),
+    choice('seam', 'Cách triển khai nào giúp giảm rủi ro khi chuyển dần từ hệ thống cũ sang hệ thống mới?', 'Có biên adapter và bước có thể xác minh.', [['Pilot nhỏ với contract tests', 'Mở rộng sau parity.'], ['Đổi toàn hệ thống cùng lúc', 'Khó isolate lỗi.']], [0]),
   ],
   retry: [
-    choice('retry-data', 'Theo expand–migrate–contract, loại cột cũ khi nào?', 'Sau khi consumers đã chuyển và đường rollback được đánh giá.', [['Sau backfill và xác minh không còn cần format cũ', 'Contract là bước cuối.'], ['Trước khi version cũ update', 'Phá coexistence.']], [0], 'single', undefined, true),
-    truth('retry-cache', 'Task cache cần declared inputs và outputs chính xác.', true, 'Đổi input phải đổi cache key.', 'Nếu không có thể reuse sai.'),
-    fill('retry-live', 'Điền thuật ngữ chỉ bước chuyển đường đọc/ghi chính sang đường mới.', 'cutover', 'Thực hiện có guardrails.'),
-    choice('retry-read', 'Đo parity khi không muốn tác động user, chọn gì?', 'So đọc và không đổi effect.', [['Shadow read có giới hạn', 'Kiểm có kiểm soát.'], ['Ghi hai lần vào production không dedup', 'Rủi ro dữ liệu.']], [0]),
-    choice('retry-phase', 'Sau migration thử, clean build chậm hơn và local edit nhanh hơn. Kết luận gì?', 'Đánh giá theo workload/mục tiêu.', [['Ghi trade-off theo nhóm developer và CI', 'Không kết luận một số.'], ['Chỉ báo chỉ số đẹp', 'Che chi phí.']], [0]),
+    choice('retry-data', 'Theo quy trình mở rộng rồi chuyển dữ liệu rồi dọn cấu trúc cũ (expand–migrate–contract), khi nào được bỏ cột cũ?', 'Sau khi consumers đã chuyển và đường rollback được đánh giá.', [['Sau backfill và xác minh không còn cần format cũ', 'Contract là bước cuối.'], ['Trước khi version cũ update', 'Phá coexistence.']], [0], 'single', undefined, true),
+    truth('retry-cache', 'Muốn Gradle dùng lại đầu ra của task đáng tin cậy, cần khai báo đầy đủ đầu vào và đầu ra.', true, 'Đổi input phải đổi cache key.', 'Nếu không có thể reuse sai.'),
+    fill('retry-live', 'Bước chuyển luồng đọc hoặc ghi chính sang hệ thống mới gọi là gì? Nhập thuật ngữ tiếng Anh.', ['cutover', 'cut-over'], 'Cutover là lúc chuyển đường phục vụ chính. Hãy có điều kiện dừng và phương án phục hồi.', true),
+    choice('retry-read', 'Bạn muốn so kết quả giữa hệ thống cũ và mới mà không đổi dữ liệu người dùng nhìn thấy. Cách nào phù hợp?', 'So đọc và không đổi effect.', [['Shadow read có giới hạn', 'Kiểm có kiểm soát.'], ['Ghi hai lần vào production không dedup', 'Rủi ro dữ liệu.']], [0]),
+    choice('retry-phase', 'Sau khi tách module, build từ đầu chậm hơn nhưng build sau một lần sửa mã nhanh hơn. Nên báo cáo kết quả ra sao?', 'Đánh giá theo workload/mục tiêu.', [['Ghi trade-off theo nhóm developer và CI', 'Không kết luận một số.'], ['Chỉ báo chỉ số đẹp', 'Che chi phí.']], [0]),
   ],
   cards: [['old', 'Trước khi loại path cũ cần gì?', 'Parities, migration data, usage giảm, compatibility và owner xác nhận.'], ['cache', 'Ba khái niệm build caching khác gì?', 'Build cache task outputs, configuration cache graph/config, incremental work giảm công bên trong task.']],
 })

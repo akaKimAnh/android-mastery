@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const systemDesign = kotlinLesson({
   id: 'android-mobile-system-design', topic: 'system-design', title: 'Mobile system design: hợp đồng dữ liệu và phục hồi',
   level: 5, module: 'Thiết kế hệ thống', prerequisites: ['android-offline-first-sync', 'android-observability-incidents', 'android-feature-modules-boundaries'], minutes: 85,
-  overview: 'Thiết kế danh sách công việc dùng nhiều thiết bị, làm rõ điều kiện offline, phân trang, consistency, failure và chỉ số xác minh.',
+  overview: 'Thiết kế danh sách công việc dùng trên nhiều thiết bị. Làm rõ khi nào đọc hoặc ghi ngoại tuyến, cách phân trang, đồng bộ và khôi phục khi lỗi.',
   objectives: ['Chốt yêu cầu chức năng, mục tiêu độ trễ và ràng buộc dữ liệu trước sơ đồ.', 'So ba phương án consistency/sync và mô tả API/cursor.', 'Viết kế hoạch recovery, observability và hướng mở rộng.'],
   definitions: [
     ['Consistency contract', 'Mô tả ai thấy thay đổi ở thời điểm nào, xử lý trùng/đảo thứ tự ra sao và khi nào kết quả được xác nhận.'],
@@ -13,7 +13,7 @@ export const systemDesign = kotlinLesson({
   mechanism: [
     'Chốt đề: danh sách công việc cần mở khi offline, sửa nhỏ ở hai máy, bộ lọc và phân trang. Chỉ tiêu ví dụ cần đo: p95 mở local snapshot, tỷ lệ sync thành công trong cửa sổ khi mạng có, tuổi hàng pending và conflict resolve. Viết rõ dữ liệu không cần lưu toàn bộ trên thiết bị và yêu cầu retention.',
     'So A network-first đơn giản nhưng mất trải nghiệm offline, B cache read-only có ít conflict và giữ đọc, C offline read/write với local source + outbox đạt yêu cầu đầy đủ nhưng thêm sync và policy. Chọn C khi sửa offline là bắt buộc. Nếu edit không được commit trước server, hiển thị draft/pending và nói rõ giới hạn.',
-    'API ví dụ GET /tasks với filter/cursor, danh sách có thứ tự ổn định và nextCursor; mutation có operationId, baseVersion và payload, phản hồi accepted/version hoặc conflict theo contract. Offset dễ bỏ/đúp khi có chèn giữa; cursor cũng cần tie-breaker và policy refresh/snapshot. Room lưu dữ liệu, key và metadata theo filter.',
+    'API ví dụ GET /tasks với filter/cursor, danh sách có thứ tự ổn định và nextCursor; mutation có operationId, baseVersion và payload, phản hồi accepted/version hoặc conflict theo cam kết của API. Offset dễ bỏ/đúp khi có chèn giữa; cursor cũng cần tie-breaker và policy refresh/snapshot. Room lưu dữ liệu, key và metadata theo filter.',
     'Quan sát và phục hồi: retry có budget/jitter, index pending theo tuổi, correlation an toàn, kiểm partial failure và hai thiết bị sửa cùng version. Khi schema/API đổi, hỗ trợ song song versions trong rollout. Khi scale tăng, giới hạn shard/page size/batch, giảm work khi không có mạng, và kiểm backward compatible before removing fields.',
   ],
   examples: [
@@ -64,18 +64,18 @@ fun main() {
     ['Chọn observability cho sync?', 'Tỷ lệ accepted/error theo connectivity, tuổi queue, conflict rate và thời gian hồi phục.'],
   ],
   quiz: [
-    choice('requirements', 'Bước đầu thiết kế offline nên làm gì?', 'Yêu cầu quyết định kiến trúc.', [['Chốt đọc/ghi offline và thời điểm xác nhận', 'Xác định contract.'], ['Chọn ngay một thư viện', 'Chưa biết bài toán.']], [0], 'single', undefined, true),
-    truth('cursor', 'Có thể dùng lại cursor của bộ lọc khác nếu list đều cùng entity type.', false, 'Cursor gắn query/sort.', 'Dùng token đúng namespace.'),
-    fill('pending', 'Điền tên pattern lưu ý định gửi operation bền vững.', 'outbox', 'Ghi cùng local transaction.'),
-    choice('conflict', '409 hoặc version mismatch nên xử lý sao?', 'Conflict cần rule riêng.', [['Merge hoặc thông báo conflict', 'Không retry mù request stale.'], ['Xóa local data và retry vô hạn', 'Có thể mất sửa.']], [0]),
-    choice('measure', 'Chọn metric hữu ích cho queue sync.', 'Đo điều kiện hệ thống và trải nghiệm.', [['Tuổi pending', 'Phát hiện backlog.'], ['Tỷ lệ thành công trong cửa sổ', 'Đo reliability.'], ['Số layer ở Android', 'Không đo việc sync.']], [0, 1], 'multiple'),
+    choice('requirements', 'Trước khi chọn kiến trúc offline, cần thống nhất yêu cầu nào về việc đọc, ghi và xác nhận thao tác?', 'Yêu cầu quyết định kiến trúc.', [['Chốt đọc/ghi offline và thời điểm xác nhận', 'Xác định contract.'], ['Chọn ngay một thư viện', 'Chưa biết bài toán.']], [0], 'single', undefined, true),
+    truth('cursor', 'Có thể dùng cùng cursor phân trang cho hai bộ lọc khác nhau nếu danh sách chứa cùng một loại dữ liệu.', false, 'Cursor gắn query/sort.', 'Dùng token đúng namespace.'),
+    fill('pending', 'Mẫu thiết kế nào lưu bền vững những thao tác đang chờ gửi lên máy chủ? Nhập tên tiếng Anh.', ['outbox', 'outbox pattern'], 'Outbox lưu thao tác cần gửi, thường trong cùng giao dịch với cập nhật dữ liệu cục bộ.', true),
+    choice('conflict', 'Máy chủ trả về `409 Conflict` vì phiên bản bản ghi đã thay đổi. Ứng dụng nên xử lý dữ liệu chỉnh sửa thế nào?', 'Conflict cần rule riêng.', [['Merge hoặc thông báo conflict', 'Không retry mù request stale.'], ['Xóa local data và gửi lại không giới hạn', 'Có thể mất sửa.']], [0]),
+    choice('measure', 'Những chỉ số nào giúp đánh giá hàng đợi đồng bộ có hoạt động tốt?', 'Đo điều kiện hệ thống và trải nghiệm.', [['Thời gian các thao tác còn chờ đồng bộ', 'Phát hiện backlog.'], ['Tỉ lệ đồng bộ thành công trong một khoảng thời gian', 'Đo reliability.'], ['Số tầng trong mã Android', 'Không đo việc sync.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-cache', 'Yêu cầu chỉ đọc offline, không ghi offline. Phương án đơn giản có thể đủ?', 'Tránh complexity vượt requirement.', [['Local read cache + network write có kiểm lỗi', 'Ít conflict hơn.'], ['Bắt buộc full outbox hai chiều', 'Có thể quá mức.']], [0], 'single', undefined, true),
-    truth('retry-version', 'Backend cần phục vụ nhiều app versions khi rollout.', true, 'Cập nhật không đồng thời.', 'Giữ contract compatibility.'),
-    fill('retry-pagination', 'Điền tên token opaque để tiếp tục phân trang.', 'cursor', 'Đi theo query và thứ tự tương ứng.'),
-    choice('retry-failure', 'Client mất ack sau commit. Biện pháp kiến trúc?', 'Idempotency contract tránh nhân effect.', [['Retry cùng operation ID', 'Server dedup phù hợp.'], ['Dùng code mới mỗi lần', 'Tăng nguy cơ trùng.']], [0]),
-    choice('retry-degrade', 'Mạng mất và local snapshot còn. UI nên thể hiện gì?', 'Giữ chức năng đọc với thông tin freshness.', [['Cached data và trạng thái stale/pending phù hợp', 'Không giả xác nhận server.'], ['Xóa toàn bộ danh sách', 'Làm mất degraded mode.']], [0]),
+    choice('retry-cache', 'Ứng dụng chỉ cần đọc ngoại tuyến. Khi ghi, người dùng phải có mạng. Kiến trúc nào đơn giản mà vẫn đáp ứng yêu cầu?', 'Tránh complexity vượt requirement.', [['Local read cache + network write có kiểm lỗi', 'Ít conflict hơn.'], ['Bắt buộc full outbox hai chiều', 'Có thể quá mức.']], [0], 'single', undefined, true),
+    truth('retry-version', 'Trong lúc phát hành dần, backend có thể cần phục vụ cả phiên bản ứng dụng cũ lẫn mới.', true, 'Cập nhật không đồng thời.', 'Giữ contract compatibility.'),
+    fill('retry-pagination', 'Máy chủ trả về một token để ứng dụng tải tiếp trang sau mà không cần biết token chứa gì. Token phân trang đó gọi là gì?', ['cursor', 'cursor token'], 'Cursor cần được dùng lại với truy vấn và thứ tự tương ứng.', true),
+    choice('retry-failure', 'Máy chủ có thể đã ghi thành công nhưng phía ứng dụng chưa nhận xác nhận. Nên xử lý thế nào khi gửi lại?', 'Idempotency contract tránh nhân effect.', [['Retry cùng operation ID', 'Server dedup phù hợp.'], ['Dùng code mới mỗi lần', 'Tăng nguy cơ trùng.']], [0]),
+    choice('retry-degrade', 'Thiết bị mất mạng và vẫn có bản lưu cục bộ. Giao diện nên hiển thị dữ liệu và trạng thái đồng bộ ra sao?', 'Giữ chức năng đọc với thông tin freshness.', [['Hiện dữ liệu đã lưu và cho biết dữ liệu có thể cũ hoặc thay đổi đang chờ gửi', 'Không giả xác nhận server.'], ['Xóa dữ liệu đang hiển thị', 'Làm mất degraded mode.']], [0]),
   ],
   cards: [['contract', 'Mô tả API phân trang cần gì?', 'Filter, thứ tự ổn định, tie-breaker, cursor opaque và chính sách invalidation.'], ['recovery', 'Bảng failure nên có các biên nào?', 'Timeout sau commit, mất mạng, process death, conflict, lỗi auth và cursor sai.']],
 })

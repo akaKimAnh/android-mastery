@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const logic = kotlinLesson({
   id: 'kotlin-control-flow', topic: 'logic', title: 'Từ yêu cầu đến control flow',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: [], minutes: 40,
-  overview: 'Chuyển quy tắc nghiệp vụ thành tập ca, thứ tự nhánh và vòng lặp có điều kiện dừng rõ ràng.',
+  overview: 'Biến một quy tắc thành các nhánh có thứ tự rõ ràng. Khi viết vòng lặp, hãy xác định trước lúc bắt đầu, lúc dừng và cách xử lý đầu vào rỗng.',
   objectives: ['Lập bảng ca đầu vào và ranh giới.', 'Dự đoán nhánh if/when được chọn.', 'Theo dõi accumulator và điều kiện dừng qua các lần lặp.'],
   definitions: [
     ['Branch', 'Một nhánh xử lý theo điều kiện Boolean. Trong chuỗi if/else if hoặc when, nhánh khớp đầu tiên được thực thi.'],
@@ -76,18 +76,18 @@ fun main() {
     ['Khi nào chọn vòng for thay while?', 'Khi duyệt phần tử hoặc số lần biết qua range. while phù hợp khi điều kiện dừng phụ thuộc trạng thái biến đổi.'],
   ],
   quiz: [
-    choice('range', 'Với list có size = 3, chọn range index an toàn.', 'Chỉ số hợp lệ là 0, 1, 2.', [['0 until 3', 'Không lấy 3.'], ['0..3', 'Bao gồm 3.']], [0], 'single', undefined, true),
-    truth('order', 'Nếu hai điều kiện when cùng đúng, cả hai nhánh cùng chạy.', false, 'Chỉ nhánh khớp đầu tiên chạy.', 'when không fall-through.'),
-    fill('stop', 'Điền từ khóa rời vòng lặp hiện tại.', 'break', 'break kết thúc vòng lặp, continue chỉ sang lượt tiếp.'),
+    choice('range', 'Danh sách có 3 phần tử, đánh số từ 0. Khoảng nào duyệt đúng các chỉ số của danh sách?', 'Các chỉ số hợp lệ là 0, 1 và 2. `until` bỏ cận trên.', [['0 until 3', 'Không lấy 3.'], ['0..3', 'Bao gồm 3.']], [0], 'single', undefined, true),
+    truth('order', 'Nếu hai điều kiện trong `when` cùng đúng, Kotlin sẽ chạy cả hai nhánh.', false, 'Kotlin chạy nhánh khớp đầu tiên, theo thứ tự từ trên xuống.', 'Các nhánh phía sau không được chạy, kể cả khi điều kiện của chúng đúng.'),
+    fill('stop', 'Từ khóa Kotlin nào kết thúc ngay vòng lặp hiện tại?', 'break', 'break kết thúc vòng lặp, continue chỉ sang lượt tiếp.'),
     choice('sum', 'Dòng cuối in gì?', 'Chỉ 1 và 2 được cộng.', [['3', 'break dừng khi gặp 3.'], ['6', '3 không được cộng.']], [0], 'output', 'var total = 0\nfor (n in 1..4) {\n    if (n == 3) break\n    total += n\n}\nprintln(total)'),
-    choice('threshold', 'Chọn các giá trị cần thử quanh điều kiện percent >= 25.', '24 và 25 nằm hai phía trực tiếp của cận.', [['24', 'Ca sát cận bị loại.'], ['25', 'Ca bằng cận được nhận.'], ['70', 'Có thể là ca điển hình nhưng không sát cận.']], [0, 1], 'multiple'),
+    choice('threshold', 'Điều kiện cần kiểm tra là `percent >= 25`. Chọn giá trị ngay dưới 25 và giá trị đúng bằng 25 để thử ranh giới.', '24 và 25 nằm hai phía trực tiếp của cận.', [['24', 'Ca sát cận bị loại.'], ['25', 'Ca bằng cận được nhận.'], ['70', 'Có thể là ca điển hình nhưng không sát cận.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-range', 'for (i in 1 until 4) chạy bao nhiêu lượt?', 'Các i là 1, 2, 3.', [['3', '4 bị loại.'], ['4', 'Nhầm với 1..4.']], [0], 'single', undefined, true),
-    truth('retry-short', 'Trong false && expensive(), expensive() được gọi.', false, 'Vế trái đủ quyết định false.', '&& có short-circuit.'),
+    choice('retry-range', 'Vòng lặp `for (i in 1 until 4)` chạy bao nhiêu lần?', 'Các i là 1, 2, 3.', [['3', '4 bị loại.'], ['4', 'Nhầm với 1..4.']], [0], 'single', undefined, true),
+    truth('retry-short', 'Trong biểu thức `false && expensive()`, Kotlin gọi hàm `expensive()`.', false, 'Vế trái đã là `false`, nên toán tử `&&` bỏ qua vế phải.', 'Hàm `expensive()` không được gọi vì vế phải không thể làm kết quả trở thành `true`.'),
     fill('retry-skip', 'Điền từ khóa bỏ phần còn lại của lượt hiện tại nhưng vẫn tiếp tục vòng lặp.', 'continue', 'continue tiến sang lượt tiếp theo.'),
     choice('retry-output', 'Đoạn sau in gì?', 'Nhánh đầu khớp là > 5.', [['A', '8 lớn hơn 5.'], ['B', 'Nhánh thứ hai cũng đúng nhưng đứng sau.']], [0], 'output', 'val n = 8\nprintln(when {\n    n > 5 -> "A"\n    n > 7 -> "B"\n    else -> "C"\n})'),
-    choice('retry-empty', 'Vòng cộng danh sách rỗng nên trả gì?', 'Không có lượt cập nhật, giữ giá trị khởi tạo của tổng.', [['0', '0 là phần tử trung hòa của phép cộng.'], ['1', '1 phù hợp làm khởi tạo cho tích, không phải tổng.']], [0]),
+    choice('retry-empty', 'Nếu cần tính tổng các số trong một danh sách rỗng, kết quả nên là bao nhiêu?', 'Tổng của danh sách rỗng là 0. Không có phần tử nào để cộng vào.', [['0', '0 là phần tử trung hòa của phép cộng.'], ['1', '1 phù hợp làm khởi tạo cho tích, không phải tổng.']], [0]),
   ],
   cards: [['ranges', 'Cận trên của until có được lấy không?', 'Không. 0 until size vừa với các index từ 0 tới size - 1.'], ['branch-order', 'Khi điều kiện chồng lấn, quyết định thứ tự thế nào?', 'Đặt ca đặc hiệu trước hoặc biến các khoảng thành không chồng lấn; kiểm thử đúng cận.']],
 })

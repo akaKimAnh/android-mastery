@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const cleanArchitecture = kotlinLesson({
   id: 'android-clean-boundaries', topic: 'clean', title: 'Clean Architecture: ranh giới và chiều phụ thuộc',
   level: 3, module: 'Kiến trúc và kiểm thử', prerequisites: ['android-solid-counterexamples', 'android-udf-di'], minutes: 55,
-  overview: 'Tách policy nghiệp vụ khỏi chi tiết runtime khi cần, và chỉ thêm tầng nếu nó thực sự có trách nhiệm.',
+  overview: 'Tách quy tắc nghiệp vụ khỏi cách đọc dữ liệu và cách hiển thị. Thêm tầng khi tầng đó có trách nhiệm riêng và đem lại lợi ích rõ ràng.',
   objectives: ['Vẽ chiều phụ thuộc source qua các tầng.', 'Chọn repository và use case theo trách nhiệm.', 'Tách DTO/entity/domain/UI khi các contract tiến hóa khác nhau.'],
   definitions: [
     ['Boundary', 'Điểm hai mô hình hoặc phạm vi thay đổi giao tiếp bằng kiểu và hợp đồng cụ thể.'],
@@ -76,18 +76,18 @@ fun main() {
     ['Repository khác DAO?', 'DAO là API database cụ thể; repository biểu diễn data contract có thể ghép cache, network và policy.'],
   ],
   quiz: [
-    choice('direction', 'Domain module import Response<StationDto> của Retrofit. Chỗ nào hợp lý hơn?', 'Transport thuộc adapter data layer.', [['Đưa mapping vào adapter, domain nhận kiểu nghiệp vụ', 'Chiều phụ thuộc layer sạch hơn.'], ['Nhân đôi Retrofit import trong mọi use case', 'Vẫn lộ chi tiết transport.']], [0], 'single', undefined, true),
-    truth('runtime', 'Runtime domain gọi adapter qua interface vẫn có thể giữ dependency source đúng chiều.', true, 'Dynamic dispatch không tạo import tới concrete class.', 'Composition root lắp adapter.'),
-    fill('dto', 'Điền viết tắt tiếng Anh của Data Transfer Object.', 'DTO', 'Mô hình transport ở ranh giới.'),
-    choice('usecase', 'Tình huống nào đáng tách use case hơn?', 'Một transaction cần điều phối rule cụ thể.', [['Kiểm quyền rồi ghi, audit và áp policy', 'Có responsibility nghiệp vụ.'], ['Chỉ gọi getter unchanged', 'Có thể thêm indirection vô ích.']], [0]),
-    choice('snapshot', 'Những căn cứ nào có thể dẫn đến tách model?', 'Các mối quan tâm tiến hóa khác nhau.', [['Wire field có thể null nhưng domain cấm null', 'Boundary validation.'], ['UI format theo locale khác lưu trữ', 'UI contract độc lập.'], ['Mọi class bắt buộc có 4 bản sao', 'Không phải rule độc lập.']], [0, 1], 'multiple'),
+    choice('direction', 'Mô-đun domain đang import `Response<StationDto>` của Retrofit. Nên chuyển phần xử lý kiểu dữ liệu mạng sang đâu?', 'Transport thuộc adapter data layer.', [['Đưa mapping vào adapter, domain nhận kiểu nghiệp vụ', 'Chiều phụ thuộc layer sạch hơn.'], ['Nhân đôi Retrofit import trong mọi use case', 'Vẫn lộ chi tiết transport.']], [0], 'single', undefined, true),
+    truth('runtime', 'Domain có thể gọi adapter lúc chạy qua một interface do domain định nghĩa mà vẫn giữ đúng chiều phụ thuộc trong mã nguồn.', true, 'Dynamic dispatch không tạo import tới concrete class.', 'Composition root lắp adapter.'),
+    fill('dto', 'Data Transfer Object được viết tắt thế nào?', 'DTO', 'DTO biểu diễn dữ liệu trao đổi qua một ranh giới, chẳng hạn dữ liệu từ API.', true),
+    choice('usecase', 'Tình huống nào đáng tách thành một use case riêng để chứa chính sách nghiệp vụ?', 'Một transaction cần điều phối rule cụ thể.', [['Kiểm quyền rồi ghi, audit và áp policy', 'Có responsibility nghiệp vụ.'], ['Chỉ gọi getter unchanged', 'Có thể thêm indirection vô ích.']], [0]),
+    choice('snapshot', 'Những lý do nào có thể khiến bạn tách model API, model nghiệp vụ và model hiển thị?', 'Các mối quan tâm tiến hóa khác nhau.', [['Wire field có thể null nhưng domain cấm null', 'Boundary validation.'], ['UI format theo locale khác lưu trữ', 'UI contract độc lập.'], ['Mọi class bắt buộc có 4 bản sao', 'Không phải rule độc lập.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-scope', 'Feature chỉ có một hàm đọc, ViewModel nhận repository. Có nên thêm use case passthrough mặc định?', 'Thêm vì policy hoặc boundary cụ thể.', [['Có thể giữ như hiện tại', 'Chưa có lý do thay đổi.'], ['Bắt buộc thêm một class', 'Không tự mang lại test hoặc contract mới.']], [0], 'single', undefined, true),
-    truth('retry-platform', 'Domain pure Kotlin dễ test với fake hơn nếu không giữ Android Context.', true, 'Không coupling tới runtime UI.', 'Test contract bằng fixture đơn giản.'),
-    fill('retry-mapping', 'Điền tên tầng theo cách gọi tiếng Anh chứa business rules độc lập UI/transport trong thiết kế đang xét.', 'domain', 'Domain tập trung vào policy nghiệp vụ.'),
-    choice('retry-legacy', 'Cần migrate API cũ sang mới không thay use case. Đặt conversion ở đâu?', 'Adapter đổi wire format theo version.', [['Data boundary', 'Giữ domain contract.'], ['Mọi Composable tự parse', 'Nhân bản policy và rò transport.']], [0]),
-    choice('retry-di', 'Đâu phù hợp lắp repository thật?', 'Composition root biết concrete dependencies.', [['Factory hoặc DI graph', 'Nối contract và adapter.'], ['Domain entity tự new client HTTP', 'Đảo chiều dependency.']], [0]),
+    choice('retry-scope', 'ViewModel đang gọi một phương thức đọc đơn giản của repository. Có bắt buộc thêm use case nếu nó chỉ chuyển tiếp lời gọi không?', 'Thêm vì policy hoặc boundary cụ thể.', [['Có thể giữ như hiện tại', 'Chưa có lý do thay đổi.'], ['Bắt buộc thêm một class', 'Không tự mang lại test hoặc contract mới.']], [0], 'single', undefined, true),
+    truth('retry-platform', 'Domain chỉ dùng Kotlin và không phụ thuộc `Context` dễ kiểm thử với fake trên JVM hơn.', true, 'Không coupling tới runtime UI.', 'Test contract bằng fixture đơn giản.'),
+    fill('retry-mapping', 'Tầng nào chứa quy tắc nghiệp vụ độc lập với giao diện và cách truyền dữ liệu? Nhập tên tiếng Anh.', 'domain', 'Tầng domain mô tả quy tắc nghiệp vụ.', true),
+    choice('retry-legacy', 'Bạn thay API cũ bằng API mới nhưng muốn giữ nguyên use case. Nên chuyển đổi dữ liệu giữa kiểu API và kiểu nghiệp vụ ở đâu?', 'Adapter đổi wire format theo version.', [['Data boundary', 'Giữ domain contract.'], ['Mọi Composable tự parse', 'Nhân bản policy và rò transport.']], [0]),
+    choice('retry-di', 'Nơi nào phù hợp để tạo repository thật và cung cấp nó cho các lớp cần dùng?', 'Composition root biết concrete dependencies.', [['Factory hoặc DI graph', 'Nối contract và adapter.'], ['Domain entity tự new client HTTP', 'Đảo chiều dependency.']], [0]),
   ],
   cards: [['imports', 'Dấu hiệu dependency direction sai?', 'Domain import cụ thể transport, database hoặc UI runtimes dù chỉ cần contract nghiệp vụ.'], ['layer', 'Use case có giá trị ở đâu?', 'Khi có policy hoặc orchestration cụ thể và test độc lập.']],
 })

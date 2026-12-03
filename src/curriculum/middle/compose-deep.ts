@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const composeDeep = kotlinLesson({
   id: 'android-compose-stability-snapshots', topic: 'compose-deep', title: 'Compose stability, snapshots, CompositionLocal và custom layout',
   level: 3, module: 'Android UI', prerequisites: ['android-compose-effects-navigation', 'android-testing-behavior'], minutes: 70,
-  overview: 'Theo dõi phạm vi đọc state và đo đúng phần việc, thay vì đánh dấu @Stable hoặc thêm effect để che sai contract.',
+  overview: 'Theo dõi composable nào đọc trạng thái và đo lại phần giao diện phải dựng. Hiểu khi nào nên dùng snapshot hoặc effect trước khi thêm @Stable.',
   assumptions: 'Ví dụ dùng Compose Runtime/UI/Foundation và Material 3 với compiler plugin Kotlin 2.x. Quy tắc skipping cụ thể phụ thuộc configuration compiler; đối chiếu tài liệu khi nâng phiên bản.',
   objectives: ['Giải thích stability, snapshot reads/writes và skipping.', 'Chọn CompositionLocal theo scope thay vì che dependency.', 'Đo/bố trí custom layout hợp constraints và xử lý effects.'],
   definitions: [
@@ -78,18 +78,18 @@ fun OneSlot(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     ['CompositionLocal phù hợp dependency nào?', 'Dữ liệu ambient theo subtree. Dependency nghiệp vụ explicit dễ test và dễ thấy hơn.'],
   ],
   quiz: [
-    choice('promise', '@Immutable trên model chứa list bị writer ngoài sửa bảo đảm gì?', 'Annotation không đổi underlying state.', [['Không làm list bất biến', 'Lời hứa có thể sai.'], ['Tự copy mọi field', 'Compiler không thực hiện deep copy.']], [0], 'single', undefined, true),
-    truth('local', 'CompositionLocal có thể được override cho một subtree.', true, 'Provider áp trong phạm vi con.', 'Provider gần nhất thắng.'),
-    fill('snapshot', 'Điền API chuyển snapshot state read sang Flow.', 'snapshotFlow', 'Đưa snapshot change thành emission theo kết quả.'),
-    choice('layout', 'Custom layout cần làm gì sau measure?', 'Đặt bounds và placement.', [['layout rồi placeRelative nếu hỗ trợ RTL', 'Placement respect direction.'], ['Bỏ qua constraints cha', 'Có thể vi phạm hợp đồng đo.']], [0]),
-    choice('effect', 'Đăng ký listener cần cleanup dùng gì?', 'Lifecycle setup/disposal.', [['DisposableEffect', 'Có onDispose.'], ['Body composable trần', 'Có thể recompose lặp.']], [0]),
+    choice('promise', 'Một model được gắn `@Immutable` nhưng chứa danh sách mà nơi khác còn sửa được. Annotation này có tự biến danh sách thành bất biến không?', 'Annotation không đổi underlying state.', [['Không làm list bất biến', 'Lời hứa có thể sai.'], ['Tự copy mọi field', 'Compiler không thực hiện deep copy.']], [0], 'single', undefined, true),
+    truth('local', 'Có thể cung cấp giá trị `CompositionLocal` khác riêng cho một nhánh trong cây composition.', true, 'Provider áp trong phạm vi con.', 'Provider gần nhất thắng.'),
+    fill('snapshot', 'API Compose nào theo dõi giá trị đọc từ snapshot state và phát kết quả qua Flow? Nhập tên hàm.', ['snapshotFlow', 'snapshotFlow()'], 'Đưa snapshot change thành emission theo kết quả.'),
+    choice('layout', 'Trong custom layout của Compose, sau khi đo các phần tử con, bước nào đặt kích thước layout và vị trí phần tử con?', 'Đặt bounds và placement.', [['layout rồi placeRelative nếu hỗ trợ RTL', 'Placement respect direction.'], ['Bỏ qua constraints cha', 'Có thể vi phạm hợp đồng đo.']], [0]),
+    choice('effect', 'API nào cho phép đăng ký listener trong composition và hủy đăng ký khi không còn dùng?', 'Lifecycle setup/disposal.', [['DisposableEffect', 'Có onDispose.'], ['Body composable trần', 'Có thể recompose lặp.']], [0]),
   ],
   retry: [
-    choice('retry-block', 'Block snapshotFlow nên làm gì?', 'Block có thể được chạy lại.', [['Đọc/tính kết quả thuần', 'Side effect ở collector hoặc owner.'], ['Ghi DB mỗi lần block lần đầu đọc', 'Không bảo đảm đúng một lần.']], [0], 'single', undefined, true),
-    truth('retry-size', 'Modifier chuẩn thường thích hợp trước khi viết Layout tùy chỉnh.', true, 'Giảm logic và giữ constraint/semantics sẵn.', 'Tự viết khi cần behavior đặc thù.'),
-    fill('retry-derived', 'Điền API Compose tạo state tính từ các state khác.', 'derivedStateOf', 'Hữu ích khi downstream chỉ cần kết quả ít đổi hơn.'),
-    choice('retry-current', 'Cần thay dependency riêng của screen khi test, truyền sao?', 'Dependency explicit ở boundary.', [['Constructor/tham số', 'Fixture cung cấp fake.'], ['Local app-global giấu nguồn', 'Khó lần dependency.']], [0]),
-    choice('retry-fields', 'snapshotStateList theo dõi mutation bên trong object thường chứa trong list tự động không?', 'Snapshot list quan sát cấu trúc, không mọi field.', [['Không', 'Dùng item observable/replace snapshot.'], ['Có, mọi object được proxy', 'Không có bảo đảm đó.']], [0]),
+    choice('retry-block', 'Trong khối `snapshotFlow`, nên làm gì để khối có thể được chạy lại an toàn?', 'Block có thể được chạy lại.', [['Đọc/tính kết quả thuần', 'Side effect ở collector hoặc owner.'], ['Ghi DB mỗi lần block lần đầu đọc', 'Không bảo đảm đúng một lần.']], [0], 'single', undefined, true),
+    truth('retry-size', 'Trước khi viết `Layout` tùy chỉnh, nên kiểm tra xem các Modifier có sẵn đã đáp ứng yêu cầu bố cục chưa.', true, 'Modifier sẵn có giúp giảm lượng mã cần tự xử lý và dùng lại các quy tắc đo, bố trí hoặc thông tin hỗ trợ tiếp cận phù hợp.', 'Nên viết Layout tùy chỉnh khi Modifier sẵn có chưa đáp ứng hành vi cần thiết.'),
+    fill('retry-derived', 'API Compose nào tạo một trạng thái được tính từ các trạng thái khác? Nhập tên hàm.', ['derivedStateOf', 'derivedStateOf()'], '`derivedStateOf()` hữu ích khi dữ liệu đầu vào thay đổi thường xuyên hơn giá trị mà giao diện cần.'),
+    choice('retry-current', 'Bạn muốn thay một dependency riêng của màn hình trong test. Cách truyền nào giúp dễ nhìn thấy dependency và dễ thay nó?', 'Dependency explicit ở boundary.', [['Constructor/tham số', 'Fixture cung cấp fake.'], ['Local app-global giấu nguồn', 'Khó lần dependency.']], [0]),
+    choice('retry-fields', 'Nếu phần tử trong `SnapshotStateList` là một đối tượng thông thường, danh sách có tự theo dõi mọi lần sửa thuộc tính bên trong phần tử không?', 'Snapshot list quan sát cấu trúc, không mọi field.', [['Không', 'Dùng item observable/replace snapshot.'], ['Có, mọi object được proxy', 'Không có bảo đảm đó.']], [0]),
   ],
   cards: [['snapshot', 'Snapshot state list bảo đảm thấy thay đổi gì?', 'Thao tác cấu trúc list; field mutable thường bên trong item cần observable riêng hoặc replace.'], ['local', 'CompositionLocal dùng khi nào?', 'Giá trị ambient theo subtree, tránh giấu capability nghiệp vụ riêng screen.']],
 })

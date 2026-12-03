@@ -1,6 +1,6 @@
 # Android Mastery
 
-Website tự học Android bằng tiếng Việt với 64 bài bao phủ toàn bộ 59 nhóm chủ đề từ Foundation đến Expert. Bắt đầu ở **Lộ trình**, hoặc chọn **Đánh giá** để làm đề đầu vào theo module. Bài học có ví dụ code, bài tập độc lập, lời giải, câu hỏi phỏng vấn và quiz. Khi đạt mastery, thẻ của bài sẽ xuất hiện trong lịch **Ôn tập**. Website chấm bài và lưu tiến độ ngay trên thiết bị, không cần tài khoản hay API AI. [Phạm vi và tiến độ](TASKS.md)
+Website tự học Android bằng tiếng Việt với 64 bài bao phủ toàn bộ 59 nhóm chủ đề từ Foundation đến Expert. Bắt đầu ở **Lộ trình** hoặc chọn **Kiểm tra** để làm đề đầu vào theo nhóm bài. Mỗi bài có ví dụ code, bài tập độc lập, lời giải, câu hỏi phỏng vấn và bài kiểm tra cuối bài. Khi bạn qua bài, thẻ của bài sẽ xuất hiện trong lịch **Ôn tập**. Website chấm bài và lưu tiến độ ngay trên thiết bị, không cần tài khoản hay API AI. [Phạm vi và tiến độ](TASKS.md)
 
 ## Chạy tại máy
 

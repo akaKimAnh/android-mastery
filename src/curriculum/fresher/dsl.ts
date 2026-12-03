@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const dslReflection = kotlinLesson({
   id: 'kotlin-dsl-reflection', topic: 'language-tools', title: 'DSL có kiểu và reflection cơ bản',
   level: 1, module: 'Kotlin Core', prerequisites: ['kotlin-properties-delegation', 'kotlin-scope-functions'], minutes: 45,
-  overview: 'Dùng lambda có receiver để viết cấu hình rõ miền, và dùng metadata runtime khi thực sự cần.',
+  overview: 'Dùng lambda có receiver để viết cấu hình theo cấu trúc rõ ràng. Dùng reflection khi thực sự cần đọc thông tin kiểu hoặc thành viên trong lúc chạy.',
   objectives: ['Thiết kế builder với receiver và output qua một biên build.', 'Giải thích @DslMarker.', 'Phân biệt callable references, KClass và reflection đầy đủ.'],
   definitions: [
     ['Type-safe DSL', 'API dùng cú pháp Kotlin và hệ kiểu để biểu diễn cấu trúc miền như cây layout hay cấu hình.'],
@@ -13,7 +13,7 @@ export const dslReflection = kotlinLesson({
   mechanism: [
     'Factory nhận Builder.() -> Unit, tạo builder, gọi block trên builder, validate và trả kết quả đã tách khỏi state builder. Giữ chữ ký theo hành vi của miền, thay vì cho phép sửa mọi list nội bộ.',
     'Scope DSL nested có nhiều implicit receiver; tên ngắn vô tình tác động parent. @DslMarker đánh dấu các scope cùng DSL để mặc định chỉ receiver gần nhất khả dụng ẩn. Nó không thay validator của các rule như phải có tên hoặc không có key trùng.',
-    'Điểm gọi biết kiểu có thể dùng callable reference như ::normalize hoặc Note::id để truyền hành vi an toàn kiểu. T::class hoặc obj::class cung cấp KClass. Duyệt members, constructor và invocation reflection trên JVM thường cần kotlin-reflect; bản build Android có R8 thì test cấu hình giữ metadata cần thiết.',
+    'Điểm gọi biết kiểu có thể dùng callable reference như ::normalize hoặc Note::id để truyền hành vi an toàn về kiểu. T::class hoặc obj::class cung cấp KClass. Duyệt members, constructor và invocation reflection trên JVM thường cần kotlin-reflect; bản build Android có R8 thì test cấu hình giữ metadata cần thiết.',
     'Ưu tiên lookup explicit hoặc generated adapter khi cần hiệu năng, khả năng kiểm compile và release. Reflection phù hợp integration có phần cấu trúc biết muộn; cần quy tắc xử lý tên không có, sai kiểu hoặc code obfuscation.',
   ],
   examples: [
@@ -70,22 +70,22 @@ fun main() {
   ],
   interviews: [
     ['@DslMarker giải quyết vấn đề gì?', 'Giới hạn implicit receiver cùng DSL để tránh tác động nhầm scope cha.'],
-    ['Viết User::name làm gì?', 'Tạo callable reference có thể gọi để đọc name từ User; compiler kiểm chữ ký.'],
+    ['Viết User::name làm gì?', 'Tạo callable reference có thể gọi để đọc name từ User; trình biên dịch kiểm tra chữ ký.'],
     ['Khi nào reflection runtime cần lưu ý R8?', 'Khi code dựa vào tên, member hoặc metadata có thể bị đổi/loại. Dùng config và kiểm bản release.'],
   ],
   quiz: [
-    choice('builder', 'Chữ ký nào nhận builder receiver và không trả giá trị hữu ích?', 'Cú pháp T.() -> Unit.', [['Builder.() -> Unit', 'Builder là receiver.'], ['() -> Builder', 'Hàm sản xuất Builder.']], [0], 'single', undefined, true),
-    truth('marker', '@DslMarker tự validate rằng field bắt buộc đã được gán.', false, 'Nó kiểm lựa chọn receiver.', 'Validation cần viết trong builder/domain.'),
-    fill('reference', 'Điền toán tử dùng trong Team::name để tạo callable reference.', '::', 'Kotlin dùng :: để lấy tham chiếu có kiểu.'),
-    choice('compiled', 'Khi kiểu đã biết, cách nào đọc property có kiểm compile?', 'Callable reference giữ thông tin kiểu.', [['Team::name', 'Renaming lỗi compile tại call site đã build lại.'], ['Tìm field theo chuỗi "name"', 'Kiểm runtime.']], [0]),
-    choice('snapshot', 'Builder đang giữ MutableList<ImmutableItem>. Làm sao tách cấu trúc khi build?', 'Copy container đủ với item bất biến.', [['items.toList()', 'Giữ trả về tách cấu trúc và chỉ đọc.'], ['Trả đúng MutableList nội bộ', 'Caller có thể sửa alias.']], [0]),
+    choice('builder', 'Kiểu hàm nào cho phép dùng `Builder` làm receiver bên trong lambda và có kiểu trả về `Unit`?', 'Cú pháp T.() -> Unit.', [['Builder.() -> Unit', 'Builder là receiver.'], ['() -> Builder', 'Hàm sản xuất Builder.']], [0], 'single', undefined, true),
+    truth('marker', '`@DslMarker` tự kiểm tra mọi thuộc tính bắt buộc đã được gán.', false, 'Nó kiểm lựa chọn receiver.', 'Validation cần viết trong builder/domain.'),
+    fill('reference', 'Trong `Team::name`, Kotlin dùng ký hiệu nào để tạo tham chiếu đến thuộc tính?', '::', 'Kotlin dùng :: để lấy tham chiếu có kiểu.'),
+    choice('compiled', 'Nếu đã biết kiểu `Team`, cách nào tham chiếu tới thuộc tính `name` để trình biên dịch kiểm tra tên thuộc tính?', 'Callable reference giữ thông tin kiểu.', [['Team::name', 'Renaming lỗi biên dịch tại nơi gọi hàm đã build lại.'], ['Tìm field theo chuỗi "name"', 'Kiểm runtime.']], [0]),
+    choice('snapshot', 'Builder đang giữ một `MutableList<ImmutableItem>`. Khi tạo kết quả, cách nào tách cấu trúc danh sách khỏi builder?', 'Copy container đủ với item bất biến.', [['items.toList()', 'Giữ trả về tách cấu trúc và chỉ đọc.'], ['Trả đúng MutableList nội bộ', 'Bên gọi có thể sửa alias.']], [0]),
   ],
   retry: [
-    choice('retry-shadow', 'Nested DSL lỡ gọi setter từ scope cha. Cơ chế nào hỗ trợ giới hạn implicit receiver?', '@DslMarker cho nhóm receiver cùng DSL.', [['@DslMarker', 'Giảm gọi nhầm receiver.'], ['@Deprecated', 'Chỉ thông báo API cũ.']], [0], 'single', undefined, true),
-    truth('retry-name', 'Tên lớp runtime là ID giao thức ổn định dù obfuscation.', false, 'Tên có thể đổi theo build.', 'Dùng mã explicit.'),
-    fill('retry-class', 'Điền biểu thức ở phía sau obj để lấy Kotlin class reference của instance. Bắt đầu bằng ::.', '::class', 'obj::class cho KClass của object.'),
-    choice('retry-tool', 'Khi nào dùng adapter sinh code thay reflection?', 'Compiler biết cấu trúc trước runtime.', [['Schema biết lúc build và cần lỗi sớm', 'Tool có thể sinh code có kiểu.'], ['Chỉ biết plugin động sau deploy', 'Có thể phải dùng cơ chế dynamic hoặc contract plugin riêng.']], [0]),
-    choice('retry-receiver', 'Builder.() -> Unit trong plan { ... } cho phép gì?', 'Phạm vi lambda dùng Builder làm this.', [['Gọi method builder không cần prefix', 'Receiver implicit.'], ['Tự tạo nhiều instance builder', 'Số instance do factory quyết định.']], [0]),
+    choice('retry-shadow', 'Một DSL lồng nhau đang cho phép gọi nhầm setter của khối cha. Annotation nào giúp giới hạn receiver ngầm định?', '@DslMarker cho nhóm receiver cùng DSL.', [['@DslMarker', 'Giảm gọi nhầm receiver.'], ['@Deprecated', 'Chỉ thông báo API cũ.']], [0], 'single', undefined, true),
+    truth('retry-name', 'Tên lớp lúc chạy vẫn là mã giao thức ổn định ngay cả khi công cụ tối ưu thay đổi tên lớp (obfuscation).', false, 'Tên có thể đổi theo build.', 'Dùng mã explicit.'),
+    fill('retry-class', 'Điền phần đứng sau `obj` để lấy `KClass` của một đối tượng Kotlin. Bắt đầu bằng `::`.', '::class', 'obj::class cho KClass của object.'),
+    choice('retry-tool', 'Khi nào nên tạo mã adapter lúc build để thay cho truy cập bằng reflection lúc chạy?', 'Compiler biết cấu trúc trước runtime.', [['Schema biết lúc build và cần lỗi sớm', 'Tool có thể sinh code có kiểu.'], ['Chỉ biết plugin động sau deploy', 'Có thể phải dùng cơ chế dynamic hoặc contract plugin riêng.']], [0]),
+    choice('retry-receiver', 'Lambda kiểu `Builder.() -> Unit` giúp bạn gọi phương thức của `Builder` như thế nào bên trong `plan { ... }`?', 'Phạm vi lambda dùng Builder làm this.', [['Gọi method builder không cần prefix', 'Receiver implicit.'], ['Tự tạo nhiều instance builder', 'Số instance do factory quyết định.']], [0]),
   ],
-  cards: [['dsl', 'Receiver lambda và DSL marker phụ trách gì?', 'Receiver cho gọi API lĩnh vực; marker giới hạn implicit receivers khi lồng scope.'], ['reflect', 'Callable reference khác lookup tên chuỗi thế nào?', 'Reference kiểm kiểu lúc compile, lookup string có thể thất bại runtime.']],
+  cards: [['dsl', 'Receiver lambda và DSL marker phụ trách gì?', 'Receiver cho gọi API lĩnh vực; marker giới hạn implicit receivers khi lồng scope.'], ['reflect', 'Callable reference khác lookup tên chuỗi thế nào?', 'Reference kiểm kiểu lúc biên dịch, lookup string có thể thất bại runtime.']],
 })

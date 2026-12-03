@@ -3,12 +3,12 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const reliability = kotlinLesson({
   id: 'android-observability-incidents', topic: 'reliability', title: 'Crash reporting, observability, incident response và reliability',
   level: 4, module: 'Hiệu năng và độ tin cậy', prerequisites: ['android-performance-evidence', 'android-ci-signing-rollout'], minutes: 65,
-  overview: 'Liên kết tín hiệu production với luồng người dùng, khoanh cohort bị lỗi, giảm thiệt hại và đo xác nhận phục hồi.',
+  overview: 'Liên hệ báo lỗi với thao tác người dùng. Xác định nhóm bị ảnh hưởng, giảm thiệt hại và đo lại để biết dịch vụ đã phục hồi chưa.',
   objectives: ['Đọc tỷ lệ và mẫu số đúng cohort/build.', 'Thu crash/ANR/latency logs có bảo vệ dữ liệu.', 'Dùng runbook xử lý incident và đánh giá recovery.'],
   definitions: [
     ['SLI/SLO', 'SLI là số đo dịch vụ, ví dụ tỷ lệ đồng bộ thành công trong deadline. SLO là mục tiêu theo cửa sổ thời gian và nhóm người dùng.'],
     ['Observability', 'Khả năng suy ra tình trạng hệ thống qua tín hiệu như metrics, log có cấu trúc và traces an toàn.'],
-    ['Mitigation', 'Biện pháp giảm phạm vi/hậu quả lúc incident, ví dụ halt hoặc disable feature theo contract, tách khỏi sửa nguyên nhân gốc.'],
+    ['Mitigation', 'Biện pháp giảm phạm vi/hậu quả lúc incident, ví dụ halt hoặc disable feature theo cam kết của API, tách khỏi sửa nguyên nhân gốc.'],
   ],
   mechanism: [
     'Chọn luồng có nghĩa: app start, tải màn hình, hoàn thành upload và đồng bộ. Định nghĩa numerator/denominator và cách tính offline/retry. Crash count tăng khi traffic tăng chưa chắc tỷ lệ xấu. Chia cohort theo app version, thiết bị, hệ điều hành và rollout để thấy mức tập trung.',
@@ -40,7 +40,7 @@ fun main() {
   ],
   applications: [
     ['ANR tăng theo dòng máy', 'So cohort version/device và đọc trace main thread, thử tái lập trên môi trường đại diện.', 'Dữ liệu đuôi nhỏ cần cửa sổ đủ dài. Không bỏ qua cohort ít nhưng tác động nặng.'],
-    ['Backend chậm gây retry storm', 'Giới hạn retry, backoff và jitter; theo queue age, success và saturation.', 'Tăng chờ có thể làm giảm thông lượng nhanh nhưng bảo vệ hệ thống; UI cần biết trạng thái pending.'],
+    ['Backend chậm gây retry storm', 'Giới hạn retry, backoff và jitter; theo queue age, success và saturation.', 'Tăng chờ có thể làm giảm thông lượng nhanh nhưng bảo vệ hệ thống; UI cần biết trạng thái đang chờ.'],
   ],
   mistakes: [
     ['Đếm lỗi thô để kết luận rollout xấu hơn.', 'Traffic và cohort không đồng nhất.', 'So tỷ lệ cùng định nghĩa và baseline cùng điều kiện.'],
@@ -66,18 +66,18 @@ fun main() {
     ['Cần dữ liệu gì để retrace crash?', 'Stack obfuscated và mapping đúng artifact/build, cùng version/thiết bị phù hợp.'],
   ],
   quiz: [
-    choice('denom', 'Logs có 5 lỗi nhưng không có thống kê user/sessions. Kết luận gì?', 'Không có mẫu số để suy rate.', [['Chỉ biết count quan sát được', 'Thiếu denominator.'], ['Rate là 5%', 'Không thể suy.']], [0], 'single', undefined, true),
-    truth('recovery', 'Halt rollout tự chứng minh các user đã nhận bản lỗi đã phục hồi.', false, 'Halt giới hạn phát thêm.', 'Đo nhóm bị ảnh hưởng.'),
-    fill('objective', 'Điền viết tắt của mục tiêu độ tin cậy được đo theo cửa sổ thời gian.', 'SLO', 'Service Level Objective.'),
-    choice('metric', 'Crash stack minified giải bằng dữ liệu nào?', 'Mapping cùng artifact.', [['Mapping đúng build', 'Đảm bảo tên khớp.'], ['Log raw token để tìm user', 'Vi phạm privacy và không giải stack.']], [0]),
-    choice('mitigate', 'Chọn bước hợp lý trong incident.', 'Khoanh vùng, giảm tác động và kiểm hồi phục.', [['Xem cohort build/device', 'Tìm phạm vi.'], ['Ghi thời điểm mitigation và đo sau đó', 'Có bằng chứng.'], ['Xóa toàn bộ logs khi deploy fix', 'Mất timeline.']], [0, 1], 'multiple'),
+    choice('denom', 'Log ghi 5 lỗi nhưng bạn không biết có bao nhiêu người dùng hay phiên sử dụng. Có thể kết luận gì từ số liệu này?', 'Không có mẫu số để suy rate.', [['Chỉ biết count quan sát được', 'Thiếu denominator.'], ['Rate là 5%', 'Không thể suy.']], [0], 'single', undefined, true),
+    truth('recovery', 'Dừng rollout đủ để kết luận người dùng đã cài bản lỗi có thể sử dụng lại bình thường.', false, 'Halt giới hạn phát thêm.', 'Đo nhóm bị ảnh hưởng.'),
+    fill('objective', 'Tên viết tắt của mục tiêu độ tin cậy dịch vụ trong một khoảng thời gian là gì?', 'SLO', 'SLO là Service Level Objective.', true),
+    choice('metric', 'Cần tệp gì để đọc tên lớp và phương thức trong stack trace của bản release đã thu gọn?', 'Mapping cùng artifact.', [['Mapping đúng build', 'Đảm bảo tên khớp.'], ['Log raw token để tìm user', 'Vi phạm privacy và không giải stack.']], [0]),
+    choice('mitigate', 'Trong lúc xử lý sự cố, những bước nào giúp bạn đo được tình trạng và đánh giá biện pháp giảm tác động?', 'Khoanh vùng, giảm tác động và kiểm hồi phục.', [['Xem cohort build/device', 'Tìm phạm vi.'], ['Ghi thời điểm mitigation và đo sau đó', 'Có bằng chứng.'], ['Xóa toàn bộ logs khi deploy fix', 'Mất timeline.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-cohort', 'Overall ổn nhưng cohort GPU X crash tăng, làm gì?', 'Phân đoạn metric quan trọng.', [['Điều tra cohort X với cùng version', 'Xem ảnh hưởng riêng.'], ['Bỏ qua vì tổng trung bình tốt', 'Có thể che lỗi nghiêm trọng.']], [0], 'single', undefined, true),
-    truth('retry-empty', 'Mẫu số bằng 0 có thể phân loại là thiếu dữ liệu.', true, 'Rate không xác định.', 'Không là bằng chứng healthy.'),
-    fill('retry-sli', 'Điền acronym chỉ số đo dịch vụ dùng để so với mục tiêu.', 'SLI', 'Service Level Indicator.'),
-    choice('retry-backoff', 'Backend chậm, client retry tăng tải. Mẫu nào giảm đồng bộ dồn request?', 'Backoff giới hạn tốc độ, jitter làm lệch nhịp.', [['Backoff có jitter và retry budget', 'Giảm thundering herd.'], ['Retry ngay vô hạn', 'Làm nghẽn nặng thêm.']], [0]),
-    choice('retry-logsafe', 'Chọn dữ liệu log an toàn hơn ở module auth.', 'Giữ thông tin cần chẩn đoán, bỏ secret.', [['Mã lỗi và build ID', 'Cho phép khoanh version.'], ['Authorization header thô', 'Có thể chứa token.']], [0]),
+    choice('retry-cohort', 'Tỉ lệ crash tổng thể ổn định nhưng tăng ở thiết bị dùng GPU X. Nên điều tra nhóm nào?', 'Phân đoạn metric quan trọng.', [['Điều tra riêng thiết bị dùng GPU X trên cùng phiên bản ứng dụng', 'Xem ảnh hưởng riêng.'], ['Bỏ qua vì số liệu tổng thể không tăng', 'Có thể che lỗi nghiêm trọng.']], [0], 'single', undefined, true),
+    truth('retry-empty', 'Nếu không có phiên nào trong khoảng đo, nên thể hiện là thiếu dữ liệu thay vì mặc định tỉ lệ lỗi bằng 0.', true, 'Rate không xác định.', 'Không là bằng chứng healthy.'),
+    fill('retry-sli', 'Tên viết tắt của chỉ số được đo để đối chiếu với mục tiêu độ tin cậy dịch vụ là gì?', 'SLI', 'SLI là Service Level Indicator.', true),
+    choice('retry-backoff', 'Máy chủ phản hồi chậm và nhiều ứng dụng cùng thử gửi lại, làm tải tăng. Chiến lược nào phân tán các lượt gửi lại?', 'Backoff giới hạn tốc độ, jitter làm lệch nhịp.', [['Tăng dần thời gian chờ, thêm độ ngẫu nhiên (jitter) và giới hạn số lần thử lại', 'Giảm thundering herd.'], ['Gửi lại ngay và không giới hạn số lần', 'Làm nghẽn nặng thêm.']], [0]),
+    choice('retry-logsafe', 'Trong tính năng đăng nhập, nên chọn dữ liệu nào để ghi log phục vụ điều tra mà không lộ thông tin xác thực?', 'Giữ thông tin cần chẩn đoán, bỏ secret.', [['Mã lỗi và build ID', 'Cho phép khoanh version.'], ['Authorization header thô', 'Có thể chứa token.']], [0]),
   ],
   cards: [['cohort', 'Vì sao phải ghi mẫu số và cohort của metric?', 'Rate và mức ảnh hưởng phụ thuộc nhóm mẫu, không suy từ count đơn lẻ.'], ['incident', 'Mitigation và điều tra nguyên nhân khác gì?', 'Mitigation giảm tác động sớm, điều tra xác định và sửa nguyên nhân.']],
 })

@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const ipcAndRendering = kotlinLesson({
   id: 'android-looper-binder-rendering', topic: 'internals', title: 'Looper, Binder IPC, components và rendering pipeline',
   level: 6, module: 'Android internals', prerequisites: ['android-zygote-art-dex', 'android-background-work-selection'], minutes: 85,
-  overview: 'Theo đường đi từ event đến app thread, lời gọi IPC và frame hiển thị. Phân biệt public SDK contract với chi tiết pipeline.',
+  overview: 'Theo dõi sự kiện từ lúc vào luồng của ứng dụng, qua lời gọi giữa các tiến trình, đến lúc khung hình xuất hiện. Dùng trace để tìm điểm chậm.',
   assumptions: 'Android SDK code dùng Handler/Looper/Choreographer; hình thức Binder/graphics dựa AOSP và có thể thay đổi theo phiên bản, renderer và thiết bị.',
   objectives: ['Mô tả Looper/Handler, các boundary Binder và component.', 'Theo dõi UI thread, rendering, buffer và display deadline.', 'Chẩn đoán chậm do queue, IPC hoặc render với trace.'],
   definitions: [
@@ -12,9 +12,9 @@ export const ipcAndRendering = kotlinLesson({
     ['Surface và SurfaceFlinger', 'Ứng dụng sản xuất buffer qua surface. SurfaceFlinger kết hợp layers cho hiển thị cùng pipeline đồ họa và hardware composer.'],
   ],
   mechanism: [
-    'Handler.post(x) enqueue tới Looper của Handler, không tạo thread mới. Việc gửi nhiều Runnables blocking lên main giữ queue và làm vuột deadline. Delayed messages có thể chờ lâu hơn mốc dự định khi queue/thread bận hoặc runtime suspend. Dừng callback theo owner nếu không còn cần.',
+    'Handler.post(x) enqueue tới Looper của Handler, không tạo thread mới. Việc gửi nhiều Runnables blocking lên main giữ queue và làm trễ hạn hiển thị. Delayed messages có thể chờ lâu hơn mốc dự định khi queue/thread bận hoặc runtime suspend. Dừng callback theo owner nếu không còn cần.',
     'Service là component, không mặc định background thread. Bound service trong cùng process có thể trả Binder local; remote service marshal qua Binder. Lời gọi synchronous chờ reply, remote implementation có thể chạy trên Binder thread pool. Validate caller/data, xử lý death/rebind/error, limit payload và tránh gọi dài trên main. oneway thay semantics chờ, không bảo đảm hoàn thành hoặc exactly-once.',
-    'ContentProvider cung cấp dữ liệu kiểu URI/contract có permission; BroadcastReceiver nhận sự kiện, callback có giới hạn thời gian và API eligibility theo Android version. Không coi broadcast là queue bền vững. Chọn WorkManager/IPC theo contract, và registry public SDK khác với chi tiết Binder bên dưới.',
+    'ContentProvider cung cấp dữ liệu kiểu URI/contract có permission; BroadcastReceiver nhận sự kiện, callback có giới hạn thời gian và API eligibility theo Android version. Không coi broadcast là queue bền vững. Chọn WorkManager/IPC theo cam kết của API, và registry public SDK khác với chi tiết Binder bên dưới.',
     'Một frame có input/animation, traversal/measure-layout-draw hoặc phase Compose, tiếp theo kết xuất qua renderer/GPU và buffer composition. Choreographer đồng bộ công việc frame với timing. Jank có thể main chậm, RenderThread/GPU chậm hoặc queue/deadline. FrameTimeline/System Trace dùng để kiểm actual timeline; không gán cứng tần số refresh hay thứ tự internal không công bố.',
   ],
   diagram: {
@@ -73,22 +73,22 @@ class NextFrame(private val render: (Long) -> Unit) {
   ],
   interviews: [
     ['Handler.post có tạo background thread?', 'Không. Handler gắn Looper cụ thể; post đưa task vào queue thread đó.'],
-    ['Binder remote call synchronous có nguy cơ gì trên Main?', 'Caller có thể block cho đến reply và phụ thuộc scheduling/lock ở process khác.'],
+    ['Binder remote call synchronous có nguy cơ gì trên Main?', 'Bên gọi có thể block cho đến reply và phụ thuộc scheduling/lock ở process khác.'],
     ['Choreographer frame callback đảm bảo đã xuất hình?', 'Không. Nó đồng bộ callback theo nhịp frame; presentation là giai đoạn khác trong renderer/pipeline.'],
   ],
   quiz: [
-    choice('handler', 'Handler(Looper.getMainLooper()).post chạy ở đâu?', 'Handler dùng Looper được chọn.', [['Main thread', 'Queue main.'], ['Thread mới riêng mỗi lần', 'Không phải contract.']], [0], 'single', undefined, true),
-    truth('ipc', 'Một lời gọi Binder synchronous có thể chặn caller.', true, 'Caller chờ reply.', 'Query từ main cần cân nhắc latency.'),
-    fill('frame', 'Điền tên API Android có FrameCallback để phối hợp công việc theo frame.', 'Choreographer', 'Dùng context Looper và frame timing phù hợp.'),
-    choice('remote', 'Payload cross-process lớn gây gì?', 'Serialization/buffer/latency có chi phí.', [['Nên truyền key/handle hoặc stream theo contract', 'Giảm giao dịch lớn.'], ['Gửi mọi bitmap trong một Bundle', 'Dễ vượt budget.']], [0]),
-    choice('pipeline', 'Chọn nguồn chậm có thể dẫn jank.', 'Jank có thể ở nhiều phase.', [['Main layout/draw scheduling', 'Có thể vuột deadline.'], ['GPU/render workload', 'Có thể mất frame.'], ['Chỉ tên file Kotlin', 'Không đủ căn cứ.']], [0, 1], 'multiple'),
+    choice('handler', 'Khối mã gửi bằng `Handler(Looper.getMainLooper()).post { ... }` chạy trên luồng nào?', 'Handler dùng Looper được chọn.', [['Main thread', 'Queue main.'], ['Thread mới riêng mỗi lần', 'Không phải contract.']], [0], 'single', undefined, true),
+    truth('ipc', 'Lời gọi Binder đồng bộ có thể chặn luồng gọi trong lúc chờ phản hồi.', true, 'Caller chờ reply.', 'Query từ main cần cân nhắc latency.'),
+    fill('frame', 'API Android nào cung cấp `FrameCallback` để phối hợp công việc theo nhịp dựng hình?', 'Choreographer', 'Dùng context Looper và frame timing phù hợp.'),
+    choice('remote', 'Bạn cần chuyển dữ liệu lớn qua ranh giới tiến trình. Cách nào phù hợp để tránh dồn toàn bộ dữ liệu vào một giao dịch Binder?', 'Serialization/buffer/latency có chi phí.', [['Nên truyền key/handle hoặc stream theo cam kết của API', 'Giảm giao dịch lớn.'], ['Gửi mọi bitmap trong một Bundle', 'Dễ vượt budget.']], [0]),
+    choice('pipeline', 'Công việc chậm ở những khâu nào có thể làm frame hiển thị muộn (jank)?', 'Jank có thể ở nhiều phase.', [['Main layout/draw scheduling', 'Có thể trễ hạn hiển thị.'], ['GPU/render workload', 'Có thể mất frame.'], ['Chỉ tên file Kotlin', 'Không đủ căn cứ.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-service', 'Service mới tự có worker thread riêng không?', 'Service là component, không mặc định worker.', [['Không, phải khai dispatch phù hợp', 'Giữ main nhẹ.'], ['Có, mọi callback tự ra background', 'Sai contract.']], [0], 'single', undefined, true),
-    truth('retry-pending', 'removeCallbacks có thể xóa callback chưa dispatch, không dừng callback đã chạy.', true, 'Gỡ khỏi queue, không cưỡng bức stop code đang chạy.', 'Cancel coop thiết kế khác.'),
-    fill('retry-binder', 'Điền tên cơ chế IPC chính được nêu cho Android services.', 'Binder', 'Proxy/stub và driver chuyển request/reply.'),
-    choice('retry-render', 'Frame callback chạy xong thì frame chắc chắn được present không?', 'Callback chỉ là một phase/timing hook.', [['Không, cần trace presentation', 'Render/GPU/composition còn tiếp.'], ['Có, đã ghi hình tại callback', 'Không có bảo đảm đó.']], [0]),
-    choice('retry-broadcast', 'Receiver phù hợp làm việc dài và bền vững trực tiếp trong callback không?', 'Callback có giới hạn và không bảo đảm durable.', [['Không, schedule work phù hợp', 'Giữ callback ngắn.'], ['Có, broadcast là durable queue', 'Không đúng contract.']], [0]),
+    choice('retry-service', 'Android có tự tạo luồng làm việc riêng cho mọi callback của một `Service` mới không?', 'Service là component, không mặc định worker.', [['Không, phải khai dispatch phù hợp', 'Giữ main nhẹ.'], ['Có, mọi callback tự ra background', 'Sai contract.']], [0], 'single', undefined, true),
+    truth('retry-pending', '`removeCallbacks()` có thể gỡ callback còn chờ trong hàng đợi. Nó không dừng được callback đang chạy.', true, 'Gỡ khỏi queue, không cưỡng bức stop code đang chạy.', 'Cancel coop thiết kế khác.'),
+    fill('retry-binder', 'Cơ chế IPC nào Android dùng cho lời gọi giữa hai tiến trình, chẳng hạn giữa client và remote service?', 'Binder', 'Proxy/stub và driver chuyển request/reply.', true),
+    choice('retry-render', 'Frame callback chạy xong đã đủ để kết luận khung hình được đưa lên màn hình chưa?', 'Callback chỉ là một phase/timing hook.', [['Không, cần trace presentation', 'Render/GPU/composition còn tiếp.'], ['Có, đã ghi hình tại callback', 'Không có bảo đảm đó.']], [0]),
+    choice('retry-broadcast', 'Công việc cần chạy lâu và giữ được qua việc tiến trình bị kết thúc. Có nên thực hiện toàn bộ công việc ngay trong callback của `BroadcastReceiver` không?', 'Callback có giới hạn và không bảo đảm durable.', [['Không, schedule work phù hợp', 'Giữ callback ngắn.'], ['Có, broadcast là durable queue', 'Không đúng cam kết.']], [0]),
   ],
   cards: [['handler', 'Handler.post chạy thread nào?', 'Thread của Looper mà Handler gắn.'], ['trace', 'Jank cần kiểm những phần nào?', 'Main scheduling/layout, renderer/GPU, buffer composition và frame deadline.']],
 })

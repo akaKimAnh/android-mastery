@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const adaptive = kotlinLesson({
   id: 'android-adaptive-accessible-at-scale', topic: 'adaptive', title: 'Adaptive layouts và accessibility ở quy mô lớn',
   level: 4, module: 'Android UI', prerequisites: ['android-localization-accessibility', 'android-compose-stability-snapshots'], minutes: 65,
-  overview: 'Giữ thông tin và hành động nhất quán khi cửa sổ đổi, đồng thời xây capability accessibility có thể kiểm qua nhiều features.',
+  overview: 'Giữ mục đang chọn và thao tác nhất quán khi cửa sổ đổi kích thước. Kiểm tra khả năng tiếp cận trên nhiều tính năng.',
   assumptions: 'Mẫu dùng fixture lớp cửa sổ đơn giản và Compose layout primitives; khi có Material3 Adaptive, lấy windowSizeClass/display features theo thư viện đã chọn. Điểm ngắt demo không là chuẩn hệ thống bắt buộc.',
   objectives: ['Dùng window constraints thay giả định loại thiết bị.', 'Tách state selection khỏi một/two-pane presentation.', 'Chuẩn hóa semantics và ma trận kiểm thử accessibility.'],
   definitions: [
@@ -76,18 +76,18 @@ fun AdaptivePanels(wide: Boolean, selected: Boolean, list: @Composable () -> Uni
     ['Chỉ test server renderer đủ accessibility không?', 'Không. Cần semantics và tương tác trên input devices/screen reader cùng layout thực.'],
   ],
   quiz: [
-    choice('adaptive', 'Tablet ở split screen, nên quyết định pane dựa vào đâu?', 'Cửa sổ hiện tại quyết định không gian.', [['Window size và display features', 'Phù hợp runtime.'], ['Tên tablet cố định', 'Không biết app window hiện hẹp.']], [0], 'single', undefined, true),
-    truth('selection', 'Nên giữ ID selection tách khỏi kiểu layout compact/expanded.', true, 'Presentation đổi không mất state.', 'Owner giữ shared state.'),
-    fill('geometry', 'Điền tên tiếng Anh vùng system bar/cutout ảnh hưởng safe layout.', 'insets', 'Insets mô tả không gian chiếm hoặc cần tránh.'),
-    choice('focus', 'Người dùng bàn phím mở pane detail. Cần kiểm gì?', 'Chuyển focus phải rõ và quay về nơi phù hợp.', [['Thứ tự focus và restoration khi Back', 'Chọn vùng thao tác đúng.'], ['Chỉ độ rộng window', 'Không kiểm khả năng thao tác.']], [0]),
-    choice('matrix', 'Chọn các chiều quan trọng để kiểm responsive accessibility.', 'Test vừa layout vừa khả năng tương tác.', [['Font scale', 'Nội dung co giãn.'], ['RTL và keyboard/TalkBack', 'Input và hướng bố trí.'], ['Chỉ tên file layout', 'Không phản ánh behavior.']], [0, 1], 'multiple'),
+    choice('adaptive', 'Máy tính bảng đang chia đôi màn hình. Nên dựa vào thông tin nào để quyết định hiển thị một hay hai vùng nội dung?', 'Cửa sổ hiện tại quyết định không gian.', [['Window size và display features', 'Phù hợp runtime.'], ['Tên tablet cố định', 'Không biết app window hiện hẹp.']], [0], 'single', undefined, true),
+    truth('selection', 'Nên lưu ID của mục được chọn riêng với cách bố trí giao diện ở kích thước hẹp hay rộng.', true, 'Presentation đổi không mất state.', 'Owner giữ shared state.'),
+    fill('geometry', 'Thuật ngữ tiếng Anh nào chỉ khoảng cách cần chừa để nội dung không bị thanh hệ thống hoặc phần khuyết màn hình che?', ['insets', 'window insets'], 'Insets cho biết phần không gian giao diện cần tính đến khi bố trí.', true),
+    choice('focus', 'Người dùng mở vùng chi tiết bằng bàn phím, rồi bấm Quay lại. Cần kiểm tra điều gì về điểm focus?', 'Chuyển focus phải rõ và quay về nơi phù hợp.', [['Thứ tự focus và restoration khi Back', 'Chọn vùng thao tác đúng.'], ['Chỉ độ rộng window', 'Không kiểm khả năng thao tác.']], [0]),
+    choice('matrix', 'Những điều kiện nào cần đưa vào kiểm thử khi giao diện phải thích nghi và hỗ trợ khả năng tiếp cận?', 'Test vừa layout vừa khả năng tương tác.', [['Font scale', 'Nội dung co giãn.'], ['RTL và keyboard/TalkBack', 'Input và hướng bố trí.'], ['Chỉ tên file layout', 'Không phản ánh behavior.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-layout', 'Resize compact→wide khi item đang chọn. Hành vi hợp lý?', 'Giữ cùng ID và đổi presentation.', [['Mở list và detail với selection cũ', 'Không làm mất state.'], ['Reset selection mỗi resize', 'Thay đổi nghiệp vụ không cần.']], [0], 'single', undefined, true),
-    truth('retry-font', 'Font lớn và locale chuỗi dài nên nằm trong QA layout.', true, 'Có thể cắt nội dung nếu constraints cứng.', 'Kiểm wrapping và hierarchy.'),
-    fill('retry-selection', 'Điền tên pattern hiển thị danh sách và chi tiết trong một hoặc hai panes, có dấu gạch ngang.', 'list-detail', 'List-detail thích nghi theo window.'),
-    choice('retry-a11y', 'Xác minh component accessibility bằng metric nào?', 'Quan sát semantics và thao tác thật.', [['Semantics label/role và keyboard/screen reader', 'Kiểm hành vi usable.'], ['Chỉ snapshot màu sắc desktop', 'Thiếu input.']], [0]),
-    choice('retry-hinge', 'Foldable có hinge ngăn nội dung. Cần gì ngoài width class?', 'Xét display feature và bounds.', [['Hinge/insets hiện tại', 'Đặt panes quanh vùng chia cắt.'], ['Chỉ screen width cố định', 'Không biết vùng bị che.']], [0]),
+    choice('retry-layout', 'Người dùng đã chọn một mục ở cửa sổ hẹp rồi mở rộng cửa sổ. Màn hình nên giữ mục đang chọn như thế nào?', 'Giữ cùng ID và đổi presentation.', [['Mở list và detail với selection cũ', 'Không làm mất state.'], ['Reset selection mỗi resize', 'Thay đổi nghiệp vụ không cần.']], [0], 'single', undefined, true),
+    truth('retry-font', 'Nên kiểm tra bố cục khi dùng cỡ chữ lớn và ngôn ngữ có bản dịch dài.', true, 'Có thể cắt nội dung nếu constraints cứng.', 'Kiểm wrapping và hierarchy.'),
+    fill('retry-selection', 'Mẫu bố cục nào hiển thị danh sách và chi tiết trong một hoặc hai vùng tùy kích thước cửa sổ? Nhập tên tiếng Anh.', ['list-detail', 'list detail'], 'Mẫu list-detail hiển thị một hoặc hai vùng mà vẫn giữ mục đang chọn.', true),
+    choice('retry-a11y', 'Cần kiểm tra những gì để biết một thành phần giao diện dùng được với bàn phím và trình đọc màn hình?', 'Quan sát semantics và thao tác thật.', [['Kiểm tra nhãn, vai trò, thứ tự focus và thao tác bằng bàn phím hoặc trình đọc màn hình', 'Kiểm hành vi usable.'], ['Chỉ kiểm tra ảnh chụp màu sắc trên máy tính', 'Thiếu input.']], [0]),
+    choice('retry-hinge', 'Màn hình gập có bản lề che hoặc chia nội dung. Ngoài nhóm kích thước chiều rộng, cần xét thêm đặc điểm nào?', 'Xét display feature và bounds.', [['Hinge/insets hiện tại', 'Đặt panes quanh vùng chia cắt.'], ['Chỉ screen width cố định', 'Không biết vùng bị che.']], [0]),
   ],
   cards: [['adaptive', 'Window class khác device class ở đâu?', 'Window mô tả không gian app hiện tại và thay đổi động.'], ['test', 'Kiểm accessibility quy mô app gồm gì?', 'Component defaults và test hành trình với window/font/locale và trợ năng.']],
 })

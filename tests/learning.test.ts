@@ -4,6 +4,8 @@ import { grade } from '../src/assessment/grading.ts'
 import { selectQuestions } from '../src/assessment/assessment.ts'
 import { types } from '../src/curriculum/foundation/types.ts'
 import { references } from '../src/curriculum/references.ts'
+import { debugging } from '../src/curriculum/foundation/debugging.ts'
+import { migrationStrategy } from '../src/curriculum/staff/migration.ts'
 import { parseBackup } from '../src/progress/storage.ts'
 import { cardKey, emptyProgress, recordAttempt, recordExamAttempt } from '../src/progress/model.ts'
 import { localDay, reschedule, schedule } from '../src/review/schedule.ts'
@@ -20,6 +22,17 @@ test('sai câu trọng yếu chặn mastery dù đạt 80%', () => {
   assert.deepEqual(grade(references.quiz, { ...answers, assign: 'copy' }), {
     score: 80, mistakes: ['assign'], mastered: false,
   })
+})
+
+test('câu điền chấp nhận cách viết tương đương đã khai báo và giữ đúng chữ hoa trong mã', () => {
+  const flag = debugging.quiz.find(question => question.id === 'staged-diff')!
+  const term = migrationStrategy.quiz.find(question => question.id === 'cache')!
+  const identifier = types.quiz.find(question => question.id === 'convert')!
+  const questions = [flag, term, identifier]
+  const valid = { [flag.id]: ' --staged ', [term.id]: 'Build   Cache', [identifier.id]: 'toDouble()' }
+  assert.equal(grade(questions, valid).score, 100)
+  assert.deepEqual(grade(questions, { ...valid, [identifier.id]: 'todouble()' }).mistakes, [identifier.id])
+  assert.deepEqual(grade(questions, { ...valid, [term.id]: 'configuration cache' }).mistakes, [term.id])
 })
 
 test('lịch ôn dùng ngày địa phương và giữ nguyên ngày gốc', () => {

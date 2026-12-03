@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const release = kotlinLesson({
   id: 'android-ci-signing-rollout', topic: 'release', title: 'CI/CD, signing, staged rollout và rollback',
   level: 4, module: 'Build và phát hành', prerequisites: ['android-gradle-r8', 'android-testing-behavior', 'android-threat-model-keystore-tls'], minutes: 65,
-  overview: 'Gắn bằng chứng kiểm thử, khóa ký và artifact với cùng release; mở rộng rollout chỉ khi có dữ liệu đủ đọc.',
+  overview: 'Gắn kết quả kiểm thử, thông tin ký và gói cài đặt với cùng một bản phát hành. Dùng số liệu theo dõi để quyết định khi nào mở rộng rollout.',
   assumptions: 'Workflow minh họa Android app phân phối qua Play App Signing. Quy trình store và chính sách phiên bản phải kiểm theo tài khoản và thiết bị mục tiêu trước khi áp dụng.',
   objectives: ['Phân biệt CI validation và quyền phát hành.', 'Giải thích upload key/app signing key và bảo toàn metadata artifact.', 'Chọn guardrail, halt, kill switch và fix-forward theo rủi ro.'],
   definitions: [
@@ -70,18 +70,18 @@ fun main() {
     ['Tại sao backend cần hỗ trợ nhiều version khi rollout?', 'Người dùng không cập nhật đồng thời; contract không tương thích có thể phá phiên bản cũ đang live.'],
   ],
   quiz: [
-    choice('halt', 'Halt staged rollout có tác động chính gì?', 'Ngăn mở rộng bản lỗi tới thêm người dùng.', [['Dừng phân phối thêm theo rollout', 'Đã cài vẫn cần xử lý riêng.'], ['Tự downgrade mọi máy', 'Không có contract đó.']], [0], 'single', undefined, true),
-    truth('artifact', 'Rebuild một artifact mới cùng tên file có luôn bằng artifact đã test?', false, 'Build inputs có thể khác.', 'Promote cùng bytes hoặc xác minh reproducibility.'),
-    fill('code', 'Điền tên trường Android monotonic dùng phân biệt bản cập nhật trên store.', 'versionCode', 'Version code chọn bản mới hơn theo quy tắc phát hành.'),
-    choice('key', 'Play App Signing dùng khóa nào để xác minh bundle bạn upload?', 'Upload key dùng xác thực artifact được gửi.', [['Upload key', 'Khác app signing key phân phối.'], ['Debug key luôn đủ', 'Không dùng keystore debug cho release.']], [0]),
-    choice('artifact-set', 'Chọn metadata đi cùng release.', 'Provenance gồm test/build/debug artifacts.', [['Commit và checksum', 'Gắn đúng artifact.'], ['Mapping tương ứng', 'Phục vụ retrace.'], ['Mật khẩu chỉnh trong log', 'Secret không được công bố.']], [0, 1], 'multiple'),
+    choice('halt', 'Dừng phát hành theo đợt (staged rollout) ảnh hưởng thế nào đến việc phân phối phiên bản?', 'Ngăn mở rộng bản lỗi tới thêm người dùng.', [['Dừng phân phối thêm theo rollout', 'Đã cài vẫn cần xử lý riêng.'], ['Tự downgrade mọi máy', 'Không có quy ước rõ ràng đó.']], [0], 'single', undefined, true),
+    truth('artifact', 'Hai tệp kết quả build có cùng tên luôn chứa chính xác cùng nội dung, kể cả khi build lại ở thời điểm khác.', false, 'Build inputs có thể khác.', 'Promote cùng bytes hoặc xác minh reproducibility.'),
+    fill('code', 'Android dùng trường nào để so thứ tự phiên bản khi cập nhật ứng dụng?', 'versionCode', 'Version code chọn bản mới hơn theo quy tắc phát hành.'),
+    choice('key', 'Ứng dụng dùng Play App Signing. Google Play kiểm tra chữ ký bundle tải lên dựa trên khóa nào?', 'Upload key dùng xác thực artifact được gửi.', [['Upload key', 'Khác app signing key phân phối.'], ['Debug key luôn đủ', 'Không dùng keystore debug cho release.']], [0]),
+    choice('artifact-set', 'Nên lưu những thông tin nào cùng bản phát hành để truy vết và đọc báo lỗi về sau?', 'Provenance gồm test/build/debug artifacts.', [['Commit và checksum', 'Gắn đúng artifact.'], ['Mapping tương ứng', 'Phục vụ retrace.'], ['Mật khẩu chỉnh trong log', 'Secret không được công bố.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-signed', 'Artifact đã nâng SQLite schema. Phương án sửa đáng xem?', 'Xem dữ liệu đã đổi và versionCode.', [['Fix-forward tương thích schema mới hoặc mitigation đã test', 'Không assume downgrade.'], ['Cài bản thấp hơn lên toàn bộ ngay', 'Có thể vi phạm update/schema.']], [0], 'single', undefined, true),
-    truth('retry-sample', 'Không crash ở 10 lần chạy đủ kết luận rollout an toàn cho mọi cohort.', false, 'Sample nhỏ có độ không chắc cao.', 'Xem guardrails và phân bố.'),
-    fill('retry-name', 'Điền thuật ngữ phát bản mới cao hơn để sửa release đang lưu hành, có dấu gạch ngang.', 'fix-forward', 'Phát bản sửa thay vì ép downgrade.'),
-    choice('retry-secret', 'Đặt signing secret ở đâu?', 'Giữ quyền truy cập hẹp và tách build output/log.', [['Secret store CI phù hợp', 'Không commit key.'], ['Repository public cùng workflow', 'Rò credential.']], [0]),
-    choice('retry-minified', 'Vì sao test minified release riêng?', 'R8 và manifest/config variant khác debug.', [['Để phát hiện behavior chỉ lỗi ở artifact ship', 'Như reflection/keep rules.'], ['Không cần vì unit debug pass', 'Không bao phủ artifact.']], [0]),
+    choice('retry-signed', 'Bản đã phát hành nâng cấu trúc SQLite lên phiên bản mới. Khi sửa lỗi, hướng xử lý nào giữ khả năng đọc dữ liệu người dùng?', 'Xem dữ liệu đã đổi và versionCode.', [['Fix-forward tương thích schema mới hoặc mitigation đã test', 'Không assume downgrade.'], ['Cài bản thấp hơn lên toàn bộ ngay', 'Có thể vi phạm update/schema.']], [0], 'single', undefined, true),
+    truth('retry-sample', 'Chạy thử 10 lần không gặp crash là đủ để khẳng định bản phát hành an toàn cho mọi nhóm người dùng.', false, 'Sample nhỏ có độ không chắc cao.', 'Xem guardrails và phân bố.'),
+    fill('retry-name', 'Phát hành một phiên bản mới có số phiên bản cao hơn để sửa bản đang lưu hành gọi là gì? Nhập thuật ngữ tiếng Anh.', ['fix-forward', 'fix forward'], 'Fix-forward phát hành phần sửa tiếp theo mà không cần quay về bản nhị phân cũ.', true),
+    choice('retry-secret', 'Nên lưu thông tin bí mật dùng để ký bản phát hành ở đâu trong hệ thống CI?', 'Giữ quyền truy cập hẹp và tách build output/log.', [['Secret store CI phù hợp', 'Không commit key.'], ['Repository public cùng workflow', 'Rò credential.']], [0]),
+    choice('retry-minified', 'Vì sao cần kiểm thử riêng bản release đã thu gọn và tối ưu bằng R8?', 'R8 và manifest/config variant khác debug.', [['Để phát hiện behavior chỉ lỗi ở artifact ship', 'Như reflection/keep rules.'], ['Không cần vì unit debug pass', 'Không bao phủ artifact.']], [0]),
   ],
   cards: [['halt', 'Halt có đưa máy đã update về bản trước?', 'Không. Cần mitigation hoặc fix-forward.'], ['signing', 'Upload key và app signing key khác gì?', 'Upload xác thực artifact gửi lên; app signing dùng cho gói phân phối.']],
 })

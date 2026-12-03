@@ -3,8 +3,8 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const structures = kotlinLesson({
   id: 'kotlin-data-structures', topic: 'structures', title: 'Array, stack, queue, map và set',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-collection-costs'], minutes: 50,
-  overview: 'Chọn cấu trúc theo quy tắc thêm và lấy dữ liệu, xem tác động khi rỗng, đầy hoặc trùng.',
-  objectives: ['Dùng array kích thước cố định và phân biệt primitive arrays.', 'Cài LIFO/FIFO bằng ArrayDeque.', 'Ghép set/map cho duyệt và lookup có contract.'],
+  overview: 'Chọn cấu trúc dữ liệu theo thứ tự thêm và lấy phần tử. Xem cấu trúc đó xử lý thế nào khi rỗng, đầy hoặc gặp dữ liệu trùng.',
+  objectives: ['Dùng array kích thước cố định và phân biệt primitive arrays.', 'Cài LIFO/FIFO bằng ArrayDeque.', 'Ghép set/map cho duyệt và lookup có quy ước rõ ràng.'],
   definitions: [
     ['Array', 'Dãy có kích thước cố định, dùng index và cho phép thay giá trị từng ô. IntArray là kiểu chuyên biệt cho Int, khác Array<Int>.'],
     ['Stack', 'Quy tắc LIFO. Mục thêm sau cùng được lấy trước.'],
@@ -48,11 +48,11 @@ export const structures = kotlinLesson({
   ],
   applications: [
     ['Undo gần nhất', 'Dùng stack lưu command hoặc snapshot giới hạn số mục.', 'Snapshot dễ phục hồi hơn nhưng tốn bộ nhớ. Command ngược đòi hỏi định nghĩa chính xác hiệu ứng có thể đảo.'],
-    ['Công việc theo thứ tự đến', 'Dùng queue trong bộ nhớ khi không cần tồn tại sau đóng app.', 'Queue in-memory không có durability hoặc đồng bộ thread. Công việc bền vững cần persistence và cơ chế scheduling.'],
+    ['Công việc theo thứ tự đến', 'Dùng queue trong bộ nhớ khi không cần tồn tại sau đóng ứng dụng.', 'Queue in-memory không có durability hoặc đồng bộ thread. Công việc bền vững cần persistence và cơ chế scheduling.'],
   ],
   mistakes: [
     ['Xử lý BFS bị lặp hàng trăm phần tử.', 'Đánh dấu seen quá muộn, khi dequeue.', 'Mark tại enqueue với seen.add và chỉ đưa vào nếu chưa có.'],
-    ['Undo ném lỗi khi lịch sử rỗng.', 'removeLast gọi khi không có phần tử.', 'Xác định empty policy rồi dùng removeLastOrNull hoặc vô hiệu nút khi rỗng.'],
+    ['Undo ném ngoại lệ khi lịch sử rỗng.', 'removeLast gọi khi không có phần tử.', 'Xác định empty policy rồi dùng removeLastOrNull hoặc vô hiệu nút khi rỗng.'],
   ],
   practices: ['Đặt tên push/pop hoặc enqueue/dequeue qua API nhỏ khi đầu lấy dễ nhầm.', 'Kiểm rỗng, một phần tử, trùng và graph có cycle.', 'Chọn IntArray cho buffer Int cố định nếu API phù hợp.'],
   summary: ['Array dùng index cố định. Deque phục vụ LIFO/FIFO tuỳ đầu lấy.', 'Map/Set lưu quan hệ và membership cho luồng xử lý.'],
@@ -74,19 +74,19 @@ export const structures = kotlinLesson({
     ['IntArray có thể truyền vào Array<Int> không?', 'Không. IntArray là kiểu chuyên biệt, không phải subtype của Array<Int>.'],
   ],
   quiz: [
-    choice('fifo', 'Queue thêm bằng addLast, lấy theo FIFO bằng gì?', 'Lấy ở đầu đối diện.', [['removeFirstOrNull', 'Mục cũ nhất ở đầu.'], ['removeLastOrNull', 'Lấy mới nhất, thành stack.']], [0], 'single', undefined, true),
-    truth('array-size', 'Array có thể tăng kích thước của cùng instance bằng add.', false, 'Array có size cố định.', 'Cần collection khác hoặc tạo array mới.'),
-    fill('stack-rule', 'Điền tên viết tắt của quy tắc stack.', 'LIFO', 'Stack lấy phần tử vào sau cùng trước.'),
+    choice('fifo', 'Với `ArrayDeque`, bạn thêm vào cuối bằng `addLast`. Hàm nào lấy phần tử ở đầu và trả `null` nếu hàng đợi rỗng?', 'Lấy ở đầu đối diện.', [['removeFirstOrNull', 'Mục cũ nhất ở đầu.'], ['removeLastOrNull', 'Lấy mới nhất, thành stack.']], [0], 'single', undefined, true),
+    truth('array-size', 'Có thể dùng `add` để tăng kích thước của chính một đối tượng `Array` đã tạo.', false, 'Array có size cố định.', 'Cần collection khác hoặc tạo array mới.'),
+    fill('stack-rule', 'Quy tắc lấy phần tử vào sau cùng ra trước của ngăn xếp (stack) được viết tắt là gì?', 'LIFO', 'LIFO là viết tắt của Last In, First Out.', true),
     choice('deque-output', 'Dòng cuối in gì?', 'removeLast lấy 9.', [['9', '9 được thêm cuối.'], ['2', 'Nếu removeFirst mới lấy 2.']], [0], 'output',
       'val d = ArrayDeque<Int>()\nd.addLast(2)\nd.addLast(9)\nprintln(d.removeLast())'),
-    choice('bfs', 'Chọn các cấu trúc dùng trong BFS có cycle.', 'Queue xử lý theo lớp, Set chặn đi lại.', [['Queue đợi lượt', 'Giữ FIFO.'], ['Set đã thăm', 'Tránh enqueue lại.'], ['Bỏ đánh dấu và chỉ dùng stack', 'Đổi thứ tự và có thể lặp.']], [0, 1], 'multiple'),
+    choice('bfs', 'Khi duyệt đồ thị có chu trình bằng BFS, bạn cần những cấu trúc dữ liệu nào để chờ đến lượt và ghi nhận các đỉnh đã gặp?', 'Queue xử lý theo lớp, Set chặn đi lại.', [['Queue đợi lượt', 'Giữ FIFO.'], ['Set đã thăm', 'Tránh enqueue lại.'], ['Bỏ đánh dấu và chỉ dùng stack', 'Đổi thứ tự và có thể lặp.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-stack', 'Thêm addLast, lấy mới nhất khi undo bằng gì?', 'Stack lấy cùng đầu.', [['removeLastOrNull', 'Mới nhất hoặc null khi rỗng.'], ['removeFirstOrNull', 'Mục cũ nhất.']], [0], 'single', undefined, true),
-    truth('retry-timing', 'Mark visited khi enqueue giúp tránh nhiều lượt chờ cho cùng node.', true, 'Path thứ hai thấy key tồn tại.', 'Mark quá muộn mới dễ enqueue trùng.'),
-    fill('retry-fifo', 'Điền tên viết tắt của quy tắc queue.', 'FIFO', 'Thêm trước lấy trước.'),
-    choice('retry-primitive', 'Ô thứ hai của IntArray vừa tạo in ra giá trị gì?', 'Ô IntArray mặc định bằng 0.', [['0', 'IntArray khởi tạo số 0.'], ['null', 'IntArray phần tử kiểu Int.']], [0], 'output', 'val a = IntArray(2)\nprintln(a[1])'),
-    choice('retry-count', 'Cần khoảng cách tương ứng mỗi node đã gặp, dùng gì?', 'Cần một value trên mỗi key.', [['Map<Node, Int>', 'Lookup khoảng cách theo node.'], ['Set<Node>', 'Chỉ biết membership.']], [0]),
+    choice('retry-stack', 'Bạn lưu lịch sử hoàn tác bằng `addLast`. Hàm nào lấy thao tác mới nhất và trả về `null` nếu không còn thao tác?', 'Stack lấy cùng đầu.', [['removeLastOrNull', 'Mới nhất hoặc null khi rỗng.'], ['removeFirstOrNull', 'Mục cũ nhất.']], [0], 'single', undefined, true),
+    truth('retry-timing', 'Đánh dấu một đỉnh ngay khi đưa nó vào hàng đợi giúp tránh đưa cùng một đỉnh vào hàng đợi nhiều lần.', true, 'Path thứ hai thấy key tồn tại.', 'Mark quá muộn mới dễ enqueue trùng.'),
+    fill('retry-fifo', 'Quy tắc lấy phần tử được đưa vào trước ra trước của hàng đợi (queue) được viết tắt là gì?', 'FIFO', 'FIFO là viết tắt của First In, First Out.', true),
+    choice('retry-primitive', 'Đoạn mã tạo một `IntArray` mà chưa gán giá trị. Khi đọc phần tử ở chỉ số 1, chương trình in gì?', 'Ô IntArray mặc định bằng 0.', [['0', 'IntArray khởi tạo số 0.'], ['null', 'IntArray phần tử kiểu Int.']], [0], 'output', 'val a = IntArray(2)\nprintln(a[1])'),
+    choice('retry-count', 'Cần lưu khoảng cách từ đỉnh xuất phát đến từng đỉnh đã gặp. Kiểu dữ liệu nào lưu được cả đỉnh và khoảng cách tương ứng?', 'Cần một value trên mỗi khóa.', [['Map<Node, Int>', 'Lookup khoảng cách theo node.'], ['Set<Node>', 'Chỉ biết membership.']], [0]),
   ],
   cards: [['ends', 'Cùng dùng addLast, stack và queue lấy từ đầu nào?', 'Stack removeLast; queue removeFirst.'], ['bfs-mark', 'Khi nào mark seen trong BFS?', 'Khi enqueue để tránh bản sao đang chờ.']],
 })

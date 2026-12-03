@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const stackHeap = kotlinLesson({
   id: 'jvm-stack-heap', topic: 'stack-heap', title: 'Call stack, heap và reachability trên JVM',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-functions', 'kotlin-references'], minutes: 40,
-  overview: 'Tách mô hình gọi hàm và vòng đời object khỏi giả định về địa chỉ, boxing hoặc lúc GC chạy.',
+  overview: 'Theo dõi những gì JVM lưu trong một lần gọi hàm và vì sao đối tượng có thể tồn tại sau khi hàm trả về. Từ đó phân biệt stack, heap và công việc của bộ thu gom rác.',
   objectives: ['Giải thích frame, local và tham chiếu trong mô hình JVM.', 'Dự đoán thứ tự vào/ra của hàm.', 'Xác định đường giữ object khi caller kết thúc.'],
   definitions: [
     ['Frame', 'Cấu trúc của lần gọi method trong mô hình JVM, chứa local variables và operand stack. Frame hiện hành liên quan tới method đang chạy.'],
@@ -11,8 +11,8 @@ export const stackHeap = kotlinLesson({
     ['Reachability', 'Khả năng truy cập object qua đường tham chiếu từ vùng còn hoạt động. Kết thúc lexical scope không tự xóa mọi đường giữ khác.'],
   ],
   mechanism: [
-    'Khi hàm A gọi B, theo dõi frame A đang chờ và frame B đang thực thi. Khi B trả, kết quả quay về caller; nếu B ném lỗi thì runtime tìm handler qua frame. Tham số tham chiếu chỉ là giá trị đi vào lời gọi.',
-    'Object trả về có thể sống sau frame tạo ra nó, nếu caller giữ reference. Ngược lại frame còn tồn tại không đồng nghĩa mọi biến luôn giữ object đến cuối hàm. Compiler/runtime có thể tối ưu thời gian sống và vị trí.',
+    'Khi hàm A gọi B, theo dõi frame A đang chờ và frame B đang thực thi. Khi B trả, kết quả quay về caller; nếu B ném ngoại lệ thì runtime tìm handler qua frame. Tham số tham chiếu chỉ là giá trị đi vào lời gọi.',
+    'Object trả về có thể sống sau frame tạo ra nó, nếu bên gọi giữ reference. Ngược lại frame còn tồn tại không đồng nghĩa mọi biến luôn giữ object đến cuối hàm. Compiler/runtime có thể tối ưu thời gian sống và vị trí.',
     'Từ cú pháp Kotlin không suy ra “val trên stack” hay “mọi biến Int đều primitive không boxing”. Generic Kotlin/JVM có thể boxing; inline, escape analysis và JIT có thể đổi cấp phát thực tế. Dùng spec để hiểu semantics và profiler để đo runtime cụ thể.',
     'Android dùng ART, không phải HotSpot. Mô hình reachability và call stack liên quan, nhưng số byte, garbage collector và code generation phụ thuộc runtime. Trong Android, đường giữ thường là Thread, singleton hoặc listener còn đăng ký tới Activity đã hết vòng đời.',
   ],
@@ -63,18 +63,18 @@ fun main() {
     ['Đọc StackOverflowError khác với leak thế nào?', 'Overflow thường liên quan độ sâu hoặc stack thật, đọc chuỗi frames. Leak cần graph tham chiếu và thời gian sống.'],
   ],
   quiz: [
-    choice('separate', 'Khi B trả object cho A, điều gì có thể xảy ra?', 'Caller nhận tham chiếu tới object.', [['A tiếp tục dùng object', 'Object có thể sống sau B.'], ['Object bị xóa ngay khi B return', 'Không suy lifetime theo frame.']], [0], 'single', undefined, true),
-    truth('thread-frame', 'Mỗi thread JVM có JVM stack riêng.', true, 'Stack trong mô hình JVM là vùng mỗi thread.', 'Heap là vùng chia sẻ cho object theo mô hình.'),
-    fill('name', 'Điền tên đơn vị của một lần gọi method mà JVM quản lý với local variables và operand stack.', 'frame', 'Frame tạo lúc method được gọi và kết thúc khi method hoàn tất.'),
-    choice('trace', 'Thứ tự nào đúng khi A gọi B rồi tiếp tục?', 'Frame con rời trước khi caller tiếp tục.', [['A vào, B vào, B ra, A ra', 'Thứ tự lồng nhau.'], ['A vào, B vào, A ra, B ra', 'A đang chờ B.']], [0]),
-    choice('keep', 'Chọn các đường có thể giữ Activity sau khi màn hình đóng.', 'Cần tìm đường giữ còn reachable.', [['Singleton giữ callback capture Activity', 'Đường qua callback.'], ['Task còn chạy giữ Context của Activity', 'Đường qua task đang sống.'], ['Tên biến đã mất và không còn reference nào', 'Không có bằng chứng còn đường root.']], [0, 1], 'multiple'),
+    choice('separate', 'Hàm B tạo một đối tượng rồi trả về cho hàm A. Điều gì xảy ra khi B kết thúc?', 'Bên gọi nhận tham chiếu tới object.', [['A vẫn có thể dùng đối tượng qua tham chiếu nhận được', 'Đối tượng có thể sống sau B.'], ['Đối tượng bị xóa ngay khi B trả về', 'Không suy lifetime theo frame.']], [0], 'single', undefined, true),
+    truth('thread-frame', 'Mỗi luồng (thread) trên JVM có ngăn xếp (stack) riêng.', true, 'Stack trong mô hình JVM là vùng mỗi thread.', 'Heap là vùng chia sẻ cho object theo mô hình.'),
+    fill('name', 'JVM gọi đơn vị lưu biến cục bộ và ngăn xếp toán hạng của một lần gọi phương thức là gì? Nhập thuật ngữ tiếng Anh.', ['frame', 'stack frame'], 'Mỗi lần gọi phương thức tạo một frame. Frame kết thúc khi phương thức trả về hoặc kết thúc do ngoại lệ.', true),
+    choice('trace', 'Hàm A gọi hàm B, đợi B chạy xong rồi tiếp tục. Các lượt vào và ra khỏi hai hàm diễn ra theo thứ tự nào?', 'Frame con rời trước khi caller tiếp tục.', [['A vào, B vào, B ra, A ra', 'Thứ tự lồng nhau.'], ['A vào, B vào, A ra, B ra', 'A đang chờ B.']], [0]),
+    choice('keep', 'Sau khi đóng màn hình, trường hợp nào có thể khiến `Activity` vẫn bị giữ trong bộ nhớ?', 'Cần tìm đường giữ còn reachable.', [['Một singleton giữ callback có tham chiếu đến `Activity`', 'Đường qua callback.'], ['Một tác vụ còn chạy giữ `Context` của `Activity`', 'Đường qua task đang sống.'], ['Không còn tham chiếu nào trỏ đến `Activity`', 'Không có bằng chứng còn đường root.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-gc', 'Sau khi bỏ một alias, thời điểm GC có xác định ngay không?', 'GC do runtime quyết định và có thể còn đường khác.', [['Không', 'Release một đường giữ không đồng nghĩa xóa ngay.'], ['Có, luôn ở câu lệnh tiếp theo', 'Không có bảo đảm.']], [0], 'single', undefined, true),
-    truth('retry-primitives', 'Source val luôn chỉ ra địa chỉ hoặc vùng vật lý lưu biến.', false, 'Kotlin source không cung cấp địa chỉ bộ nhớ.', 'Runtime có thể tối ưu cách biểu diễn.'),
-    fill('retry-shared', 'Điền tên vùng runtime chia sẻ nơi JVM mô tả việc cấp phát instance và array.', 'heap', 'Heap là vùng runtime chia sẻ của JVM.'),
-    choice('retry-debug', 'Lỗi vòng đời nghi do singleton giữ đối tượng, công cụ nào hữu ích?', 'Heap dump cho phép lần theo graph giữ.', [['Heap dump', 'Có thể xem đường root.'], ['Đếm dòng code', 'Không quan sát được tham chiếu runtime.']], [0]),
-    choice('retry-depth', 'Đệ quy theo cây có thể sâu tùy input. Hướng nào kiểm tra nguyên nhân trước?', 'Tách số frame lồng nhau và tiêu chí dừng.', [['Đếm độ sâu và test cây dài', 'Có giả thuyết kiểm được.'], ['Chỉ đổi tên hàm', 'Không đổi hành vi gọi.']], [0]),
+    choice('retry-gc', 'Sau khi bỏ một trong nhiều tham chiếu đến đối tượng, có thể xác định ngay khi nào bộ thu gom rác (GC) sẽ thu hồi nó không?', 'GC do runtime quyết định và có thể còn đường khác.', [['Không', 'Release một đường giữ không đồng nghĩa xóa ngay.'], ['Có, luôn ở câu lệnh tiếp theo', 'Không có bảo đảm.']], [0], 'single', undefined, true),
+    truth('retry-primitives', 'Chỉ nhìn từ khóa `val` trong mã Kotlin là biết giá trị của biến nằm ở vùng nhớ vật lý nào.', false, 'Kotlin source không cung cấp địa chỉ bộ nhớ.', 'Runtime có thể tối ưu cách biểu diễn.'),
+    fill('retry-shared', 'Vùng nhớ dùng chung nào trong mô hình JVM là nơi cấp phát đối tượng và mảng? Nhập thuật ngữ tiếng Anh.', ['heap', 'jvm heap'], 'Các luồng dùng chung heap trong mô hình JVM.', true),
+    choice('retry-debug', 'Bạn nghi singleton giữ một đối tượng sau khi màn hình đã đóng. Công cụ nào giúp tìm chuỗi tham chiếu giữ đối tượng đó?', 'Heap dump cho phép lần theo graph giữ.', [['Heap dump', 'Có thể xem đường root.'], ['Đếm dòng mã', 'Không quan sát được tham chiếu runtime.']], [0]),
+    choice('retry-depth', 'Hàm duyệt cây bằng đệ quy đôi khi báo `StackOverflowError`. Bạn nên kiểm tra gì trước?', 'Tách số frame lồng nhau và tiêu chí dừng.', [['Đếm độ sâu và test cây dài', 'Có giả thuyết kiểm được.'], ['Chỉ đổi tên hàm', 'Không đổi hành vi gọi.']], [0]),
   ],
   cards: [['frame-heap', 'Frame kết thúc có xóa object vừa tạo không?', 'Chỉ kết thúc lời gọi; object có thể còn đường tham chiếu khác.'], ['jvm-art', 'Có thể suy số byte retained trên ART từ code Kotlin không?', 'Cần đo trên runtime, target và build cụ thể.']],
 })

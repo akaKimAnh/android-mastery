@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { lessons, lessonsById, lessonsByTopic } from './curriculum/catalog.ts'
 import { roadmap } from './curriculum/roadmap.ts'
 import { Reader } from './lesson/Reader.tsx'
+import { InlineCode } from './lesson/Code.tsx'
 import { cardKey, emptyProgress, type ChangeProgress, type Progress } from './progress/model.ts'
 import { openProgress, parseBackup, readProgress, replaceProgress, writeProgress } from './progress/storage.ts'
 import { localDay, reschedule } from './review/schedule.ts'
@@ -11,7 +12,7 @@ import { Handbook } from './handbook/Handbook.tsx'
 
 const nav = [
   ['/', 'Tổng quan', '⌂'], ['/roadmap', 'Lộ trình', '▤'], ['/review', 'Ôn tập', '↻'],
-  ['/assessment', 'Kiểm tra', '✓'], ['/interview', 'Phỏng vấn', '◫'], ['/handbook', 'Handbook', '▱'],
+  ['/assessment', 'Kiểm tra', '✓'], ['/interview', 'Phỏng vấn', '◫'], ['/handbook', 'Sổ tay Android', '▱'],
   ['/settings', 'Cài đặt', '⚙'],
 ] as const
 const allCards = lessons.flatMap(lesson => lesson.cards.map(card => ({
@@ -53,17 +54,17 @@ function Dashboard({ progress }: { progress: Progress }) {
       <div className="hero-preview">
         <div className="next-card">
           <p className="eyebrow">{next ? 'Bài tiếp theo' : 'Tiến độ học'}</p>
-          <h2>{next?.title ?? 'Đã đạt mastery toàn bộ'}</h2>
+          <h2>{next?.title ?? 'Bạn đã qua tất cả các bài'}</h2>
           {next && <p>{roadmap[next.level].title} · {next.minutes} phút</p>}
           <progress className="progress-meter" aria-label="Tiến độ toàn bộ giáo trình" value={mastered.size} max={lessons.length} />
-          <p className="next-caption">{mastered.size}/{lessons.length} bài đã đạt mastery</p>
+          <p className="next-caption">Đã qua {mastered.size}/{lessons.length} bài</p>
         </div>
       </div>
     </header>
     <div className="stats" role="group" aria-label="Thống kê học tập">
-      <a className="panel stat" href="#/roadmap"><span className="stat-icon" aria-hidden="true">▤</span><span>Bài đã đạt mastery <strong>{mastered.size}<small>/{lessons.length}</small></strong></span></a>
-      <div className="panel stat"><span className="stat-icon" aria-hidden="true">✓</span><span>Lần làm quiz <strong>{progress.attempts.length}</strong></span></div>
-      <a className="panel stat" href="#/review"><span className="stat-icon" aria-hidden="true">↻</span><span>Thẻ đến hạn <strong>{due}</strong></span></a>
+      <a className="panel stat" href="#/roadmap"><span className="stat-icon" aria-hidden="true">▤</span><span>Số bài đã qua <strong>{mastered.size}<small>/{lessons.length}</small></strong></span></a>
+      <div className="panel stat"><span className="stat-icon" aria-hidden="true">✓</span><span>Lần làm bài kiểm tra <strong>{progress.attempts.length}</strong></span></div>
+      <a className="panel stat" href="#/review"><span className="stat-icon" aria-hidden="true">↻</span><span>Thẻ ôn đến hạn <strong>{due}</strong></span></a>
     </div>
     <div className="dashboard-grid">
       <section className="panel dashboard-section">
@@ -78,7 +79,7 @@ function Dashboard({ progress }: { progress: Progress }) {
               <div className="level-progress-title"><a href={`#/roadmap/${index}`}>{level.title}</a><span>{done}/{available.length} bài</span></div>
               <progress className="progress-meter" aria-label={`Tiến độ ${level.title}`} value={done} max={available.length || 1} />
               <details>
-                <summary>Tiến độ theo module</summary>
+                <summary>Tiến độ theo nhóm bài</summary>
                 <ul>{[...modules].map(name => {
                   const items = available.filter(lesson => lesson.module === name)
                   return <li key={name}>{name} · {items.filter(lesson => mastered.has(lesson.id)).length}/{items.length}</li>
@@ -93,14 +94,14 @@ function Dashboard({ progress }: { progress: Progress }) {
           <h2>Kết quả gần đây</h2>
           {progress.attempts.length ? <ul className="plain-list">{progress.attempts.slice(-5).reverse().map(item =>
             <li key={item.id}><a href={`#/lesson/${item.lessonId}`}>{lessonsById.get(item.lessonId)?.title ?? item.lessonId}</a><strong>{Math.round(item.score)}%</strong></li>,
-          )}</ul> : <p className="empty-state">Điểm sẽ xuất hiện sau khi bạn hoàn thành quiz.</p>}
+          )}</ul> : <p className="empty-state">Điểm sẽ xuất hiện sau khi bạn làm bài kiểm tra cuối bài.</p>}
         </section>
         <section className="panel dashboard-section">
           <h2>Chủ đề cần xem lại</h2>
           {weak.length ? <ul className="plain-list">{weak.map(item => <li key={item.id}>
             <a href={`#/lesson/${item.lessonId}`}>{lessonsById.get(item.lessonId)?.title ?? item.lessonId}</a>
             <span>{item.mistakes.length} câu sai</span>
-          </li>)}</ul> : <p className="empty-state">Chưa có chủ đề từ lần làm gần nhất cần xem lại.</p>}
+          </li>)}</ul> : <p className="empty-state">Chưa có bài nào cần xem lại dựa trên kết quả làm bài.</p>}
         </section>
       </div>
     </div>
@@ -137,9 +138,9 @@ function Roadmap({ level, progress }: { level: string; progress: Progress }) {
           const visited = !!progress.lessons[lesson.id]
           return <li className="topic" key={lesson.id}>
             <div><a href={`#/lesson/${lesson.id}`}>{lesson.title}</a>
-              {lesson.prerequisites.length > 0 && <small>Tiên quyết: {lesson.prerequisites.map(key => lessonsById.get(key)?.title).join(', ')}</small>}
+              {lesson.prerequisites.length > 0 && <small>Nên học trước {lesson.prerequisites.map(key => lessonsById.get(key)?.title).join(' · ')}</small>}
             </div>
-            <span className={mastered ? 'lesson-status achieved' : 'lesson-status'}>{mastered ? 'Đạt mastery' : visited ? 'Đang học' : `${lesson.minutes} phút`}</span>
+            <span className={mastered ? 'lesson-status achieved' : 'lesson-status'}>{mastered ? 'Đã qua bài' : visited ? 'Đang học' : `${lesson.minutes} phút`}</span>
           </li>
         }) ?? [<li className="topic" key={id}><span>{name}</span><span className="lesson-status">Chưa xuất bản</span></li>])}
       </ul>
@@ -188,13 +189,13 @@ function Review({ progress, mutate }: { progress: Progress; mutate: (change: Cha
         </div></> : <button onClick={() => setRevealed(next.key)}>Hiện đáp án</button>}
     </section> : <div className="panel dashboard-section">{nearest ?
       <p>Ngày ôn tiếp theo <strong>{nearest}</strong>.</p> :
-      <p>Hãy đạt mastery ở một bài học để tạo lịch ôn.</p>}</div>}
+      <p>Sau khi bạn qua một bài kiểm tra cuối bài, thẻ ôn của bài đó sẽ xuất hiện ở đây.</p>}</div>}
     <p role="status">{message}</p>
     {wrongQuestions.size > 0 && <section className="panel dashboard-section">
       <h2>Câu đã trả lời sai</h2>
       {[...wrongQuestions].map(([key, { lesson, question }]) => <details key={key}>
-        <summary>{question.prompt}</summary>
-        <p>{question.explanation}</p>
+        <summary><InlineCode text={question.prompt} /></summary>
+        <p><InlineCode text={question.explanation} /></p>
         <a href={`#/lesson/${lesson.id}`}>{lesson.title}</a>
       </details>)}
     </section>}
@@ -316,7 +317,7 @@ export function App() {
         if (!cancelled) setDb(opened)
       }
     }).catch(() => {
-      if (!cancelled) setStorage('Không đọc được bộ nhớ trình duyệt. Bạn vẫn có thể đọc và chấm quiz.')
+      if (!cancelled) setStorage('Không đọc được bộ nhớ trình duyệt. Bạn vẫn có thể đọc bài và làm bài kiểm tra.')
     })
     return () => { cancelled = true; connection?.close() }
   }, [])

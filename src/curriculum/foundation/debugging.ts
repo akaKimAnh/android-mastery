@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const debugging = kotlinLesson({
   id: 'kotlin-debug-and-git', topic: 'debug-git', title: 'Debugging có giả thuyết và Git cơ bản',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-control-flow', 'kotlin-functions'], minutes: 55,
-  overview: 'Biến lỗi thành ca tái hiện nhỏ và lưu bản sửa có thể review hoặc xác định lại bằng lịch sử Git.',
+  overview: 'Thu nhỏ lỗi thành một trường hợp bạn có thể tái hiện. Dùng debugger để quan sát chương trình và Git để tìm hoặc kiểm tra thay đổi gây lỗi.',
   objectives: ['Viết ca tái hiện và đọc frame hữu ích.', 'Dùng breakpoint, locals và test để bác bỏ giả thuyết.', 'Phân biệt working tree, index và commit.'],
   definitions: [
     ['Reproducer', 'Input, môi trường và thao tác đủ để lỗi xảy ra lặp lại, có observed và expected result.'],
@@ -32,7 +32,7 @@ fun main() {
 }`, '0.0\n0.4', 'Step qua biểu thức cho thấy mất phần lẻ trước convert. Gắn test cho 2/5 và xác định chính sách mẫu số 0.'],
   ],
   applications: [
-    ['Có lỗi xác định ở một input', 'Viết ca test tái hiện trước, quan sát giá trị tại nhánh đầu sai, rồi sửa nhỏ.', 'Breakpoint hữu ích với luồng đồng bộ. Sự cố concurrency có thể biến mất khi debugger làm đổi timing.'],
+    ['Có lỗi xác định ở một đầu vào', 'Viết trường hợp kiểm thử tái hiện trước, quan sát giá trị tại nhánh đầu sai, rồi sửa nhỏ.', 'Breakpoint hữu ích với luồng đồng bộ. Sự cố concurrency có thể biến mất khi debugger làm thay đổi thời điểm chạy.'],
     ['Tìm commit bắt đầu regression', 'Dùng bisect khi có good/bad và phép thử có thể chạy trên các mốc.', 'Chi phí checkout và build có thể lớn. Nếu lịch sử ngắn, diff hoặc đọc log có thể nhanh hơn.'],
   ],
   mistakes: [
@@ -59,18 +59,18 @@ fun main() {
     ['Điều gì làm git bisect kém tin cậy?', 'Test flaky, revision trung gian không build hoặc điều kiện good/bad thay đổi. Có thể cần skip mốc không thể xác định.'],
   ],
   quiz: [
-    choice('stage', 'Tập nội dung đưa vào commit mặc định đến từ đâu?', 'Git tạo tree từ index đã stage.', [['Index', 'Staged snapshot.'], ['Mọi file đang mở', 'Editor không quyết định Git commit.']], [0], 'single', undefined, true),
-    truth('breakpoint', 'Breakpoint cho phép kiểm tra giá trị local khi tạm dừng ở frame phù hợp.', true, 'Debugger trình bày state quan sát tại frame.', 'Cần build và symbols phù hợp để đọc chính xác.'),
-    fill('staged-diff', 'Điền cờ của git diff để xem staged patch theo cú pháp đã học.', '--cached', 'git diff --cached so index với HEAD.'),
-    choice('minimal', 'Chọn ca bắt lỗi > 100 thay vì >= 100.', 'Đầu vào đúng cận là nơi hai toán tử khác.', [['100', 'Bằng cận.'], ['101', 'Cả hai cùng true.']], [0]),
-    choice('bisect', 'Để bisect đáng tin cần điều gì?', 'Cần biên good/bad và tiêu chí ổn định.', [['Một commit known good và known bad', 'Đặt khoảng tìm.'], ['Ca test tái hiện ổn định', 'Đánh dấu chính xác từng revision.'], ['Phải force push sau mỗi bước', 'Bisect là thao tác chẩn đoán cục bộ.']], [0, 1], 'multiple'),
+    choice('stage', 'Khi chạy `git commit` thông thường, Git lấy nội dung từ đâu?', 'Git tạo tree từ index đã stage.', [['Index', 'Staged snapshot.'], ['Mọi file đang mở', 'Editor không quyết định Git commit.']], [0], 'single', undefined, true),
+    truth('breakpoint', 'Khi debugger dừng ở điểm ngắt (breakpoint), bạn có thể chọn một khung gọi hàm (stack frame) để xem các biến cục bộ trong khung đó nếu có thông tin gỡ lỗi.', true, 'Debugger trình bày state quan sát tại frame.', 'Cần build và symbols phù hợp để đọc chính xác.'),
+    fill('staged-diff', 'Cờ nào dùng với `git diff` để xem nội dung đã đưa vào vùng chờ commit? Chỉ nhập tên cờ.', ['--cached', '--staged'], '`git diff --cached` và `git diff --staged` đều so sánh nội dung đang chờ commit với `HEAD`.'),
+    choice('minimal', 'Yêu cầu là chấp nhận giá trị từ 100 trở lên. Nhập giá trị nào sẽ phát hiện điều kiện bị viết nhầm thành `> 100`?', 'Đầu vào đúng cận là nơi hai toán tử khác.', [['100', 'Bằng cận.'], ['101', 'Cả hai cùng true.']], [0]),
+    choice('bisect', 'Để dùng `git bisect` tìm commit đưa lỗi vào, cần chuẩn bị những gì?', 'Cần biên good/bad và tiêu chí ổn định.', [['Một commit known good và known bad', 'Đặt khoảng tìm.'], ['Trường hợp kiểm thử tái hiện lỗi một cách ổn định', 'Đánh dấu chính xác từng revision.'], ['Phải force push sau mỗi bước', 'Bisect là thao tác chẩn đoán cục bộ.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-index', 'Tệp đã sửa nhưng chưa git add xuất hiện ở đâu?', 'Sửa file thuộc working tree, chưa vào index.', [['Unstaged changes', 'git diff mặc định cho thấy patch.'], ['Commit mới ngay lập tức', 'Chưa có snapshot commit.']], [0], 'single', undefined, true),
-    truth('retry-debug-timing', 'Tạm dừng ở breakpoint có thể làm đổi timing của lỗi concurrency.', true, 'Debugger tác động lịch chạy.', 'Tái hiện không thấy lỗi với debugger chưa chứng minh lỗi biến mất.'),
-    fill('retry-lifecycle', 'Điền subcommand git để quay lại nơi bắt đầu sau bisect, gồm hai từ sau git.', 'bisect reset', 'Kết thúc trạng thái bisect và quay lại mốc ban đầu.'),
-    choice('retry-observe', 'Chọn bước đầu khi lỗi null chỉ xảy ra ở một payload.', 'Ghi payload tối thiểu và trạng thái expected/actual.', [['Tạo reproducer dùng dữ liệu thử tương đương', 'Giữ điều kiện lỗi và hạn chế dữ liệu nhạy cảm.'], ['Đổi nhiều tầng rồi xem còn crash không', 'Không phân biệt được giả thuyết.']], [0]),
-    choice('retry-stack', 'Sau exception, frame nào nên xem sớm?', 'Tìm frame ứng dụng ở gần nguyên nhân.', [['Frame ứng dụng liên quan và cause chain', 'Chỉ ra input và đường gọi.'], ['Luôn một frame cuối cùng bất kể nguyên nhân', 'Có thể chỉ là hạ tầng gọi hoặc runtime.']], [0]),
+    choice('retry-index', 'Một tệp được Git theo dõi đã bị sửa, nhưng phần sửa chưa được đưa vào vùng chờ bằng `git add`. Phần sửa được xếp vào đâu?', 'Sửa file thuộc working tree, chưa vào index.', [['Unstaged changes', 'git diff mặc định cho thấy patch.'], ['Commit mới ngay lập tức', 'Chưa có snapshot commit.']], [0], 'single', undefined, true),
+    truth('retry-debug-timing', 'Việc dừng chương trình ở breakpoint có thể thay đổi thời điểm các luồng chạy và làm lỗi đồng thời khó tái hiện.', true, 'Debugger tác động lịch chạy.', 'Tái hiện không thấy lỗi với debugger chưa chứng minh lỗi biến mất.'),
+    fill('retry-lifecycle', 'Sau khi dùng `git bisect`, cần chạy lệnh nào để trở về trạng thái trước khi tìm lỗi? Nhập hai từ sau `git`.', 'bisect reset', 'Kết thúc trạng thái bisect và quay lại mốc ban đầu.'),
+    choice('retry-observe', 'Lỗi `null` chỉ xuất hiện với một dạng dữ liệu đầu vào. Bạn nên làm gì trước để tìm nguyên nhân?', 'Ghi payload tối thiểu và trạng thái expected/actual.', [['Tạo reproducer dùng dữ liệu thử tương đương', 'Giữ điều kiện lỗi và hạn chế dữ liệu nhạy cảm.'], ['Đổi nhiều tầng rồi xem còn crash không', 'Không phân biệt được giả thuyết.']], [0]),
+    choice('retry-stack', 'Khi đọc stack trace của một ngoại lệ, bạn nên xem thông tin nào trước để lần ra nguyên nhân?', 'Tìm frame ứng dụng ở gần nguyên nhân.', [['Frame ứng dụng liên quan và cause chain', 'Chỉ ra input và đường gọi.'], ['Luôn một frame cuối cùng bất kể nguyên nhân', 'Có thể chỉ là hạ tầng gọi hoặc runtime.']], [0]),
   ],
   cards: [['git-index', 'Xem staged patch với lệnh nào?', 'git diff --cached.'], ['reproduce', 'Ca tái hiện tối thiểu cần gì?', 'Input, thao tác, môi trường, observed và expected result.']],
 })

@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const composeState = kotlinLesson({
   id: 'android-compose-layout-state', topic: 'compose', title: 'Compose layout, modifiers, state và recomposition',
   level: 2, module: 'Android UI', prerequisites: ['android-viewmodel-saved-state', 'android-udf-di'], minutes: 65,
-  overview: 'Vẽ UI theo snapshot, kiểm soát lifetime của state và dự đoán ảnh hưởng của thứ tự Modifier.',
+  overview: 'Dựng giao diện từ trạng thái hiện tại. Chọn nơi giữ trạng thái và dự đoán kết quả khi đổi thứ tự các Modifier.',
   assumptions: 'Project Android dùng Compose compiler cùng Kotlin 2.x và Compose Material 3. Thêm các snippet vào app Empty Activity có Compose, rồi gọi Composable trong setContent.',
   objectives: ['Đọc constraints, size và placement trong Row/Column/Box.', 'Hoist state và chọn remember hoặc rememberSaveable.', 'Giải thích cách các lần đọc state kích hoạt recomposition.'],
   definitions: [
@@ -15,7 +15,7 @@ export const composeState = kotlinLesson({
     'Composition xác định cây và mối quan hệ state. Layout đo theo constraints rồi bố trí. Draw vẽ. Khi đọc state, nơi đọc quyết định phạm vi cần chạy lại. Không hứa Composable chạy đúng một lần hay luôn chạy tuần tự theo thứ tự thấy trong source.',
     'Row xếp ngang, Column dọc, Box xếp chồng. Parent đưa constraints xuống child. Modifier.padding trước background tạo khoảng trống ngoài lớp màu, background trước padding tô cả padding. Caller Modifier thường được gắn đầu chain ở root để caller có quyền kiểm size/placement.',
     'remember giữ giá trị ở cùng vị trí composition trong quá trình recomposition; khi node rời composition thường mất. rememberSaveable dành cho giá trị có thể lưu hoặc Saver custom nhằm phục hồi UI qua owner saved state. Không lưu ảnh hay dữ liệu nghiệp vụ lớn ở đó.',
-    'Hoist state đến owner thấp nhất dùng chung. TextField nhận value và onValueChange; child không giữ bản sao nguồn cạnh tranh. Dùng observable snapshot hoặc immutable state mới thay vì mutate một MutableList thường rồi kỳ vọng Compose biết.',
+    'Hoist state đến owner thấp nhất dùng chung. TextField nhận value và onValueChange; child không giữ bản sao nguồn cạnh tranh. Dùng observable snapshot hoặc trạng thái bất biến mới thay vì mutate một MutableList thường rồi kỳ vọng Compose biết.',
   ],
   examples: [
     ['TextField hoisted, query survive rotate', 'Gọi SearchExample trong setContent. Dữ liệu query tạm nhỏ.',
@@ -63,12 +63,12 @@ fun SpacingExample() {
       'Modifier là chain có thứ tự, không phải tập thuộc tính ghi đè tùy ý. Padding làm đổi constraints và kích thước phần wrapper.', 'android'],
   ],
   applications: [
-    ['Component dùng lại ở nhiều screen', 'Hoist value và callbacks; cho caller truyền Modifier.', 'Stateless component dễ preview/test, owner cần làm wiring ở screen.'],
+    ['Component dùng lại ở nhiều screen', 'Hoist value và callbacks; cho bên gọi truyền Modifier.', 'Stateless component dễ preview/test, owner cần làm wiring ở screen.'],
     ['State nhỏ chỉ dùng cho UI', 'remember hoặc rememberSaveable theo thời gian cần sống.', 'Saved state không bảo đảm durable; model nghiệp vụ nên ở repository.'],
   ],
   mistakes: [
     ['Gọi mạng trực tiếp trong body Composable.', 'Body có thể chạy lại hoặc bị bỏ qua.', 'Chuyển sang owner/effect lifecycle với keys và cancel phù hợp.'],
-    ['Sửa MutableList thường mà không thấy hàng thay đổi.', 'Compose không theo dõi mọi mutation tùy ý.', 'Phát list snapshot mới hoặc dùng snapshot-aware state theo contract.'],
+    ['Sửa MutableList thường mà không thấy hàng thay đổi.', 'Compose không theo dõi mọi mutation tùy ý.', 'Phát list bản chụp mới hoặc dùng snapshot-aware state theo cam kết của API.'],
   ],
   practices: ['Component nhận Modifier tại phần root thích hợp.', 'Đặt label cho control thay vì chỉ dùng màu.', 'Test trạng thái màn hình nhỏ, font lớn, rotate và keyboard.'],
   summary: ['Compose đọc state và có thể recompose; body giữ tính mô tả.', 'Modifier có thứ tự và constraints đi từ parent.', 'Hoist state theo owner và chọn lifetime nhỏ nhất đủ dùng.'],
@@ -92,18 +92,18 @@ fun SpacingExample() {
     ['Vì sao Modifier order quan trọng?', 'Mỗi phần tử bao quanh công việc layout/draw/input; đặt padding ngoài background cho vùng màu khác.'],
   ],
   quiz: [
-    choice('hoist', 'TextField hoisted nên nhận gì?', 'Dữ liệu đi xuống, event đi lên.', [['value và onValueChange', 'Owner quyết định cập nhật.'], ['Một local state cạnh tranh với owner', 'Dễ lệch hai nguồn sự thật.']], [0], 'single', undefined, true),
-    truth('rotate', 'remember mặc định cam kết giữ dữ liệu sau rotate tạo Activity mới.', false, 'remember chỉ giữ trong cùng composition phù hợp.', 'Dùng state owner/saved state.'),
-    fill('saveable', 'Điền API Compose giữ giá trị nhỏ đủ điều kiện qua saved state.', 'rememberSaveable', 'Tái tạo dựa hệ thống saved state.'),
-    choice('padding', 'Muốn nền màu bao quanh padding, thứ tự nào đúng?', 'Background bao phần padding khi đi trước.', [['background rồi padding', 'Vùng màu bao khoảng trống trong.'], ['padding rồi background', 'Padding ở ngoài nền.']], [0]),
-    choice('snapshot', 'Chọn dữ liệu phù hợp để UI phản ứng.', 'Thay giá trị observable hoặc dùng snapshot-aware state.', [['Phát snapshot list mới qua state', 'Thay giá trị đã đo được.'], ['Dùng state collection của Compose nếu cần ghi tại chỗ', 'Snapshot system theo dõi thao tác phù hợp.'], ['Mutate mọi List thường dù không observable', 'Không bảo đảm recomposition.']], [0, 1], 'multiple'),
+    choice('hoist', 'Khi đưa trạng thái của `TextField` lên composable cha (state hoisting), `TextField` nhận những dữ liệu hoặc callback nào?', 'Khi đưa trạng thái lên trên, bên giữ trạng thái truyền giá trị xuống và nhận sự kiện thay đổi từ TextField.', [['Giá trị `value` và callback `onValueChange`', 'TextField hiển thị giá trị hiện tại và báo khi người dùng chỉnh sửa.'], ['Một bản sao trạng thái riêng bên trong TextField', 'Hai nơi giữ cùng một giá trị có thể cập nhật lệch nhau.']], [0], 'single', undefined, true),
+    truth('rotate', '`remember` tự giữ dữ liệu qua việc xoay màn hình làm Android tạo lại `Activity`.', false, 'remember chỉ giữ trong cùng composition phù hợp.', 'Dùng state owner/saved state.'),
+    fill('saveable', 'API Compose nào lưu giá trị nhỏ vào saved state để có thể khôi phục khi giao diện được tạo lại? Nhập tên hàm.', ['rememberSaveable', 'rememberSaveable()'], '`rememberSaveable()` dùng cơ chế saved state cho giá trị lưu được hoặc có `Saver` phù hợp.'),
+    choice('padding', 'Bạn muốn màu nền phủ cả phần đệm bên trong. Theo thứ tự viết modifier, cần gọi `background` và `padding` như thế nào?', 'Background bao phần padding khi đi trước.', [['background rồi padding', 'Vùng màu bao khoảng trống trong.'], ['padding rồi background', 'Padding ở ngoài nền.']], [0]),
+    choice('snapshot', 'Những cách nào giúp Compose nhận ra danh sách đã thay đổi để cập nhật giao diện?', 'Compose cần nhận được thay đổi qua một trạng thái mà nó có thể theo dõi.', [['Đưa một danh sách mới vào state', 'Việc thay đổi giá trị state cho phép Compose phản ứng.'], ['Dùng kiểu danh sách state của Compose khi cần sửa tại chỗ', 'Ví dụ `mutableStateListOf()` cho phép theo dõi thao tác với danh sách.'], ['Sửa một danh sách thông thường tại chỗ rồi chờ giao diện tự cập nhật', 'Khi không ghi vào trạng thái quan sát được, Compose có thể không biết dữ liệu đã thay đổi.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-body', 'Trong body Composable nên làm gì?', 'Body mô tả UI, có thể chạy lại.', [['Tính UI từ state', 'Không gây mutation ngoại vi vô ý.'], ['Gửi request mỗi lần body bắt đầu', 'Dễ lặp do recomposition.']], [0], 'single', undefined, true),
-    truth('retry-parent', 'Constraint parent ảnh hưởng size child.', true, 'Đo layout theo cận được truyền.', 'Modifier không hoàn toàn bỏ qua constraints.'),
-    fill('retry-column', 'Điền composable xếp các children theo chiều dọc.', 'Column', 'Row xếp ngang, Box xếp chồng.'),
-    choice('retry-owner', 'Chỉ một nhóm nhỏ composable cùng dùng state, đặt owner ở đâu?', 'Owner hẹp nhất đủ cho tất cả consumer và policy.', [['Ancestor thấp nhất phù hợp', 'Giữ scope hẹp.'], ['Luôn singleton app', 'Nâng lifetime không cần thiết.']], [0]),
-    choice('retry-config', 'State là ảnh lớn cần giữ qua đóng app. Chọn gì?', 'Dữ liệu bền vững giữ ở storage phù hợp.', [['File/repository và giữ ID khi cần', 'Giảm dữ liệu saved state.'], ['rememberSaveable giữ toàn bộ bitmap lớn', 'Không hợp kích thước/lifetime.']], [0]),
+    choice('retry-body', 'Phần thân composable nên làm công việc gì khi chạy lại trong quá trình recomposition?', 'Body mô tả UI, có thể chạy lại.', [['Tính UI từ state', 'Không gây mutation ngoại vi vô ý.'], ['Gửi request mỗi lần body bắt đầu', 'Dễ lặp do recomposition.']], [0], 'single', undefined, true),
+    truth('retry-parent', 'Giới hạn kích thước do composable cha truyền xuống ảnh hưởng kích thước mà composable con có thể chọn.', true, 'Đo layout theo cận được truyền.', 'Modifier không hoàn toàn bỏ qua constraints.'),
+    fill('retry-column', 'Composable nào xếp các phần tử con theo chiều dọc?', 'Column', 'Row xếp ngang, Box xếp chồng.'),
+    choice('retry-owner', 'Chỉ một nhóm composable cùng dùng một trạng thái. Nên giữ trạng thái ở vị trí nào trong cây giao diện?', 'Owner hẹp nhất đủ cho tất cả consumer và policy.', [['Composable chung thấp nhất đủ để các bên liên quan đọc và cập nhật state', 'Giữ scope hẹp.'], ['Singleton của cả ứng dụng', 'Nâng lifetime không cần thiết.']], [0]),
+    choice('retry-config', 'Ảnh dung lượng lớn cần giữ sau khi đóng và mở lại ứng dụng. Nên lưu ảnh ở đâu và giữ gì trong trạng thái giao diện?', 'Dữ liệu bền vững giữ ở storage phù hợp.', [['File/repository và giữ ID khi cần', 'Giảm dữ liệu saved state.'], ['rememberSaveable giữ toàn bộ bitmap lớn', 'Không hợp kích thước/lifetime.']], [0]),
   ],
   cards: [['saveable', 'rememberSaveable dùng cho dữ liệu nào?', 'State UI nhỏ có khả năng save/restore, không phải dữ liệu bền vững.'], ['modifier', 'Đổi vị trí padding và background có ảnh hưởng gì?', 'Đổi khu vực được tô màu và cách wrapper xử lý constraints.']],
 })

@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const delegation = kotlinLesson({
   id: 'kotlin-properties-delegation', topic: 'language-tools', title: 'Property, delegation và exception',
   level: 1, module: 'Kotlin Core', prerequisites: ['kotlin-interface-abstract', 'kotlin-lambdas'], minutes: 55,
-  overview: 'Chọn rõ storage, thời điểm tính, quyền cập nhật và contract lỗi ở lớp Kotlin.',
+  overview: 'Chọn nơi lưu thuộc tính, lúc tính giá trị và thành phần được phép sửa nó. Dùng ủy quyền để chia sẻ cách xử lý mà không sao chép mã.',
   objectives: ['Theo dõi getter, backing field và delegate.', 'Phân biệt interface delegation với delegated property.', 'Chọn validate, kết quả có kiểu hoặc exception.'],
   definitions: [
     ['Accessor', 'Getter đọc property; setter của var cập nhật giá trị. field chỉ trỏ backing field bên trong accessor khi có field.'],
@@ -68,9 +68,9 @@ fun main() {
   ],
   mistakes: [
     ['Setter gọi chính property khi gán giá trị.', 'Callback setter lặp vô hạn.', 'Sử dụng field nếu property dùng backing state hoặc cập nhật storage tách riêng.'],
-    ['Bắt Exception rồi trả 0 cho mọi vấn đề.', 'Mất loại hoặc ngữ cảnh lỗi; có thể nuốt cancellation.', 'Xử lý lỗi dự kiến hẹp, dùng kiểu kết quả rõ và rethrow lỗi ngoài contract.'],
+    ['Bắt Exception rồi trả 0 cho mọi vấn đề.', 'Mất loại hoặc ngữ cảnh lỗi; có thể nuốt cancellation.', 'Xử lý lỗi có thể dự đoán hẹp, dùng kiểu kết quả rõ và rethrow lỗi ngoài contract.'],
   ],
-  practices: ['Nêu rõ property có tính lại, cache hay I/O.', 'Không truy cập delegate tốn thời gian lần đầu ở main thread.', 'Test đường lỗi và cleanup, không chỉ output thành công.'],
+  practices: ['Nêu rõ property có tính lại, cache hay I/O.', 'Không truy cập delegate tốn thời gian lần đầu ở main thread.', 'Test trường hợp lỗi và cleanup, không chỉ output thành công.'],
   summary: ['Property truy cập qua accessor, có thể có field hoặc delegate.', 'Delegation interface dùng receiver của backing cho lời gọi đã chuyển tiếp.', 'Lỗi dự kiến và cleanup cần contract riêng.'],
   glossary: [['Delegate', 'Đối tượng nhận thao tác đọc/ghi property hoặc triển khai thay một interface.'], ['Cleanup', 'Đóng tài nguyên hoặc hoàn nguyên state đã lấy trong thao tác trước khi thoát.']],
   references: [['Kotlin Delegated properties', 'https://kotlinlang.org/docs/delegated-properties.html'], ['Kotlin Delegation', 'https://kotlinlang.org/docs/delegation.html'], ['Kotlin Exceptions', 'https://kotlinlang.org/docs/exceptions.html']],
@@ -87,22 +87,22 @@ fun main() {
   interviews: [
     ['lazy có chạy trên background không?', 'Không. Tính toán diễn ra ở lần đọc đầu tiên trên thread caller.'],
     ['Interface delegation có chuyển receiver của lời gọi nội bộ không?', 'Không. Forwarded call sang backing; các member được backing gọi tiếp theo dùng receiver backing.'],
-    ['Khi nào require khác check?', 'require kiểm precondition input. check kiểm internal state. Hai loại lỗi giúp đọc contract từ call site.'],
+    ['Khi nào require khác check?', 'require kiểm precondition input. check kiểm internal state. Hai loại lỗi giúp đọc contract từ nơi gọi hàm.'],
   ],
   quiz: [
-    choice('recursive', 'Setter dùng gì để cập nhật trực tiếp backing field?', 'field tránh gọi chính setter.', [['field', 'Cập nhật storage.'], ['Gán chính tên property', 'Có thể gọi lại setter.']], [0], 'single', undefined, true),
-    truth('lazy-thread', 'lazy chuyển lambda sang background tự động.', false, 'Lần đọc kích hoạt trên thread caller.', 'Đồng bộ khởi tạo không thay loại thread.'),
-    fill('delegate-keyword', 'Điền từ khóa sau property hoặc interface để dùng delegation.', 'by', 'by đưa thao tác sang delegate.'),
-    choice('require-kind', 'require(false) báo lỗi kiểu nào?', 'require dùng lỗi đối số.', [['IllegalArgumentException', 'Đối số ngoài contract.'], ['IllegalStateException', 'Thường dùng bởi check.']], [0]),
+    choice('recursive', 'Trong setter, từ khóa nào ghi trực tiếp giá trị vào backing field mà không gọi lại setter?', 'field tránh gọi chính setter.', [['field', 'Cập nhật storage.'], ['Gán chính tên property', 'Có thể gọi lại setter.']], [0], 'single', undefined, true),
+    truth('lazy-thread', '`lazy` tự chuyển đoạn khởi tạo sang luồng nền.', false, 'Lần đọc kích hoạt trên thread caller.', 'Đồng bộ khởi tạo không thay loại thread.'),
+    fill('delegate-keyword', 'Kotlin dùng từ khóa nào để khai báo ủy quyền (delegation) cho thuộc tính hoặc interface?', 'by', 'by đưa thao tác sang delegate.'),
+    choice('require-kind', 'Khi điều kiện không đạt, `require(false)` ném ngoại lệ kiểu nào?', 'require dùng lỗi đối số.', [['IllegalArgumentException', 'Đối số ngoài contract.'], ['IllegalStateException', 'Thường dùng bởi check.']], [0]),
     choice('cleanup', 'Đoạn này in gì?', 'finally chạy khi rời catch.', [['caught rồi done', 'Catch xử lý rồi cleanup.'], ['done rồi caught', 'finally không đứng trước catch trong luồng này.']], [0], 'output',
       'try { require(false) }\ncatch (_: IllegalArgumentException) { println("caught") }\nfinally { println("done") }'),
   ],
   retry: [
-    choice('retry-receiver', 'Wrapper override label nhưng delegate render sang backing. render của backing gọi label của ai?', 'Forward giữ receiver của backing.', [['Backing', 'Lời gọi nội bộ không đi qua wrapper.'], ['Wrapper luôn luôn', 'Compiler không đổi this của backing.']], [0], 'single', undefined, true),
-    truth('retry-computed', 'val với getter tính toán có thể không có backing field.', true, 'Getter tự tính có thể không lưu state.', 'Không phải property nào cũng là field.'),
-    fill('retry-check', 'Điền hàm Kotlin standard library dùng kiểm trạng thái nội bộ.', 'check', 'check thất bại báo IllegalStateException.'),
-    choice('retry-first', 'Đọc property by lazy hai lần, đã khởi tạo lần đầu thành công. Lambda chạy mấy lần?', 'Giữ kết quả khởi tạo.', [['Một lần', 'Getter sau đọc cache.'], ['Hai lần', 'Đó có thể là computed getter, không phải lazy đã cache.']], [0]),
-    choice('retry-err', 'Dữ liệu nhập thường sai. Kiểu kết quả nào hỗ trợ caller?', 'Biểu diễn failure dự kiến tách success.', [['Kết quả có kiểu hoặc nullable có contract', 'Dùng để hiển thị vấn đề.'], ['catch tất cả lỗi rồi giả lập dữ liệu hợp lệ', 'Che nguồn thất bại.']], [0]),
+    choice('retry-receiver', 'Wrapper ghi đè `label()` nhưng ủy quyền `render()` cho delegate. Khi `render()` của delegate gọi `label()`, phương thức của đối tượng nào chạy?', 'Forward giữ receiver của backing.', [['Backing', 'Lời gọi nội bộ không đi qua wrapper.'], ['Wrapper luôn luôn', 'Compiler không đổi this của backing.']], [0], 'single', undefined, true),
+    truth('retry-computed', 'Một thuộc tính `val` có getter tự tính kết quả có thể không cần backing field.', true, 'Getter tự tính có thể không lưu state.', 'Không phải property nào cũng là field.'),
+    fill('retry-check', 'Hàm nào kiểm tra điều kiện hợp lệ của trạng thái hiện tại và ném `IllegalStateException` nếu điều kiện sai? Chỉ nhập tên hàm.', ['check', 'check()'], '`check()` dùng khi lỗi nằm ở trạng thái chương trình. `require()` thường dùng để kiểm tra đối số.'),
+    choice('retry-first', 'Bạn đọc một thuộc tính khai báo bằng `by lazy` hai lần liên tiếp. Lần khởi tạo đầu đã thành công. Lambda chạy bao nhiêu lần?', 'Giữ kết quả khởi tạo.', [['Một lần', 'Getter sau đọc cache.'], ['Hai lần', 'Đó có thể là computed getter, không phải lazy đã cache.']], [0]),
+    choice('retry-err', 'Người dùng có thể nhập dữ liệu sai. Hàm đọc dữ liệu nên biểu diễn lỗi dự kiến thế nào để bên gọi biết cần xử lý?', 'Biểu diễn failure dự kiến tách success.', [['Kết quả có kiểu hoặc nullable có quy ước rõ ràng', 'Dùng để hiển thị vấn đề.'], ['catch tất cả lỗi rồi giả lập dữ liệu hợp lệ', 'Che nguồn thất bại.']], [0]),
   ],
   cards: [['delegation', 'by Interface và val by delegate khác điểm nào?', 'Interface by sinh forwarding methods; property by gọi getValue/setValue.'], ['finally', 'Dùng finally cho việc gì?', 'Cleanup tài nguyên khi control flow rời try/catch.']],
 })

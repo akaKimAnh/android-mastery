@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const flowState = kotlinLesson({
   id: 'android-flow-hot-lifecycle', topic: 'flow', title: 'StateFlow, SharedFlow, Channel và lifecycle collection',
   level: 2, module: 'Coroutines và Flow', prerequisites: ['android-flow-operators'], minutes: 65,
-  overview: 'Chọn luồng hiện trạng, broadcast hoặc một hàng đợi nhận dữ liệu; buộc collector đi đúng lifecycle.',
+  overview: 'Chọn StateFlow để giữ trạng thái, SharedFlow để phát cho nhiều bên hoặc Channel để chuyển phần tử. Thu thập đúng theo vòng đời của màn hình.',
   assumptions: 'Ví dụ JVM dùng kotlinx-coroutines-core:1.10.2. Đoạn Android dùng Fragment và Lifecycle 2.9.4, phù hợp với repeatOnLifecycle; cần các import được nêu.',
   objectives: ['Chọn StateFlow, SharedFlow, Channel và mô tả delivery.', 'Giải thích replay, conflation và sharing scope.', 'Collect theo view lifecycle và giữ UI state bất biến.'],
   definitions: [
@@ -19,7 +19,7 @@ export const flowState = kotlinLesson({
     'Trong Fragment, gọi viewLifecycleOwner.lifecycleScope.launch { viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { ... } } từ onViewCreated. Repeat khởi động block khi STARTED và hủy khi xuống dưới. Nhiều flow lâu sống bên trong block cần launch riêng. Compose có collectAsStateWithLifecycle cho state UI.',
   ],
   examples: [
-    ['Collector mới lấy snapshot hiện hành', 'Dùng first để lấy một giá trị rồi kết thúc.',
+    ['Collector mới lấy trạng thái hiện tại', 'Dùng first để lấy một giá trị rồi kết thúc.',
       `import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -63,7 +63,7 @@ fun Fragment.bindCounter(state: StateFlow<Int>, render: (Int) -> Unit) {
       'Scope gắn view, không phải thời gian sống của fragment instance. Caller nên tránh giữ reference render ngoài lifecycle.', 'android'],
   ],
   applications: [
-    ['UI state hiện hành và cấu hình thay đổi', 'StateFlow trong ViewModel và collect theo lifecycle. Dùng saved state/persistence nếu cần process restoration.', 'StateFlow không phải lịch sử full và không tự sống sau process death.'],
+    ['UI state hiện hành và cấu hình thay đổi', 'StateFlow trong ViewModel và collect theo lifecycle. Dùng saved state/persistence nếu cần process restoration.', 'StateFlow không phải lịch sử full và không tự sống sau khi Android tạo lại tiến trình.'],
     ['Phát nhịp cập nhật tới nhiều subscriber đang có mặt', 'SharedFlow nếu mất nhịp tạm là chấp nhận được; nêu replay/overflow.', 'Muốn mỗi item tiêu thụ một lần bởi worker thì dùng Channel hoặc queue bền vững nếu môi trường có process death.'],
   ],
   mistakes: [
@@ -90,18 +90,18 @@ fun Fragment.bindCounter(state: StateFlow<Int>, render: (Int) -> Unit) {
     ['Channel có broadcast không?', 'Không. Nhiều receivers cạnh tranh nhận item, mỗi item tới một receiver.'],
   ],
   quiz: [
-    choice('state', 'UI luôn cần snapshot hiện hành, chọn gì?', 'StateFlow có initial và current value.', [['StateFlow', 'Collector mới nhận state mới nhất.'], ['SharedFlow replay=0', 'Subscriber mới không lấy giá trị cũ.']], [0], 'single', undefined, true),
-    truth('broadcast', 'Một item Channel được mọi receiver nhận.', false, 'Channel phân phối mỗi item cho một receiver.', 'Broadcast dùng SharedFlow.'),
-    fill('repeat', 'Điền tên API lifecycle tạo/hủy block collection theo trạng thái.', 'repeatOnLifecycle', 'Collection được lặp khi trở vào trạng thái phù hợp.'),
-    choice('replay', 'SharedFlow replay=0 emit khi chưa có subscriber. Subscriber mới nhận gì từ emission cũ?', 'Không giữ replay.', [['Không nhận emission cũ', 'Thiếu subscriber thì emission đi qua.'], ['Luôn nhận đúng một lần', 'Không có contract này.']], [0]),
-    choice('view', 'Chọn cấu phần thích hợp cho Fragment vẽ trực tiếp.', 'Owner và ngưỡng phù hợp vòng đời View.', [['viewLifecycleOwner', 'View bị hủy thì scope kết thúc.'], ['repeatOnLifecycle STARTED', 'Dừng khi rời trạng thái.'], ['Scope singleton cho View binding', 'Có thể giữ View đã hủy.']], [0, 1], 'multiple'),
+    choice('state', 'Màn hình mới bắt đầu theo dõi dữ liệu cần nhận ngay trạng thái hiện tại. Trong hai lựa chọn, loại Flow nào phù hợp?', 'StateFlow có initial và current value.', [['StateFlow', 'Collector mới nhận state mới nhất.'], ['SharedFlow replay=0', 'Subscriber mới không lấy giá trị cũ.']], [0], 'single', undefined, true),
+    truth('broadcast', 'Mỗi phần tử gửi vào `Channel` được phân phối cho tất cả coroutine đang nhận từ channel đó.', false, 'Channel phân phối mỗi item cho một receiver.', 'Broadcast dùng SharedFlow.'),
+    fill('repeat', 'API lifecycle nào bắt đầu lại khối thu thập Flow khi đạt trạng thái yêu cầu và hủy khối khi xuống dưới trạng thái đó? Nhập tên hàm.', ['repeatOnLifecycle', 'repeatOnLifecycle()'], '`repeatOnLifecycle()` khởi chạy khối mỗi lần lifecycle trở lại trạng thái phù hợp.'),
+    choice('replay', 'Một `SharedFlow` có `replay = 0` phát giá trị khi chưa có ai thu thập. Người thu thập đăng ký sau đó có nhận được giá trị cũ không?', 'Không giữ replay.', [['Không nhận emission cũ', 'Thiếu subscriber thì emission đi qua.'], ['Luôn nhận đúng một lần', 'Không có quy ước rõ ràng này.']], [0]),
+    choice('view', 'Fragment chỉ nên cập nhật View khi View còn tồn tại và đạt trạng thái `STARTED`. Nên dùng những thành phần nào?', 'Owner và ngưỡng phù hợp vòng đời View.', [['viewLifecycleOwner', 'View bị hủy thì scope kết thúc.'], ['repeatOnLifecycle STARTED', 'Dừng khi rời trạng thái.'], ['Scope singleton cho View binding', 'Có thể giữ View đã hủy.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-ack', 'Thông báo quan trọng cần hiện lại sau process death. Chọn gì?', 'Cần contract bền vững và acknowledgement.', [['Lưu trạng thái pending có thể khôi phục', 'Giữ ý nghĩa nghiệp vụ.'], ['SharedFlow replay=0', 'Không durable.']], [0], 'single', undefined, true),
-    truth('retry-state', 'StateFlow có equality conflation.', true, 'Giá trị bằng nhau có thể không phát mới.', 'Không kỳ vọng có mọi update trùng nhau.'),
-    fill('retry-owner', 'Điền property của Fragment lấy lifecycle owner riêng View.', 'viewLifecycleOwner', 'Scope View chạy từ lúc View sẵn sàng.'),
-    choice('retry-hot', 'Chuyển cold flow thành state hot trong owner app có thể dùng gì?', 'stateIn nêu scope, started và initial.', [['stateIn', 'Tạo StateFlow chia sẻ.'], ['toList trên flow không kết thúc', 'Chờ vô hạn, không tạo state.']], [0]),
-    choice('retry-channel', 'Đóng channel đang buffer một message thì sao?', 'Có thể drain buffer rồi nhận trạng thái closed.', [['Receiver có thể nhận message đã buffer', 'Close không xóa item sẵn.'], ['Close luôn xóa mọi item ngay', 'Không phải contract close bình thường.']], [0]),
+    choice('retry-ack', 'Thông báo quan trọng cần xuất hiện lại sau khi Android kết thúc và tạo lại tiến trình ứng dụng. Nên lưu trạng thái thông báo bằng cách nào?', 'Cần contract bền vững và acknowledgement.', [['Lưu trạng thái đang chờ có thể khôi phục', 'Giữ ý nghĩa nghiệp vụ.'], ['SharedFlow replay=0', 'Không durable.']], [0], 'single', undefined, true),
+    truth('retry-state', '`StateFlow` coi hai giá trị bằng nhau theo `equals` là cùng một trạng thái nên không phát lại giá trị bằng giá trị hiện tại.', true, '`StateFlow` dùng phép so sánh bằng nhau để loại giá trị lặp.', 'Nếu bạn sửa cùng một đối tượng tại chỗ, `StateFlow` có thể không nhận ra cần thông báo trạng thái mới.'),
+    fill('retry-owner', 'Thuộc tính nào của `Fragment` trả về đối tượng quản lý vòng đời của riêng View?', 'viewLifecycleOwner', 'Scope View chạy từ lúc View sẵn sàng.'),
+    choice('retry-hot', 'Hàm nào chuyển một cold Flow thành `StateFlow` chạy trong một coroutine scope đã chọn?', 'stateIn nêu scope, started và initial.', [['stateIn', 'Tạo StateFlow chia sẻ.'], ['toList trên flow không kết thúc', 'Chờ vô hạn, không tạo state.']], [0]),
+    choice('retry-channel', 'Một `Channel` còn một tin nhắn trong bộ đệm. Sau khi gọi `close()` bình thường, bên nhận còn đọc được tin nhắn đó không?', 'Có thể drain buffer rồi nhận trạng thái closed.', [['Receiver có thể nhận message đã buffer', 'Close không xóa item sẵn.'], ['Close luôn xóa mọi item ngay', 'Không phải contract close bình thường.']], [0]),
   ],
   cards: [['state-event', 'StateFlow, SharedFlow và Channel dùng khác thế nào?', 'Snapshot, broadcast, và phân phối item cho receiver.'], ['owner', 'Collect UI trong Fragment theo owner nào?', 'Theo viewLifecycleOwner và trạng thái STARTED thông qua API repeatOnLifecycle.']],
 })

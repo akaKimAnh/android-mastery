@@ -12,7 +12,7 @@ export const questionSchema = z.discriminatedUnion('kind', [
     correct: z.array(id).min(1),
     code: text.optional(),
   }),
-  questionBase.extend({ kind: z.literal('fill'), accepted: z.array(text).min(1) }),
+  questionBase.extend({ kind: z.literal('fill'), accepted: z.array(text).min(1), ignoreCase: z.boolean().optional() }),
 ])
 
 export const lessonSchema = z.object({

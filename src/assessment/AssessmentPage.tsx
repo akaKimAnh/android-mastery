@@ -6,7 +6,7 @@ import { Quiz } from './Quiz.tsx'
 import { selectQuestions, type AssessmentMode } from './assessment.ts'
 
 const modes = [
-  ['placement', 'Kiểm tra đầu vào'], ['module', 'Kiểm tra theo module'], ['level', 'Kiểm tra theo cấp'],
+  ['placement', 'Kiểm tra đầu vào'], ['module', 'Kiểm tra theo nhóm bài'], ['level', 'Kiểm tra theo cấp'],
 ] as const
 
 export function AssessmentPage({ progress, mutate }: {
@@ -32,7 +32,7 @@ export function AssessmentPage({ progress, mutate }: {
 
   return <>
     <h1>Kiểm tra kiến thức</h1>
-    <p className="lead">Chọn phạm vi để kiểm tra kiến thức đang học. Kết quả dùng để tìm bài cần xem lại.</p>
+    <p className="lead">Chọn nhóm bài hoặc cấp học bạn muốn kiểm tra. Kết quả sẽ gợi ý những bài nên xem lại.</p>
     <div className="panel filters">
       <label>Loại kiểm tra<select value={mode} onChange={event => {
         setMode(event.target.value as AssessmentMode)
@@ -43,11 +43,11 @@ export function AssessmentPage({ progress, mutate }: {
         setModule('')
         setActive('')
       }}>{roadmap.map((item, index) => <option key={item.title} value={index}>{item.title}</option>)}</select></label>
-      {mode !== 'level' && <label>Module<select value={module ?? ''} disabled={!modules.length} onChange={event => {
+      {mode !== 'level' && <label>Nhóm bài<select value={module ?? ''} disabled={!modules.length} onChange={event => {
         setModule(event.target.value)
         setActive('')
       }}>
-        {modules.length ? modules.map(name => <option key={name}>{name}</option>) : <option value="">Chưa có module xuất bản</option>}
+        {modules.length ? modules.map(name => <option key={name}>{name}</option>) : <option value="">Chưa có nhóm bài</option>}
       </select></label>}
     </div>
     <section id="quiz" tabIndex={-1} className="panel dashboard-section">
@@ -55,7 +55,7 @@ export function AssessmentPage({ progress, mutate }: {
       {selected.length > 0 ? <>
         <p>{selected.length} bài trong phạm vi này. Cấp {roadmap[level].title} hiện có {publishedTopics}/{totalTopics} nhóm chủ đề đã xuất bản.</p>
         <p>{mode === 'placement'
-          ? 'Đề chọn một số câu từ mỗi bài để tự xác định lỗ hổng; mọi cấp học đều mở.'
+          ? 'Đề lấy một vài câu từ mỗi bài trong nhóm để bạn xem mình đã biết gì và cần học thêm phần nào.'
           : 'Đề dùng toàn bộ câu hỏi của các bài đã xuất bản trong phạm vi đã chọn.'}</p>
         {active === assessmentId ? <Quiz key={assessmentId} quiz={quiz} retryQuestions={retry} attempts={history}
           showMastery={false} save={(kind, answers) => {

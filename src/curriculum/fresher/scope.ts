@@ -3,18 +3,18 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const scopeFunctions = kotlinLesson({
   id: 'kotlin-scope-functions', topic: 'scope', title: 'Scope functions: receiver và giá trị trả về',
   level: 1, module: 'Kotlin Core', prerequisites: ['kotlin-references', 'kotlin-lambdas'], minutes: 45,
-  overview: 'Đọc chain theo hai câu hỏi: đối tượng xuất hiện thế nào trong lambda và giá trị nào đi tiếp sau lambda?',
-  objectives: ['Phân biệt it, this và receiver bên ngoài.', 'Dự đoán kiểu trả về của let, run, with, apply, also.', 'Viết lại chain khó đọc bằng biến rõ tên.'],
+  overview: 'Khi gặp một scope function, hãy xem lambda truy cập đối tượng bằng this hay it, rồi xác định cả lời gọi trả về đối tượng đó hay giá trị lambda tính được.',
+  objectives: ['Xác định this và it đang chỉ đối tượng nào.', 'Dự đoán kiểu trả về của let, run, with, apply và also.', 'Tách chuỗi lời gọi khó đọc thành các bước có tên rõ ràng.'],
   definitions: [
-    ['Lambda có receiver', 'Lambda dạng T.() -> R cho phép gọi thành viên của T qua this và có thể bỏ this.'],
-    ['Đối số lambda', 'Lambda (T) -> R nhận object qua tham số đặt tên, hoặc it nếu chỉ có một tham số và không đặt tên.'],
-    ['Scope', 'Phạm vi tạm thời cho đoạn tính toán. Hàm scope có quy tắc lexical bình thường; nó không tạo thread hay transaction.'],
+    ['Lambda có receiver', 'Với lambda kiểu T.() -> R, this chỉ đối tượng kiểu T. Có thể bỏ this khi gọi thành viên nếu tên không gây nhầm lẫn.'],
+    ['Tham số lambda', 'Lambda kiểu (T) -> R nhận đối tượng qua một tham số. Nếu lambda chỉ có một tham số và bạn không đặt tên, Kotlin dùng it.'],
+    ['Scope', 'Phạm vi mà một đoạn mã có thể truy cập tên biến và thành viên. Scope function mở một khối lambda để làm việc với đối tượng.'],
   ],
   mechanism: [
-    'Bảng quyết định theo cặp (cách truy cập, giá trị trả về): let (it, kết quả lambda), also (it, object), apply (this, object), extension run và with (this, kết quả lambda). with(x) nhận x làm tham số. run { ... } không có object receiver và trả kết quả block.',
-    'Đọc từ trái sang phải: x.apply { configure() }.also { audit(it) }.run { summary() }. apply và also giữ object x trong chain. run đổi phần còn lại sang kiểu mà summary trả về. also giữ x dù câu lệnh cuối của lambda có giá trị khác.',
-    'nullable?.let tạo hai luồng: nếu nullable null thì lambda bỏ qua và biểu thức trả null; nếu lambda chạy, kết quả có thể vẫn null. Elvis sau ?.let xử lý cả hai nguồn null. Với yêu cầu phân biệt dữ liệu vắng và xử lý thất bại, mô hình hóa kết quả riêng.',
-    'Hai scope có this dễ che receiver ngoài; đặt tên tham số, dùng biến hoặc chọn hàm với it giúp người đọc theo dõi quyền ghi. Evaluate biểu thức có side effect một lần trước khi chọn đường đi.',
+    'let và also đưa đối tượng vào lambda qua it. apply, with và dạng x.run { ... } cho truy cập qua this. Hai hàm trả lại chính đối tượng ban đầu là apply và also. let, with và run trả kết quả của lambda. Dạng run { ... } không nhận thêm receiver.',
+    'Đọc x.apply { configure() }.also { audit(it) }.run { summary() } từ trái sang phải. apply cấu hình rồi trả lại x. also ghi nhận thông tin rồi cũng trả lại x. Lời gọi run ở cuối trả về kết quả của summary(), nên kiểu của cả biểu thức theo kiểu trả về của summary().',
+    'Với nullable?.let, nếu nullable là null thì Kotlin bỏ qua lambda. Ngay cả khi lambda chạy, kết quả của nó vẫn có thể là null. Toán tử ?: đặt sau đó xử lý cả hai trường hợp. Nếu cần phân biệt thiếu đầu vào và xử lý thất bại, hãy biểu diễn hai kết quả riêng.',
+    'Trong hai khối dùng this lồng nhau, this không có nhãn chỉ receiver gần nhất. Hãy đặt tên biến hoặc tham số để ghi rõ đối tượng mình định đọc hoặc sửa. Nếu biểu thức đầu vào có tác dụng phụ, tính một lần rồi dùng lại kết quả.',
   ],
   examples: [
     ['Cấu hình trước, tóm tắt sau', 'Tạo object mới, quan sát tên rồi chuyển thành số.',
@@ -26,7 +26,7 @@ fun main() {
         .run { text.trim().length }
     println(size)
 }`, 'Kotlin\n6', 'apply trả Label, also trả cùng Label và chạy println, run trả Int.'],
-    ['Nullable từ hai nguồn', 'Theo dõi block chạy khi input rỗng và khi input không hợp lệ.',
+    ['Hai trường hợp cho kết quả null', 'So sánh trường hợp không có đầu vào với trường hợp có chuỗi nhưng không chuyển được thành số.',
       `fun parse(raw: String?): Int {
     return raw?.let { text ->
         println("attempt")
@@ -38,7 +38,7 @@ fun main() {
     println(parse(null))
     println(parse("bad"))
     println(parse("8"))
-}`, '-1\nattempt\n-1\nattempt\n8', 'safe call bỏ qua block ở ca null. bad chạy block nhưng toIntOrNull trả null. Hai ca cùng fallback.'],
+}`, '-1\nattempt\n-1\nattempt\n8', 'Đối số null bỏ qua lambda nên chỉ in -1. Chuỗi "bad" chạy lambda và in attempt, nhưng toIntOrNull() trả null nên vẫn dùng -1. Chuỗi "8" chuyển thành công.'],
   ],
   applications: [
     ['Khởi tạo đối tượng có cấu hình nhiều thuộc tính', 'Dùng apply khi mục đích là giữ đối tượng vừa cấu hình.', 'Nếu constructor có named argument rõ ràng, constructor tránh tạo trạng thái tạm chưa hợp lệ.'],
@@ -46,11 +46,11 @@ fun main() {
     ['Tính giá trị từ nhiều thuộc tính của một đối tượng', 'Dùng with(obj) hoặc obj.run khi this không mơ hồ.', 'Cùng logic bằng biến tên obj giúp phân biệt hai đối tượng trong tác vụ ghép dữ liệu.'],
   ],
   mistakes: [
-    ['Chain cho ra kiểu sai dù dòng cuối block tính tổng.', 'Dùng apply hoặc also, các hàm này trả object.', 'Dùng let/run nếu caller cần kết quả tính toán.'],
+    ['Chain cho ra kiểu sai dù dòng cuối block tính tổng.', 'Dùng apply hoặc also, các hàm này trả object.', 'Dùng let/run nếu bên gọi cần kết quả tính toán.'],
     ['Setter cập nhật nhầm object trong hai apply lồng nhau.', 'Receiver gần nhất có tên thuộc tính giống receiver ngoài.', 'Dùng hai biến hoặc setter với receiver được nêu đích danh.'],
   ],
-  practices: ['Chọn scope function theo contract ưu tiên khả năng đọc.', 'Đặt tên tham số lambda có nhiều đối tượng tương tự.', 'Thoát chain thành biến riêng trước thao tác kéo theo lỗi hoặc side effect quan trọng.'],
-  summary: ['Tách cách truy cập khỏi kiểu kết quả.', 'Safe call áp dụng ở nơi gọi; let tự thân có thể nhận một đối tượng nullable.'],
+  practices: ['Chọn scope function theo kiểu kết quả cần dùng và cách diễn đạt rõ nhất.', 'Đặt tên tham số lambda khi nơi đó có nhiều đối tượng dễ nhầm.', 'Tách bước có thể lỗi hoặc có tác dụng phụ quan trọng thành câu lệnh riêng.'],
+  summary: ['Hãy kiểm tra riêng cách truy cập đối tượng và kiểu kết quả mà hàm trả về.', 'Dùng x?.let khi muốn bỏ qua lambda nếu x là null. Dạng x.let vẫn gọi lambda với giá trị null.'],
   glossary: [['Context object', 'Giá trị được đưa vào lambda qua receiver hoặc tham số.'], ['Elvis operator', 'Toán tử ?: đánh giá vế phải khi kết quả vế trái null.']],
   references: [['Kotlin Scope functions', 'https://kotlinlang.org/docs/scope-functions.html'], ['Kotlin Null safety', 'https://kotlinlang.org/docs/null-safety.html']],
   exercises: [
@@ -78,17 +78,17 @@ fun main() {
     ['Tại sao tránh lồng scope function?', 'Tên this hoặc it có thể đổi nghĩa và kiểu trả về trở nên khó lần theo. Tách câu lệnh hoặc đặt tên tham số khi có hơn một đối tượng.'],
   ],
   quiz: [
-    choice('apply-result', 'Kết quả của StringBuilder().apply { append("a"); 10 } là gì?', 'apply trả receiver StringBuilder.', [['StringBuilder', 'Receiver đi tiếp.'], ['10', 'Giá trị cuối block không phải kết quả apply.']], [0], 'single', undefined, true),
-    choice('it-functions', 'Chọn các hàm lấy context qua tham số lambda.', 'let và also nhận tham số.', [['let', 'Dùng it hoặc tên tự đặt.'], ['also', 'Dùng it hoặc tên tự đặt.'], ['with', 'with truyền context làm receiver.']], [0, 1], 'multiple'),
-    truth('with-extension', 'with là extension phải gọi dạng item.with.', false, 'with(item) nhận item làm đối số thường.', 'Cú pháp extension thuộc let, also, apply, run có receiver.'),
-    fill('side-effect', 'Điền hàm kiểu it, trả context object và dùng cho side effect.', 'also', 'also giữ receiver và cho phép đặt tên tham số lambda.'),
+    choice('apply-result', 'Biểu thức `StringBuilder().apply { append("a"); 10 }` trả về đối tượng hay số `10`?', 'apply trả receiver StringBuilder.', [['StringBuilder', 'Receiver đi tiếp.'], ['10', 'Giá trị cuối block không phải kết quả apply.']], [0], 'single', undefined, true),
+    choice('it-functions', 'Trong các hàm sau, hàm nào truyền đối tượng vào lambda qua tham số `it` mặc định?', 'let và also nhận tham số.', [['let', 'Dùng it hoặc tên tự đặt.'], ['also', 'Dùng it hoặc tên tự đặt.'], ['with', 'with truyền context làm receiver.']], [0, 1], 'multiple'),
+    truth('with-extension', 'Hàm `with` là extension và phải gọi theo dạng `item.with { ... }`.', false, 'with(item) nhận item làm đối số thường.', 'Cú pháp extension thuộc let, also, apply, run có receiver.'),
+    fill('side-effect', 'Scope function nào cho phép truy cập đối tượng bằng `it` và trả về chính đối tượng đó?', 'also', '`also` thích hợp cho thao tác đi kèm, chẳng hạn ghi log rồi tiếp tục dùng đối tượng ban đầu.'),
     choice('output-let', 'Dòng sau in gì?', 'let trả kết quả length; 3 + 1 = 4.', [['4', 'Tính từ độ dài.'], ['abc1', 'Chain không còn giữ String.']], [0], 'output', 'println("abc".let { it.length } + 1)'),
   ],
   retry: [
-    choice('retry-run', 'Muốn gọi thuộc tính receiver qua this và trả kết quả tính toán trên nó, chọn hàm extension nào?', 'Extension run dùng receiver và trả kết quả block.', [['run', 'Kết quả lambda là đầu ra.'], ['apply', 'apply trả object.']], [0], 'single', undefined, true),
-    truth('retry-null', 'null?.let { error("x") } chạy block.', false, 'Safe call bỏ qua let.', 'Lambda không được gọi.'),
-    fill('retry-config', 'Điền hàm dùng this và trả receiver đã cấu hình.', 'apply', 'apply có receiver và giữ object.'),
-    choice('retry-returns', 'Chọn các hàm có thể trả một Int tính trong block khi receiver là String.', 'let và run trả kết quả lambda, có thể khác T.', [['let', 'Tham số String, kết quả Int.'], ['run', 'Receiver String, kết quả Int.'], ['also', 'Giữ String.']], [0, 1], 'multiple'),
+    choice('retry-run', 'Scope function dạng extension nào cho phép truy cập đối tượng bằng `this` và trả về giá trị của lambda?', 'Extension run dùng receiver và trả kết quả block.', [['run', 'Kết quả lambda là đầu ra.'], ['apply', 'apply trả object.']], [0], 'single', undefined, true),
+    truth('retry-null', 'Trong biểu thức `null?.let { error("x") }`, phần thân lambda vẫn chạy.', false, 'Safe call bỏ qua let.', 'Lambda không được gọi.'),
+    fill('retry-config', 'Scope function nào cho phép dùng `this` trong lambda và trả lại chính đối tượng để tiếp tục sử dụng sau khi cấu hình?', 'apply', 'apply có receiver và giữ object.'),
+    choice('retry-returns', 'Những scope function nào có thể nhận `String` và trả về một `Int` do lambda tính ra?', 'let và run trả kết quả lambda, có thể khác T.', [['let', 'Tham số String, kết quả Int.'], ['run', 'Receiver String, kết quả Int.'], ['also', 'Giữ String.']], [0, 1], 'multiple'),
     choice('retry-output', 'Dòng này in gì?', 'also trả original String.', [['abc', 'Không đổi giá trị của chuỗi.'], ['3', 'Giá trị block bị bỏ qua.']], [0], 'output', 'println("abc".also { it.length })'),
   ],
   cards: [['returns', 'Hàm nào trả receiver?', 'apply và also.'], ['receiver', 'Hàm nào lấy context qua this?', 'apply, with và run dạng extension.']],

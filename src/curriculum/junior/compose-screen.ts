@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const composeScreen = kotlinLesson({
   id: 'android-compose-effects-navigation', topic: 'compose', title: 'Compose effects, navigation, lazy lists, animation và accessibility',
   level: 2, module: 'Android UI', prerequisites: ['android-compose-layout-state'], minutes: 75,
-  overview: 'Xử lý side effects có owner, giữ identity của item và nối các màn hình qua ID ổn định.',
+  overview: 'Gắn tác dụng phụ với vòng đời phù hợp, dùng khóa ổn định cho các mục trong danh sách và truyền ID khi điều hướng.',
   assumptions: 'App Android Compose có Material 3, foundation, animation và navigation-compose 2.9.x cho ví dụ route dạng String. Thiết kế production nên kiểm các phiên bản thư viện đã khóa và dùng tài nguyên localized.',
   objectives: ['Dùng LaunchedEffect/DisposableEffect theo lifecycle và keys.', 'Chọn lazy item key, route ID và cách navigate.', 'Thiết kế animation có semantic state và thử với TalkBack.'],
   definitions: [
@@ -36,7 +36,7 @@ fun Inbox(tickets: List<Ticket>, onOpen: (String) -> Unit) {
     }
 }`, 'Danh sách hiển thị các ticket, click một dòng gửi ID của ticket đó. Khi chèn dòng trước, key của item cũ vẫn giữ nguyên.',
       'Label của Button là title. ID dùng làm identity và input callback, không dùng index.', 'android'],
-    ['Navigation với route ID', 'Gọi DemoNavigation trong Empty Activity Compose. Mẫu dùng ID hằng A7 có ký tự an toàn; route từ dữ liệu tùy ý phải encode có contract.',
+    ['Navigation với route ID', 'Gọi DemoNavigation trong Empty Activity Compose. Mẫu dùng ID hằng A7 có ký tự an toàn; route từ dữ liệu tùy ý phải encode có quy ước rõ ràng.',
       `import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -109,18 +109,18 @@ fun SelectionPreview(selectedId: String?, onSeen: (String) -> Unit) {
     ['Vì sao chỉ truyền ID khi navigate?', 'Payload nhỏ, dữ liệu hiện hành do owner đích tải/restore, giảm stale và giới hạn Bundle.'],
   ],
   quiz: [
-    choice('effect', 'Đăng ký và tháo cùng một listener UI qua composition dùng gì?', 'Cần cleanup theo vòng đời.', [['DisposableEffect', 'onDispose tháo listener.'], ['Đăng ký trong body composable', 'Có thể lặp đăng ký và thiếu cleanup.']], [0], 'single', undefined, true),
-    truth('keys', 'LazyColumn key là index vẫn giữ identity nghiệp vụ khi reorder.', false, 'Index có thể thuộc item khác sau reorder.', 'Dùng ID ổn định.'),
-    fill('new-handler', 'Điền API giữ callback mới trong effect mà không restart effect chỉ vì callback đổi.', 'rememberUpdatedState', 'Cho effect hiện tại đọc giá trị mới.'),
-    choice('semantics', 'Control chỉ có icon X dùng đóng thông báo cần gì?', 'Hành động phải có label cho accessibility.', [['Nhận vai trò và nhãn đóng phù hợp', 'Screen reader biết ý nghĩa.'], ['Chỉ đổi màu icon', 'Màu không thể hiện tên hành động.']], [0]),
-    choice('navigation', 'Chọn dữ liệu hợp lý truyền sang destination.', 'Route nên mang tham số định danh/điều hướng tối thiểu.', [['ID ổn định', 'Màn hình đích đọc lại.'], ['Mọi object liên quan cùng bitmap', 'Payload lớn và stale.']], [0]),
+    choice('effect', 'Khi một composable cần đăng ký listener và hủy đăng ký khi rời composition, nên dùng API nào?', 'Cần cleanup theo vòng đời.', [['DisposableEffect', 'onDispose tháo listener.'], ['Đăng ký trong body composable', 'Có thể lặp đăng ký và thiếu cleanup.']], [0], 'single', undefined, true),
+    truth('keys', 'Dùng chỉ số vị trí làm khóa cho `LazyColumn` giữ được định danh của từng mục ngay cả khi đổi thứ tự danh sách.', false, 'Index có thể thuộc item khác sau reorder.', 'Dùng ID ổn định.'),
+    fill('new-handler', 'API nào cho phép effect đang chạy đọc callback mới nhất mà không phải khởi động lại mỗi khi callback đổi? Nhập tên hàm.', ['rememberUpdatedState', 'rememberUpdatedState()'], '`rememberUpdatedState()` cho effect đọc giá trị hiện tại mà không phải dùng callback làm khóa của effect.'),
+    choice('semantics', 'Nút chỉ có biểu tượng X để đóng thông báo. Cần cung cấp thông tin gì để trình đọc màn hình giúp người dùng thao tác?', 'Hành động phải có label cho accessibility.', [['Nhận vai trò và nhãn đóng phù hợp', 'Screen reader biết ý nghĩa.'], ['Chỉ đổi màu icon', 'Màu không thể hiện tên hành động.']], [0]),
+    choice('navigation', 'Khi điều hướng đến màn hình chi tiết, nên truyền gì để màn hình đích tìm lại đúng dữ liệu?', 'Route nên mang tham số định danh/điều hướng tối thiểu.', [['ID ổn định', 'Màn hình đích đọc lại.'], ['Mọi object liên quan cùng bitmap', 'Payload lớn và stale.']], [0]),
   ],
   retry: [
-    choice('retry-key', 'LaunchedEffect dựa trên id. Khi id đổi thì sao?', 'Mỗi key có lifecycle riêng.', [['Effect cũ bị hủy, effect mới bắt đầu', 'Khi được áp dụng lại.'], ['Luôn giữ coroutine cũ mãi', 'Không đúng contract.']], [0], 'single', undefined, true),
-    truth('retry-focus', 'Component chuẩn có thể cung cấp semantics, nhưng vẫn cần nhãn và kiểm TalkBack.', true, 'Default hỗ trợ role, tác giả bổ sung nội dung phù hợp.', 'Không tự đảm bảo mọi luồng hoàn chỉnh.'),
-    fill('retry-list', 'Điền tên composable lazy list cuộn dọc thông dụng.', 'LazyColumn', 'Chỉ xử lý các item cần cho viewport.'),
-    choice('retry-dispose', 'Listener cần tháo bằng object nào?', 'Hợp đồng listener thường dựa identity.', [['Cùng callback đã đăng ký', 'Đúng đường hủy.'], ['Tạo lambda mới có body giống hệt', 'Khác instance.']], [0]),
-    choice('retry-host', 'Screen plugin cần preview không có navigation graph. Làm thế nào?', 'Inject hành vi điều hướng via callback.', [['Nhận onOpen(id)', 'Host thực hiện điều hướng.'], ['Khởi tạo nav controller và toàn graph trong mỗi row', 'Coupling và lifecycle khó.']], [0]),
+    choice('retry-key', 'Điều gì xảy ra với coroutine của `LaunchedEffect(id)` khi `id` thay đổi trong một lần recomposition?', 'Mỗi key có lifecycle riêng.', [['Effect cũ bị hủy, effect mới bắt đầu', 'Khi được áp dụng lại.'], ['Luôn giữ coroutine cũ mãi', 'Không đúng cam kết.']], [0], 'single', undefined, true),
+    truth('retry-focus', 'Component chuẩn có thể cung cấp sẵn vai trò cho trình đọc màn hình. Bạn vẫn cần đặt nhãn thích hợp và thử thao tác với TalkBack.', true, 'Default hỗ trợ role, tác giả bổ sung nội dung phù hợp.', 'Không tự đảm bảo mọi luồng hoàn chỉnh.'),
+    fill('retry-list', 'Composable nào tạo danh sách cuộn dọc và chỉ chuẩn bị mục khi cần?', 'LazyColumn', '`LazyColumn` là danh sách cuộn dọc. Compose không cần dựng toàn bộ danh sách cùng một lúc.'),
+    choice('retry-dispose', 'API yêu cầu truyền đối tượng callback để gỡ listener. Bạn cần truyền đối tượng nào?', 'Hợp đồng listener thường dựa identity.', [['Cùng callback đã đăng ký', 'Đúng đường hủy.'], ['Tạo lambda mới có body giống hệt', 'Khác instance.']], [0]),
+    choice('retry-host', 'Bạn muốn chạy preview của màn hình mà không có navigation graph. Nên truyền thao tác mở màn hình chi tiết vào composable dưới dạng nào?', 'Inject hành vi điều hướng via callback.', [['Nhận onOpen(id)', 'Host thực hiện điều hướng.'], ['Khởi tạo nav controller và toàn graph trong mỗi row', 'Coupling và lifecycle khó.']], [0]),
   ],
   cards: [['effects', 'Effect nào phù hợp setup và cleanup listener?', 'DisposableEffect với onDispose.'], ['route', 'Route detail nên truyền gì?', 'ID ổn định, tải lại data ở destination và validate args.']],
 })

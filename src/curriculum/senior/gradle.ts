@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const gradle = kotlinLesson({
   id: 'android-gradle-r8', topic: 'gradle', title: 'Gradle dependency graph, variants, convention plugins, KSP và R8',
   level: 4, module: 'Build và phát hành', prerequisites: ['android-clean-boundaries', 'android-testing-behavior'], minutes: 75,
-  overview: 'Tìm artifact và variant thật sự dùng ở build, chuẩn hóa cấu hình có chủ đích và chỉ giữ phần R8 cần tìm bởi reflection hoặc JNI.',
+  overview: 'Tìm đúng biến thể và phiên bản thư viện mà Gradle thực sự dùng. Chuẩn hóa cấu hình và chỉ thêm keep rule cho phần được gọi gián tiếp khi cần.',
   assumptions: 'Mẫu Kotlin DSL minh họa module Android đã có AGP phù hợp. API và plugin versions phải chốt theo chính matrix Gradle/AGP/Kotlin/KSP của project, đặc biệt khi đổi compiler.',
   objectives: ['Lần theo dependency graph theo configuration và variant.', 'Đặt build defaults trong convention plugin và tách code generation.', 'Thiết kế keep rules nhỏ và verify release với R8.'],
   definitions: [
@@ -60,21 +60,21 @@ export const gradle = kotlinLesson({
   interviews: [
     ['Version catalog có khóa version cuối không?', 'Catalog đặt tọa độ tham chiếu. Resolution còn transitive constraints/platform/variants.'],
     ['Vì sao convention plugin tốt hơn allprojects khi cấu hình chung?', 'Module opt-in rõ, giảm coupling và chuẩn hóa trách nhiệm build logic.'],
-    ['KSP và R8 khác giai đoạn?', 'KSP sinh mã từ symbols lúc compile; R8 tối ưu artifact, cần rules khi reachability động.'],
+    ['KSP và R8 khác giai đoạn?', 'KSP sinh mã từ symbols lúc biên dịch; R8 tối ưu artifact, cần rules khi reachability động.'],
   ],
   quiz: [
-    choice('configuration', 'Muốn biết lib version trong runtime release, xem gì?', 'Chọn configuration runtime đúng variant.', [['releaseRuntimeClasspath', 'Đúng mục tiêu.'], ['Chỉ tệp version catalog', 'Không chứng minh graph đã resolve.']], [0], 'single', undefined, true),
-    truth('r8', 'Giữ toàn bộ package bằng keep rule luôn tối ưu nhất.', false, 'Giảm shrink và che lỗi.', 'Giữ phạm vi nhỏ cần thiết.'),
-    fill('diagnostic', 'Điền tên Gradle task giải thích selection theo dependency.', 'dependencyInsight', 'Cho thấy versions và ràng buộc.'),
-    choice('generated', 'Công cụ nào xử lý Kotlin symbols để sinh code?', 'KSP là Kotlin Symbol Processing.', [['KSP', 'Processor build-time.'], ['R8', 'Tối ưu artifact.']], [0]),
-    choice('variants', 'Một variant được hình thành từ gì?', 'Kết hợp build types và flavors.', [['Build type và product flavors', 'Nguồn config có nhiều trục.'], ['Chỉ tên Activity launcher', 'Không định nghĩa variant.']], [0]),
+    choice('configuration', 'Bạn muốn biết Gradle chọn phiên bản thư viện nào khi chạy bản release. Nên xem configuration nào?', 'Chọn configuration runtime đúng variant.', [['releaseRuntimeClasspath', 'Đúng mục tiêu.'], ['Chỉ tệp version catalog', 'Không chứng minh graph đã resolve.']], [0], 'single', undefined, true),
+    truth('r8', 'Giữ nguyên cả package bằng keep rule luôn là cách tối ưu nhất khi dùng R8.', false, 'Giảm shrink và che lỗi.', 'Giữ phạm vi nhỏ cần thiết.'),
+    fill('diagnostic', 'Task Gradle nào cho biết vì sao một phiên bản dependency cụ thể được chọn? Nhập tên task.', 'dependencyInsight', 'Cho thấy versions và ràng buộc.'),
+    choice('generated', 'Công cụ nào đọc ký hiệu của Kotlin để bộ xử lý có thể sinh mã?', 'KSP là Kotlin Symbol Processing.', [['KSP', 'Processor build-time.'], ['R8', 'Tối ưu artifact.']], [0]),
+    choice('variants', 'Gradle tạo một build variant từ những thành phần cấu hình nào?', 'Kết hợp build types và flavors.', [['Build type và product flavors', 'Nguồn config có nhiều trục.'], ['Chỉ tên Activity launcher', 'Không định nghĩa variant.']], [0]),
   ],
   retry: [
-    choice('retry-sym', 'Có stack release obfuscated. Dùng mapping nào?', 'Artifact version phải khớp chính xác.', [['Mapping của đúng artifact', 'Tên obfuscated phụ thuộc build.'], ['Mapping mới nhất bất kể build', 'Có thể map nhầm.']], [0], 'single', undefined, true),
-    truth('retry-opt', 'Đổi KSP nên kiểm phiên bản tương thích Kotlin/compiler.', true, 'Processor phụ thuộc symbols/API.', 'Kiểm matrix trước release.'),
-    fill('retry-mapping', 'Điền tên optimizer Android có keep rules trong bài.', 'R8', 'Shrink/optimize/obfuscate.'),
-    choice('retry-keep', 'Library phản xạ một constructor. Rule nào hợp?', 'Giữ đúng member/class cần tra.', [['Rule hẹp cho class/constructor', 'Không giữ toàn bộ mọi class.'], ['Keep tất cả namespaces', 'Overbroad.']], [0]),
-    choice('retry-logic', 'Muốn chuẩn hóa Android library modules theo opt-in, dùng gì?', 'Convention plugin gom policy.', [['Convention plugin', 'Apply tại module cần.'], ['Copy/paste mọi file', 'Khó giữ nhất quán.']], [0]),
+    choice('retry-sym', 'Bạn cần đọc lại stack trace đã bị đổi tên trong bản release. Dùng tệp mapping nào?', 'Artifact version phải khớp chính xác.', [['Mapping của đúng artifact', 'Tên obfuscated phụ thuộc build.'], ['Mapping mới nhất bất kể build', 'Có thể map nhầm.']], [0], 'single', undefined, true),
+    truth('retry-opt', 'Khi đổi phiên bản KSP, nên kiểm tra khả năng tương thích với phiên bản Kotlin và compiler.', true, 'Processor phụ thuộc symbols/API.', 'Kiểm matrix trước release.'),
+    fill('retry-mapping', 'Công cụ nào tối ưu mã Android và dùng keep rule để giữ các thành phần cần thiết?', 'R8', 'Shrink/optimize/obfuscate.', true),
+    choice('retry-keep', 'Một thư viện gọi constructor bằng reflection. Cách viết keep rule nào giữ đúng phần cần dùng?', 'Giữ đúng member/class cần tra.', [['Rule hẹp cho class/constructor', 'Không giữ toàn bộ mọi class.'], ['Keep tất cả namespaces', 'Overbroad.']], [0]),
+    choice('retry-logic', 'Muốn chuẩn hóa cấu hình cho nhiều module Android library cùng chọn dùng một quy ước. Nên chia sẻ cấu hình bằng gì?', 'Convention plugin gom policy.', [['Convention plugin', 'Apply tại module cần.'], ['Copy/paste mọi file', 'Khó giữ nhất quán.']], [0]),
   ],
   cards: [['graph', 'Kiểm version dependency thực trong variant bằng gì?', 'dependencies/dependencyInsight trên đúng runtime configuration.'], ['r8-keep', 'Keep rules nên tập trung đâu?', 'Class/member/metadata có reachability động đã chứng minh và test minified.']],
 })

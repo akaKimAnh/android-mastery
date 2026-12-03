@@ -3,8 +3,8 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const functions = kotlinLesson({
   id: 'kotlin-functions', topic: 'functions', title: 'Function, tham số và contract',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-types'], minutes: 45,
-  overview: 'Tách tính toán khỏi side effect và thiết kế chữ ký mà caller có thể hiểu, dùng và kiểm thử.',
-  objectives: ['Phân biệt tham số và đối số.', 'Dùng default, named argument và vararg đúng contract.', 'Chọn cách trả kết quả và xử lý đầu vào lỗi.'],
+  overview: 'Tách phần tính toán khỏi thao tác như ghi tệp hoặc gọi mạng. Đặt tên tham số và kiểu trả về để người gọi hiểu nên truyền gì và sẽ nhận lại gì.',
+  objectives: ['Phân biệt tham số và đối số.', 'Dùng default, named argument và vararg đúng cam kết.', 'Chọn cách trả kết quả và xử lý đầu vào lỗi.'],
   definitions: [
     ['Parameter', 'Tên và kiểu ở khai báo hàm. Argument là giá trị caller truyền tại điểm gọi.'],
     ['Contract', 'Điều kiện chấp nhận, kiểu/kết quả, invariant và hành vi lỗi mà caller được phép dựa vào.'],
@@ -14,7 +14,7 @@ export const functions = kotlinLesson({
     'Ở điểm gọi, các đối số được đánh giá rồi truyền vào hàm. vararg cho phép số lượng đối số linh hoạt; gọi với một array dùng spread *. Hãy dùng List parameter nếu dữ liệu vốn là một batch cần kiểm soát, thay vì ép caller chuyển qua array.',
     'Default value dùng khi caller bỏ một tham số. Named arguments hữu ích với nhiều tham số cùng kiểu, nhất là Boolean hoặc số có đơn vị khác nhau. Đổi tên parameter public có thể phá code Kotlin dùng named argument dù tên hàm và kiểu giữ nguyên.',
     'Expression body dấu = suy kiểu từ biểu thức; block body dùng return để trả giá trị và cần khai báo kiểu nếu trả non-Unit. Dùng Unit cho thao tác hiệu ứng. Tách hàm tính thuần để test nhiều ca rồi gọi hiệu ứng sau.',
-    'require bảo vệ điều kiện đầu vào; check bảo vệ trạng thái nội tại. Với lỗi dữ liệu dự kiến trong UI, trả kết quả biểu diễn lỗi thay vì ném exception làm đường đi mặc định. Viết ca test phân biệt hai loại thất bại.',
+    'require bảo vệ điều kiện đầu vào; check bảo vệ trạng thái nội tại. Với lỗi dữ liệu dự kiến trong UI, trả kết quả biểu diễn lỗi thay vì ném exception làm cách xử lý mặc định. Viết trường hợp kiểm thử phân biệt hai loại thất bại.',
   ],
   examples: [
     ['Mặc định và named argument', 'Cấu hình báo giá có đơn vị rõ ràng.',
@@ -46,7 +46,7 @@ fun main() {
     ['Cấu hình API có nhiều cờ', 'Dùng named argument hoặc nhóm vào kiểu config nếu số chiều tăng.', 'Config trung gian tốn một type, đổi lại validation và defaults có một nơi.'],
   ],
   mistakes: [
-    ['Đảo tham số cùng kiểu mà compiler không báo.', 'Chữ ký positional không mã hóa ý nghĩa tác vụ.', 'Đặt tên rõ đơn vị, gọi named hoặc tạo kiểu domain.'],
+    ['Đảo tham số cùng kiểu mà trình biên dịch không báo.', 'Chữ ký positional không mã hóa ý nghĩa tác vụ.', 'Đặt tên rõ đơn vị, gọi named hoặc tạo kiểu domain.'],
     ['Hàm query bất ngờ cập nhật trạng thái.', 'Caller dựa vào tên và không mong side effect.', 'Tách command/query hoặc mô tả contract hiệu ứng trong tên/tham số.'],
   ],
   practices: ['Khai báo kiểu trả về ở API công khai.', 'Test behavior khi bỏ đối số và khi chỉ định đối số rõ tên.', 'Giữ giá trị mặc định ổn định hoặc xem thay mặc định là thay đổi hành vi.'],
@@ -64,23 +64,23 @@ fun main() {
       'Chọn ca đầu tiên theo thứ tự đã truyền. Không cần map toàn bộ vì có thể dừng sớm.', ['Array dùng được qua spread.', 'Đúng input rỗng.', 'Chọn phần tử hợp lệ đầu tiên.']],
   ],
   interviews: [
-    ['Parameter khác argument thế nào?', 'Parameter ở khai báo hàm, argument là giá trị cụ thể truyền ở call site.'],
+    ['Parameter khác argument thế nào?', 'Parameter ở khai báo hàm, argument là giá trị cụ thể truyền ở nơi gọi hàm.'],
     ['Đổi tên tham số public có ảnh hưởng gì?', 'Người dùng named argument có thể không còn compile. Cần coi tên public parameter là một phần source contract.'],
     ['require khác check thế nào?', 'require kiểm điều kiện caller truyền vào. check phản ánh trạng thái không phù hợp bên trong. Lỗi nghiệp vụ thường nên biểu diễn trong kiểu kết quả.'],
   ],
   quiz: [
-    choice('default', 'fun price(base: Int, fee: Int = 3) = base + fee. price(8) trả gì?', 'fee bị bỏ nên lấy 3.', [['11', 'Cộng default.'], ['8', 'Không đặt fee thành 0.']], [0], 'single', undefined, true),
-    truth('name', 'Đổi tên tham số có thể làm hỏng call site dùng named argument.', true, 'Named argument được kiểm theo tên khai báo.', 'Giữ kiểu không bảo toàn source compatibility cho named argument.'),
-    fill('spread', 'Điền toán tử trước array khi truyền array đó vào vararg.', '*', 'Spread truyền từng phần tử theo vararg.'),
+    choice('default', 'Cho hàm `fun price(base: Int, fee: Int = 3) = base + fee`. `price(8)` trả về bao nhiêu?', 'fee bị bỏ nên lấy 3.', [['11', 'Cộng default.'], ['8', 'Không đặt fee thành 0.']], [0], 'single', undefined, true),
+    truth('name', 'Đổi tên tham số trong khai báo hàm có thể khiến lời gọi dùng đối số có tên (named argument) không còn biên dịch được.', true, 'Kotlin đối chiếu tên tại chỗ gọi với tên trong khai báo hàm.', 'Việc giữ nguyên kiểu tham số không giúp lời gọi dùng tên cũ tiếp tục biên dịch.'),
+    fill('spread', 'Khi truyền các phần tử của một mảng vào tham số `vararg`, cần đặt ký hiệu nào ngay trước tên mảng?', '*', 'Toán tử `*` trải các phần tử của mảng thành các đối số cho `vararg`.'),
     choice('order', 'Đoạn sau in gì?', 'Named arguments nối giá trị đúng với từng tham số.', [['2', '10 - 8.'], ['-2', 'Thứ tự viết tên không đảo vai trò tham số.']], [0], 'output', 'fun gap(a: Int, b: Int) = a - b\nprintln(gap(b = 8, a = 10))'),
-    choice('pure', 'Chọn dấu hiệu của hàm tính thuần.', 'Tính thuần hữu ích để lập ca test xác định.', [['Cùng input cho cùng kết quả', 'Một phần của contract.'], ['Không thay đổi biến hoặc I/O bên ngoài', 'Không có side effect quan sát được.'], ['Bắt buộc dùng expression body', 'Cú pháp không quyết định purity.']], [0, 1], 'multiple'),
+    choice('pure', 'Một hàm thuần (pure function) có những đặc điểm nào?', 'Tính thuần hữu ích để lập trường hợp kiểm thử xác định.', [['Cùng đầu vào thì cho cùng kết quả', 'Một phần của contract.'], ['Không thay đổi trạng thái bên ngoài hoặc thực hiện I/O', 'Không có side effect quan sát được.'], ['Bắt buộc viết thân hàm dưới dạng biểu thức', 'Cú pháp không quyết định purity.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-default', 'func tính total có hai tham số phí và giảm cùng kiểu. Chọn điểm gọi dễ audit.', 'Named argument giúp thấy ý nghĩa thứ tự.', [['total(subtotal, fee = 200, discount = 50)', 'Phân biệt hai giá trị.'], ['total(subtotal, 200, 50)', 'Caller phải tra thứ tự.']], [0], 'single', undefined, true),
-    truth('retry-vararg', 'Hàm chỉ có một tham số vararg có thể gọi với 0 đối số.', true, 'Vararg chấp nhận 0 phần tử.', 'Không yêu cầu tối thiểu một phần tử trừ logic validate.'),
-    fill('retry-unit', 'Điền tên kiểu Kotlin dùng khi hàm chỉ thực hiện thao tác và không trả kết quả có ý nghĩa.', 'Unit', 'Unit là một kiểu giá trị với một giá trị Unit.'),
+    choice('retry-default', 'Hàm `total` nhận số tiền gốc, phí và mức giảm. Các tham số có cùng kiểu. Cách gọi nào giúp người đọc phân biệt phí với mức giảm rõ hơn?', 'Named argument giúp thấy ý nghĩa thứ tự.', [['total(subtotal, fee = 200, discount = 50)', 'Phân biệt hai giá trị.'], ['total(subtotal, 200, 50)', 'Bên gọi phải tra thứ tự.']], [0], 'single', undefined, true),
+    truth('retry-vararg', 'Có thể gọi một hàm chỉ có một tham số `vararg` mà không truyền đối số nào.', true, 'Vararg chấp nhận 0 phần tử.', 'Không yêu cầu tối thiểu một phần tử trừ logic validate.'),
+    fill('retry-unit', 'Trong Kotlin, một hàm thực hiện thao tác nhưng không trả về kết quả có ý nghĩa thường có kiểu trả về nào?', 'Unit', 'Kiểu `Unit` chỉ có một giá trị, cũng viết là `Unit`.'),
     choice('retry-output', 'Dòng sau in gì?', 'Biểu thức dùng tham số b mặc định.', [['20', '5 nhân 4.'], ['5', 'b không bằng 1.']], [0], 'output', 'fun product(a: Int, b: Int = 4) = a * b\nprintln(product(5))'),
-    choice('retry-contract', 'Dữ liệu form nhập tuổi có thể sai. API parse nên báo lỗi dự kiến thế nào?', 'Kiểu kết quả giúp caller hiển thị lỗi.', [['Trả null hoặc kết quả invalid có kiểu', 'UI có đường xử lý rõ.'], ['Dùng !! rồi bỏ qua NullPointerException', 'Lỗi runtime mơ hồ và mất lý do.']], [0]),
+    choice('retry-contract', 'Người dùng có thể nhập tuổi sai định dạng. Hàm chuyển chuỗi thành số nên xử lý lỗi nhập liệu dự kiến như thế nào?', 'Kiểu kết quả giúp caller hiển thị lỗi.', [['Trả `null` hoặc dùng một kiểu kết quả biểu thị dữ liệu không hợp lệ', 'UI có đường xử lý rõ.'], ['Dùng `!!` rồi bỏ qua `NullPointerException`', 'Lỗi runtime mơ hồ và mất lý do.']], [0]),
   ],
   cards: [['named', 'Đổi tên public parameter có thể phá code nào?', 'Kotlin code dùng named arguments.'], ['vararg', 'Truyền array vào vararg thế nào?', 'Dùng toán tử spread *, chọn array đúng kiểu phần tử.']],
 })

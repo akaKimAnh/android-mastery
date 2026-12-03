@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const architecture = kotlinLesson({
   id: 'android-udf-di', topic: 'junior-architecture', title: 'MVVM, unidirectional data flow và DI',
   level: 2, module: 'Trạng thái màn hình', prerequisites: ['android-viewmodel-saved-state', 'kotlin-interface-abstract'], minutes: 60,
-  overview: 'Để UI gửi event và vẽ state, đưa I/O vào repository, rồi lắp dependency từ một composition root.',
+  overview: 'Để giao diện gửi sự kiện và hiển thị trạng thái, giao trách nhiệm đọc ghi dữ liệu cho repository. Tạo và kết nối các dependency ở một nơi rõ ràng.',
   assumptions: 'Ví dụ JVM dùng Kotlin và kotlinx-coroutines-core:1.10.2. Phần Hilt là Kotlin cấu hình cho Android, cần Hilt plugin, processor phù hợp và AndroidX Lifecycle.',
   objectives: ['Theo dõi đường event → state holder → UI.', 'Tách dependency interface biên I/O.', 'Phân biệt manual DI, Hilt binding và scope.'],
   definitions: [
@@ -12,7 +12,7 @@ export const architecture = kotlinLesson({
     ['Dependency injection', 'Đưa dependency vào từ ngoài qua constructor/factory thay vì tự tạo bên trong consumer. Hilt quản graph và component gắn lifecycle.'],
   ],
   mechanism: [
-    'Một tap retry gửi event cho state holder. State holder chuyển Loading, gọi repository và công bố Content hoặc Error. UI đọc state, không quyết định chính sách cache hoặc gọi data source trực tiếp. Dùng sealed type khi mỗi state bắt buộc payload khác nhau.',
+    'Một tap retry gửi event cho state holder. State holder chuyển Loading, gọi repository và công bố Content hoặc Error. giao diện đọc state, không quyết định chính sách cache hoặc gọi data source trực tiếp. Dùng sealed type khi mỗi state bắt buộc payload khác nhau.',
     'Persistent state và sự kiện một lần có nghĩa khác nhau. State kiểm thử từ input; các sự kiện quan trọng cần contract giữ hoặc acknowledgement qua lifecycle. Không dùng SharedFlow replay tùy ý để sửa lỗi navigation/delivery.',
     'Manual DI nối implementation ở composition root, giữ constructor rõ. Với Hilt, Application khai @HiltAndroidApp, entry point Android tương ứng có @AndroidEntryPoint, ViewModel khai @HiltViewModel và constructor @Inject. Dùng @Binds cho interface binding đến implementation; @Provides cho factory cần code như Retrofit.',
     'Scope phù hợp lifecycle mà dependency thực sự cần. @Singleton dùng cho tài nguyên process-level theo graph, không để singleton giữ Activity hoặc screen state. Concurrency của dependency vẫn cần contract riêng, kể cả scoped.',
@@ -47,7 +47,7 @@ fun main() {
     println(reduce(old, Action.Remove).count)
 }`, '0\n1\n0',
       'UI vẽ next, old giữ snapshot độc lập. Reducer bảo toàn invariant 0 trong miền đếm của bài.'],
-    ['Inject repository để thử đường lỗi', 'ViewModel-like holder JVM dùng fake repository, state rõ ràng.',
+    ['Inject repository để thử trường hợp lỗi', 'ViewModel-like holder JVM dùng fake repository, state rõ ràng.',
       `import java.io.IOException
 
 interface BoardRepo { fun load(): List<String> }
@@ -124,18 +124,18 @@ class ClockModel @Inject constructor(private val source: ClockLabel) : ViewModel
     ['Inject singleton có làm thread-safe không?', 'Không. Scope chỉ mô tả lifetime và reuse; concurrency cần thiết kế riêng.'],
   ],
   quiz: [
-    choice('owner', 'Theo UDF, ai xử lý event và quyết định snapshot mới?', 'State holder sở hữu cập nhật.', [['ViewModel hoặc state holder', 'UI gửi action.'], ['Mọi component ghi chung mutable state', 'Mất phân định owner.']], [0], 'single', undefined, true),
-    truth('di', 'Constructor injection giúp test dùng fake mà không sửa consumer.', true, 'Dependency nhận từ bên ngoài.', 'Consumer không cần tự khởi tạo implementation.'),
-    fill('binds', 'Điền tên annotation Hilt/Dagger không kèm @ dùng nối interface với implementation.', 'Binds', '@Binds dùng abstract method với kiểu trả về interface.'),
-    choice('lifetime', 'Dependency app-scoped có nên giữ Activity instance?', 'Activity có lifetime ngắn hơn.', [['Không, chọn abstraction có scope phù hợp', 'Giảm leak.'], ['Có, mọi Activity cùng một object suốt app', 'Activity có thể tái tạo và bị hủy.']], [0]),
-    choice('results', 'State nào cần model khi tải một danh sách?', 'Loading, content và lỗi là các nhánh có ý nghĩa thực.', [['Loading', 'UI biết đang chờ.'], ['Error', 'UI hiện retry tùy lỗi.'], ['Chỉ mutable list, rỗng biểu thị mọi trường hợp', 'Không phân biệt loading/empty/error.']], [0, 1], 'multiple'),
+    choice('owner', 'Trong luồng dữ liệu một chiều (UDF), thành phần nào nhận sự kiện từ giao diện và quyết định trạng thái tiếp theo?', 'State holder sở hữu cập nhật.', [['ViewModel hoặc state holder', 'UI gửi action.'], ['Mọi component ghi chung trạng thái có thể thay đổi', 'Mất phân định owner.']], [0], 'single', undefined, true),
+    truth('di', 'Nhận dependency qua constructor giúp bài kiểm thử truyền vào một bản giả (fake) mà không phải sửa lớp sử dụng.', true, 'Dependency nhận từ bên ngoài.', 'Bên sử dụng không cần tự khởi tạo implementation.'),
+    fill('binds', 'Annotation Hilt/Dagger nào nối một interface với lớp triển khai trong một phương thức abstract? Nhập tên, có thể kèm `@`.', ['Binds', '@Binds'], 'Phương thức `@Binds` nhận lớp triển khai làm tham số và trả về kiểu interface.'),
+    choice('lifetime', 'Một dependency sống suốt vòng đời ứng dụng có nên giữ tham chiếu tới một `Activity` cụ thể không?', 'Activity có lifetime ngắn hơn.', [['Không, chọn abstraction có scope phù hợp', 'Giảm leak.'], ['Có, mọi Activity cùng một object suốt app', 'Activity có thể tái tạo và bị hủy.']], [0]),
+    choice('results', 'Khi tải danh sách, ngoài trạng thái đã có dữ liệu, những trạng thái nào cần được biểu diễn riêng để giao diện phản hồi rõ ràng?', 'Loading, content và lỗi là các nhánh có ý nghĩa thực.', [['Loading', 'UI biết đang chờ.'], ['Error', 'UI hiện retry tùy lỗi.'], ['Chỉ mutable list, rỗng biểu thị mọi trường hợp', 'Không phân biệt loading/empty/error.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-root', 'Nơi nào tạo Retrofit, repository và truyền vào ViewModel?', 'Lắp graph tại composition root hoặc DI container.', [['Factory/Hilt graph theo scope', 'Consumer nhận dependency.'], ['Mọi Composable tự new stack network', 'Khó tái dùng và test.']], [0], 'single', undefined, true),
-    truth('retry-view', 'Một ViewModel có thể dùng state stream riêng read-only cho UI.', true, 'Owner giữ MutableFlow private.', 'UI không cần quyền ghi trực tiếp.'),
-    fill('retry-factory', 'Điền annotation không kèm @ để viết method cung cấp dependency bằng factory code.', 'Provides', '@Provides có method body.'),
-    choice('retry-use-case', 'Có cần use case cho mọi phép đọc đơn giản không?', 'Thêm lớp khi đem lại logic/domain boundary cụ thể.', [['Không bắt buộc', 'Repository có thể đủ trong app nhỏ.'], ['Luôn cần bất kể nhu cầu', 'Tăng indirection không có lợi.']], [0]),
-    choice('retry-test', 'Test retry đường mạng bằng cách nào dễ tái lập?', 'Fake cho phép xác định thứ tự lỗi rồi thành công.', [['Inject fake repository có kết quả theo lần gọi', 'Chủ động kiểm state.'], ['Gọi production server và hi vọng timeout', 'Không xác định.']], [0]),
+    choice('retry-root', 'Nơi nào phù hợp để tạo Retrofit và repository rồi cung cấp chúng cho `ViewModel`?', 'Lắp graph tại composition root hoặc DI container.', [['Factory/Hilt graph theo scope', 'Consumer nhận dependency.'], ['Mọi Composable tự new stack network', 'Khó tái dùng và test.']], [0], 'single', undefined, true),
+    truth('retry-view', '`ViewModel` có thể cho giao diện theo dõi luồng trạng thái chỉ đọc, đồng thời giữ quyền cập nhật bên trong.', true, 'Owner giữ MutableFlow private.', 'UI không cần quyền ghi trực tiếp.'),
+    fill('retry-factory', 'Annotation Hilt/Dagger nào đánh dấu một phương thức có thân hàm dùng để tạo và cung cấp dependency? Nhập tên, có thể kèm `@`.', ['Provides', '@Provides'], 'Phương thức `@Provides` chứa mã cần thiết để tạo đối tượng.'),
+    choice('retry-use-case', 'Với một thao tác đọc đơn giản, có bắt buộc thêm use case nếu lớp đó chỉ gọi lại repository mà không có quy tắc nghiệp vụ riêng không?', 'Thêm lớp khi đem lại logic/domain boundary cụ thể.', [['Không bắt buộc', 'Repository có thể đủ trong app nhỏ.'], ['Luôn cần bất kể nhu cầu', 'Tăng indirection không có lợi.']], [0]),
+    choice('retry-test', 'Bạn muốn kiểm thử luồng gửi lại yêu cầu sau lần lỗi đầu tiên. Cách nào giúp tái hiện kết quả ổn định?', 'Fake cho phép xác định thứ tự lỗi rồi thành công.', [['Inject fake repository có kết quả theo lần gọi', 'Chủ động kiểm state.'], ['Gọi production server và hi vọng timeout', 'Không xác định.']], [0]),
   ],
   cards: [['udf', 'UDF truyền event và state theo chiều nào?', 'Event đi lên owner, state đi xuống UI.'], ['binding', '@Binds và @Provides khác vai trò?', 'Binds nối interface với implementation. Provides cho factory có body.']],
 })

@@ -3,9 +3,9 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const performance = kotlinLesson({
   id: 'android-performance-evidence', topic: 'performance', title: 'Đo startup, jank, ANR, leak và Baseline Profiles',
   level: 4, module: 'Hiệu năng và độ tin cậy', prerequisites: ['android-testing-behavior', 'android-compose-stability-snapshots', 'jvm-stack-heap'], minutes: 75,
-  overview: 'Biến cảm nhận chậm thành kịch bản đo có thể lặp lại, tìm phần công việc gây nghẽn và xác minh cải thiện qua cùng phép thử.',
+  overview: 'Biến nhận xét ‘ứng dụng chậm’ thành phép đo có thể lặp lại. Dùng trace tìm chỗ nghẽn rồi đo lại với cùng điều kiện.',
   assumptions: 'Dữ liệu số trong ví dụ là fixture học tập. Benchmark app thực hiện trên build gần release, thiết bị và startup/compilation mode được ghi rõ.',
-  objectives: ['Phân biệt startup TTID/TTFD, jank, ANR và leak.', 'Chọn System Trace, heap dump hoặc Macrobenchmark.', 'Kiểm Baseline Profiles cùng kịch bản A/B và tail metrics.'],
+  objectives: ['Phân biệt startup TTID/TTFD, jank, ANR và leak.', 'Chọn System Trace, heap dump hoặc Macrobenchmark.', 'Kiểm Baseline Profiles cùng một kịch bản A/B và tail metrics.'],
   definitions: [
     ['Startup', 'TTID là thời gian đến hiển thị ban đầu, TTFD đến khi app báo nội dung đầy đủ có thể dùng. Cold/warm/hot là điều kiện đo cần ghi rõ.'],
     ['Jank và ANR', 'Jank là frame trễ so deadline; ANR là app/component không phản hồi trong thời hạn hệ thống áp dụng. Không dùng một ngưỡng duy nhất cho mọi loại ANR.'],
@@ -48,7 +48,7 @@ fun <T> tracedParse(block: () -> T): T {
   ],
   applications: [
     ['Cold start theo bản phát hành', 'Macrobenchmark lặp kịch bản với StartupTimingMetric; chọn compilation mode đúng câu hỏi profile.', 'Thiết bị/thời gian đo có chi phí; chạy đại diện và đối chiếu chỉ số production khi có.'],
-    ['Memory tăng sau nhiều lần mở màn hình', 'So heap dumps sau cùng kịch bản, tìm retained instances và đường GC roots.', 'Dump có thể tác động runtime và chứa data; dùng fixture và loại data nhạy cảm.'],
+    ['Memory tăng sau nhiều lần mở màn hình', 'So heap dumps sau cùng một kịch bản, tìm retained instances và đường GC roots.', 'Dump có thể tác động runtime và chứa data; dùng fixture và loại data nhạy cảm.'],
   ],
   mistakes: [
     ['So startup debug emulator với release điện thoại.', 'Nhiều biến thay đổi cùng lúc.', 'Cùng hardware/config/release, đổi một giả thuyết rồi đo lại.'],
@@ -74,18 +74,18 @@ fun <T> tracedParse(block: () -> T): T {
     ['Baseline Profile có thay việc phân tích trace?', 'Không. Profile tối ưu code path chọn trước; I/O/lock và workload không hợp lý vẫn cần phân tích.'],
   ],
   quiz: [
-    choice('setup', 'So benchmark đáng tin cần gì?', 'Giữ các biến ngoài cố định.', [['Cùng thiết bị/build mode/kịch bản', 'Cô lập tác động.'], ['So emulator debug và device release', 'Nhiều yếu tố nhiễu.']], [0], 'single', undefined, true),
-    truth('profile-io', 'Baseline Profiles tự loại bỏ mọi network I/O trên Main.', false, 'Profile không đổi architecture công việc.', 'Trace xác định nghẽn và dời việc phù hợp.'),
-    fill('fully', 'Điền acronym thời gian tới full display.', 'TTFD', 'TTFD phản ánh nội dung đã sẵn sàng theo reporting của app.'),
-    choice('leak', 'Activity giữ sau Back nhiều lần. Nên xem gì?', 'Heap graph giúp tìm retained paths.', [['Heap dump và GC roots', 'Kiểm đường giữ.'], ['Chỉ một startup time', 'Không quan sát memory retain.']], [0]),
-    choice('tails', 'Chọn thứ nên ghi bên cạnh median.', 'Tail và kịch bản giúp đọc kết quả.', [['p95', 'Thể hiện phần đuôi.'], ['Sample count và điều kiện', 'Giúp so sánh.'], ['Một số đẹp từ một lần run', 'Không đủ.']], [0, 1], 'multiple'),
+    choice('setup', 'Cần giữ những điều kiện nào giống nhau để so kết quả benchmark trước và sau thay đổi?', 'Giữ các biến ngoài cố định.', [['Cùng thiết bị/build mode/kịch bản', 'Cô lập tác động.'], ['So emulator debug và device release', 'Nhiều yếu tố nhiễu.']], [0], 'single', undefined, true),
+    truth('profile-io', 'Baseline Profiles tự loại bỏ mọi thao tác mạng chạy trên luồng chính.', false, 'Profile không đổi architecture công việc.', 'Trace xác định nghẽn và dời việc phù hợp.'),
+    fill('fully', 'Tên viết tắt của chỉ số đo thời gian đến khi màn hình hiển thị đầy đủ nội dung là gì?', 'TTFD', 'TTFD là Time to Full Display.', true),
+    choice('leak', 'Sau khi bấm Quay lại nhiều lần, bạn nghi ứng dụng vẫn giữ các `Activity` đáng lẽ đã được giải phóng. Nên điều tra bằng gì?', 'Heap graph giúp tìm retained paths.', [['Heap dump và GC roots', 'Kiểm đường giữ.'], ['Chỉ một startup time', 'Không quan sát memory retain.']], [0]),
+    choice('tails', 'Ngoài trung vị, nên ghi thêm những thông tin nào để người đọc hiểu số liệu benchmark?', 'Tail và kịch bản giúp đọc kết quả.', [['p95', 'Thể hiện phần đuôi.'], ['Sample count và điều kiện', 'Giúp so sánh.'], ['Một số đẹp từ một lần run', 'Không đủ.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-improve', 'TTID tốt hơn nhưng nút đầu bấm lag. Làm gì?', 'Đo cả hành trình tiếp sau startup.', [['Đo first interaction và trace việc bị dời', 'Kiểm trade-off.'], ['Chỉ báo TTID', 'Ẩn vấn đề trải nghiệm.']], [0], 'single', undefined, true),
-    truth('retry-frame', 'Frame deadline phụ thuộc display và lịch frame, không phải hằng số mọi máy.', true, 'Tốc độ làm tươi khác nhau.', 'Dùng frame metrics đúng runtime.'),
-    fill('retry-initial', 'Điền acronym thời gian tới initial display.', 'TTID', 'First display.'),
-    choice('retry-uncaught', 'Điều tra ANR với main đang chờ lock. Xem thêm gì?', 'Tìm owner lock và dependency chain.', [['Trace threads liên quan', 'Xác định nguyên nhân.'], ['Chỉ đo layout recomposition', 'Không đủ cho blocking chain.']], [0]),
-    choice('retry-profile', 'Path mới quan trọng chưa có trong Baseline Profile. Kiểm gì?', 'Profile phải đại diện hành trình.', [['Sinh profile cho hành trình mới và benchmark', 'Đo hiệu ứng thật.'], ['Giả định profile cũ tự bao phủ mọi path', 'Không có bảo đảm.']], [0]),
+    choice('retry-improve', 'Khung hình đầu xuất hiện nhanh hơn nhưng lần bấm nút đầu tiên chậm hơn. Bạn nên đo thêm điều gì?', 'Đo cả hành trình tiếp sau startup.', [['Đo first interaction và trace việc bị dời', 'Kiểm trade-off.'], ['Chỉ báo TTID', 'Ẩn vấn đề trải nghiệm.']], [0], 'single', undefined, true),
+    truth('retry-frame', 'Hạn hoàn tất từng frame phụ thuộc vào màn hình và lịch hiển thị, vì vậy không có một mốc cố định cho mọi thiết bị.', true, 'Tốc độ làm tươi khác nhau.', 'Dùng frame metrics đúng runtime.'),
+    fill('retry-initial', 'Tên viết tắt của chỉ số đo thời gian đến khung hình đầu tiên là gì?', 'TTID', 'TTID là Time to Initial Display.', true),
+    choice('retry-uncaught', 'Khi điều tra ANR, bạn thấy luồng chính chờ khóa. Nên xem thêm bằng chứng gì để xác định luồng đang giữ khóa?', 'Tìm owner lock và dependency chain.', [['Trace threads liên quan', 'Xác định nguyên nhân.'], ['Chỉ đo layout recomposition', 'Không đủ cho blocking chain.']], [0]),
+    choice('retry-profile', 'Một luồng thao tác quan trọng mới được thêm vào ứng dụng và chưa có trong Baseline Profile. Nên kiểm tra ra sao?', 'Profile phải đại diện hành trình.', [['Sinh profile cho hành trình mới và benchmark', 'Đo hiệu ứng thật.'], ['Giả định profile cũ tự bao phủ mọi path', 'Không có bảo đảm.']], [0]),
   ],
   cards: [['measure', 'TTID, TTFD và first interaction khác nhau ở đâu?', 'Frame đầu, nội dung đầy đủ, và khả năng phản hồi thao tác đầu.'], ['profile', 'Baseline Profile giúp gì?', 'AOT/profile guided compilation cho code paths chọn; vẫn cần đo I/O và layout.']],
 })

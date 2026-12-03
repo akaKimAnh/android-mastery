@@ -164,6 +164,7 @@ summary { cursor: pointer; font-weight: 650; color: var(--accent); }
 .code-status { display: block; padding: .25rem .8rem; font-size: .875rem; }
 .code-block pre { overflow-x: auto; margin: 0; padding: .65rem .8rem; }
 .code-token { color: #dfc2ff; }
+.inline-code { background: var(--soft); border-radius: .24rem; padding: .06em .22em; overflow-wrap: anywhere; }
 
 @media (max-width: 65rem) {
   #root { grid-template-columns: 12.1rem minmax(0, 1fr); }

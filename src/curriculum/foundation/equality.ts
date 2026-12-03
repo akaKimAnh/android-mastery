@@ -3,11 +3,11 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const equality = kotlinLesson({
   id: 'kotlin-equality', topic: 'equality', title: 'Equality, hashCode và khóa trong Map/Set',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-references'], minutes: 45,
-  overview: 'Chọn phép so sánh đúng và giữ equality ổn định xuyên suốt vòng đời của khóa băm.',
+  overview: 'Phân biệt hai đối tượng có giá trị bằng nhau với hai tham chiếu đến cùng một đối tượng. Hiểu vì sao khóa trong HashMap cần giữ cách so sánh và mã băm ổn định.',
   objectives: ['Phân biệt == với === và so array theo nội dung.', 'Áp dụng contract equals/hashCode.', 'Thiết kế khóa băm ổn định và kiểm collision.'],
   definitions: [
     ['Structural equality', 'Phép == của Kotlin áp dụng contract equality của kiểu và xử lý null. Lớp có thể định nghĩa equals phù hợp.'],
-    ['Referential equality', '=== kiểm cùng object đối với tham chiếu đối tượng. Biểu diễn primitive/boxing có quy tắc JVM riêng; không dùng toán tử này làm equality số hoặc String.'],
+    ['Referential equality', '=== kiểm cùng đối tượng đối với tham chiếu đối tượng. Biểu diễn primitive/boxing có quy tắc JVM riêng; không dùng toán tử này làm equality số hoặc String.'],
     ['Hash code', 'Chữ ký số dùng để giới hạn nơi cần tìm trong cấu trúc băm. Hai khóa bằng nhau bắt buộc có hash bằng nhau; collision giữa khóa khác vẫn có thể xảy ra.'],
   ],
   mechanism: [
@@ -30,7 +30,7 @@ fun main() {
     println(left == right)
     println(left.contentEquals(right))
 }`, 'true\nfalse\nfalse\ntrue', 'Data class định nghĩa structural equality. Array dùng API riêng để so giá trị phần tử.'],
-    ['Collision và khóa khác nhau', 'Khóa minh họa dùng cùng hash để ép collision có chủ đích, chỉ thích hợp kiểm contract nhỏ.',
+    ['Collision và khóa khác nhau', 'Khóa minh họa dùng cùng hash để ép collision có chủ đích, chỉ thích hợp kiểm tra cam kết của API nhỏ.',
       `class Key(val code: String) {
     override fun equals(other: Any?): Boolean = other is Key && code == other.code
     override fun hashCode(): Int = 0
@@ -70,18 +70,18 @@ fun main() {
     ['So Array bằng == hay contentEquals?', 'Dùng contentEquals khi contract là phần tử cùng vị trí. == giữa array thông thường không so sâu phần tử.'],
   ],
   quiz: [
-    choice('hash-contract', 'Nếu a.equals(b) đúng, điều gì bắt buộc?', 'Đây là contract của hash.', [['a.hashCode() == b.hashCode()', 'Hai object bằng nhau phải cùng hash.'], ['a === b', 'Có thể khác instance.']], [0], 'single', undefined, true),
-    truth('collision', 'Hai key cùng hash luôn trùng key trong HashMap.', false, 'Map còn phân biệt bằng equals.', 'Collision được xử lý riêng.'),
-    fill('array-content', 'Điền tên hàm Kotlin so hai IntArray theo phần tử đúng thứ tự.', 'contentEquals', 'contentEquals kiểm dữ liệu theo index.'),
+    choice('hash-contract', 'Nếu `a.equals(b)` trả về `true`, quan hệ nào bắt buộc đúng?', 'Đây là contract của hash.', [['a.hashCode() == b.hashCode()', 'Hai object bằng nhau phải cùng hash.'], ['a === b', 'Có thể khác instance.']], [0], 'single', undefined, true),
+    truth('collision', 'Hai khóa có cùng `hashCode()` luôn được `HashMap` xem là một khóa.', false, 'Hai khóa khác nhau vẫn có thể có cùng mã băm. `HashMap` dùng thêm `equals` để phân biệt.', 'Trùng mã băm không đồng nghĩa với hai khóa bằng nhau.'),
+    fill('array-content', 'Hàm Kotlin nào so sánh nội dung của hai `IntArray` theo thứ tự phần tử? Nhập tên hàm.', ['contentEquals', 'contentEquals()'], '`contentEquals()` kiểm tra hai mảng có cùng kích thước và các phần tử tương ứng bằng nhau.'),
     choice('identity-result', 'Đoạn sau in gì?', 'Hai Key cùng id nhưng khác object.', [['true rồi false', 'equals sinh từ id, identity khác nhau.'], ['true rồi true', 'Equality không gộp object.']], [0], 'output', 'data class Key(val id: Int)\nval a = Key(1)\nval b = Key(1)\nprintln(a == b)\nprintln(a === b)'),
-    choice('stable', 'Chọn lựa chọn giữ hash lookup ổn định.', 'Trường ảnh hưởng hash giữ nguyên khi key đang ở trong map.', [['Dùng key immutable', 'Giảm thay đổi ngoài ý muốn.'], ['Đổi key qua remove rồi insert trong thao tác được kiểm soát', 'Lookup theo hash mới sau insert.'], ['Sửa var key ngay trong map', 'Có thể đổi bucket.']], [0, 1], 'multiple'),
+    choice('stable', 'Những cách nào giúp tra cứu khóa ổn định trong `HashMap`?', 'Trường ảnh hưởng hash giữ nguyên khi key đang ở trong map.', [['Dùng khóa bất biến', 'Giảm thay đổi ngoài ý muốn.'], ['Xóa khóa cũ trước khi thay đổi nó, rồi chèn lại', 'Lookup theo hash mới sau insert.'], ['Sửa thuộc tính tham gia tính mã băm ngay khi khóa còn trong map', 'Có thể đổi bucket.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-lookup', 'Key có var name tham gia hash. Đổi name của key mà không remove có rủi ro gì?', 'Hash hiện thời có thể dẫn lookup tới bucket khác.', [['Mất lookup theo khóa đã chèn', 'Vị trí lưu cũ dùng hash cũ.'], ['HashMap tự theo dõi setter', 'Map không theo dõi thay đổi field.']], [0], 'single', undefined, true),
-    truth('retry-null', 'null == null là true.', true, 'Toán tử Kotlin xử lý null.', 'Không cần dereference null.'),
-    fill('retry-operator', 'Điền toán tử identity giữa hai tham chiếu object.', '===', '=== kiểm cùng object.'),
+    choice('retry-lookup', 'Thuộc tính `var name` của khóa tham gia tính `hashCode()`. Điều gì có thể xảy ra nếu sửa `name` khi khóa còn nằm trong `HashMap`?', 'Hash hiện thời có thể dẫn lookup tới bucket khác.', [['Mất lookup theo khóa đã chèn', 'Vị trí lưu cũ dùng hash cũ.'], ['HashMap tự theo dõi setter', 'Map không theo dõi thay đổi field.']], [0], 'single', undefined, true),
+    truth('retry-null', 'Biểu thức `null == null` cho kết quả `true`.', true, 'Toán tử Kotlin xử lý null.', 'Không cần dereference null.'),
+    fill('retry-operator', 'Toán tử nào kiểm tra hai tham chiếu có trỏ đến cùng một đối tượng?', '===', '=== kiểm cùng đối tượng.'),
     choice('retry-array', 'Dòng này in gì?', 'contentEquals xét thứ tự.', [['false', 'Phần tử vị trí 0 khác.'], ['true', 'Hai mảng có cùng tập nhưng khác thứ tự.']], [0], 'output', 'println(intArrayOf(1, 2).contentEquals(intArrayOf(2, 1)))'),
-    choice('retry-wrapper', 'API cần cache theo userId dù name được chỉnh. Chọn key nào?', 'ID giữ ổn định qua thay đổi name.', [['userId bất biến', 'Lookup không phụ thuộc trình bày.'], ['Toàn bộ data class gồm mutable name', 'Name có thể đổi hash.']], [0]),
+    choice('retry-wrapper', 'Bộ nhớ đệm cần tìm đúng người dùng ngay cả khi họ đổi tên. Nên dùng gì làm khóa?', 'ID giữ ổn định qua thay đổi name.', [['userId bất biến', 'Lookup không phụ thuộc trình bày.'], ['Toàn bộ data class gồm mutable name', 'Name có thể đổi hash.']], [0]),
   ],
   cards: [['hash', 'Hai khóa cùng hash có chắc bằng nhau?', 'Không. equals mới xác nhận; hai khóa bằng nhau phải cùng hash.'], ['array', 'Sao không dùng == để so dữ liệu IntArray?', '== không so nội dung IntArray; gọi contentEquals.']],
 })

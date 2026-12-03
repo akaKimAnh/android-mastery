@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const security = kotlinLesson({
   id: 'android-threat-model-keystore-tls', topic: 'security', title: 'Threat modeling, Keystore, TLS và quyền Android',
   level: 4, module: 'Bảo mật ứng dụng', prerequisites: ['android-auth-webview-boundaries', 'android-room-and-storage'], minutes: 75,
-  overview: 'Bắt đầu từ tài sản, đường dữ liệu và biên tin cậy. Chọn kiểm soát theo rủi ro và xác minh trong bản release.',
+  overview: 'Xác định dữ liệu cần bảo vệ, dữ liệu đi qua đâu và bên nào được quyền đọc. Chọn biện pháp theo rủi ro và kiểm tra trên bản release.',
   assumptions: 'Mẫu Android Keystore dùng API 23 trở lên. Mẫu config TLS dùng Network Security Configuration API 24 trở lên; cần xác minh thư viện và target thực. Ví dụ giả định ứng dụng sở hữu luồng mã hóa, không xử lý hạ tầng bên ngoài.',
   objectives: ['Vẽ tài sản/biên tin cậy và chọn kiểm soát ưu tiên.', 'Phân biệt khóa Keystore, ciphertext và TLS.', 'Giảm quyền, exported components và log nhạy cảm theo nguyên tắc OWASP mobile.'],
   definitions: [
@@ -74,18 +74,18 @@ fun main() {
     ['Kiểm exported component ở đâu?', 'Merged manifest theo variant và test permission/input ở entry points cho cả release.'],
   ],
   quiz: [
-    choice('debugtls', 'Debug proxy cần trust CA tùy chọn, cách nào bảo vệ release?', 'Giới hạn trust mở rộng theo debug build.', [['Debug-only config và verify release', 'Release giữ validation đúng policy.'], ['Tắt validation mọi build', 'Phá xác thực kênh.']], [0], 'single', undefined, true),
-    truth('keys', 'Keystore và TLS thay nhau được vì đều có chữ key.', false, 'Keystore quản key, TLS bảo vệ kênh và xác thực peer.', 'Cần phân biệt trust boundaries.'),
-    fill('masvs', 'Điền acronym chuẩn kiểm soát bảo mật ứng dụng di động của OWASP dùng trong bài.', 'MASVS', 'Mobile Application Security Verification Standard.'),
-    choice('gcm', 'IV dùng mã hóa GCM cùng một khóa phải sao?', 'Tránh reuse IV.', [['Mới theo mỗi operation theo API/provider', 'Bảo toàn giả định GCM.'], ['Cố định để dễ decode lại', 'Phá yêu cầu nonce uniqueness.']], [0]),
-    choice('permissions', 'Chọn biện pháp cho component public.', 'Phải kiểm input và caller theo contract.', [['Validate extras và URI', 'Không tin dữ liệu ngoài.'], ['Kiểm quyền/identity thích hợp', 'Public không có nghĩa authorized.'], ['Tin mọi request vì có Intent', 'Không có xác thực mặc định như vậy.']], [0, 1], 'multiple'),
+    choice('debugtls', 'Bản debug cần tin một chứng chỉ CA để kiểm thử qua proxy. Cách nào giữ được xác thực chứng chỉ của bản release?', 'Cấu hình tin chứng chỉ dùng riêng cho debug giữ được cơ chế xác thực TLS của bản release.', [['Chỉ cho phép CA thử nghiệm ở bản debug và kiểm tra cấu hình bản release', 'Release giữ validation đúng policy.'], ['Tắt kiểm tra chứng chỉ cho mọi bản build', 'Phá xác thực kênh.']], [0], 'single', undefined, true),
+    truth('keys', 'Android Keystore có thể thay TLS để bảo vệ dữ liệu đang truyền trên mạng.', false, 'Keystore quản key, TLS bảo vệ kênh và xác thực peer.', 'Cần phân biệt trust boundaries.'),
+    fill('masvs', 'Chuẩn OWASP dùng để xác minh bảo mật ứng dụng di động có tên viết tắt là gì?', 'MASVS', 'Mobile Application Security Verification Standard.', true),
+    choice('gcm', 'Khi mã hóa bằng AES-GCM nhiều lần với cùng một khóa, các IV cần đáp ứng điều kiện nào?', 'Tránh reuse IV.', [['Mới theo mỗi operation theo API/provider', 'Bảo toàn giả định GCM.'], ['Cố định để dễ decode lại', 'Phá yêu cầu nonce uniqueness.']], [0]),
+    choice('permissions', 'Một thành phần được công khai cho ứng dụng khác gọi. Những biện pháp nào phù hợp để xác thực yêu cầu đến?', 'Phải kiểm input và caller theo cam kết của API.', [['Validate extras và URI', 'Không tin dữ liệu ngoài.'], ['Kiểm quyền/identity thích hợp', 'Public không có nghĩa authorized.'], ['Tin mọi request vì có Intent', 'Không có xác thực mặc định như vậy.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-root', 'Backup có ciphertext nhưng thiết bị mới thiếu key. Điều gì có thể xảy ra?', 'Khóa không xuất và thường không được di chuyển cùng file backup.', [['Không giải mã được; cần recovery có policy', 'Thiết kế xử lý invalid key.'], ['Tự giải mã vì alias giống', 'Alias không là key material.']], [0], 'single', undefined, true),
-    truth('retry-log', 'Crash report tự động luôn loại mọi token.', false, 'App cần chủ động sanitize fields.', 'Không ghi raw headers hoặc exception chứa bí mật.'),
-    fill('retry-export', 'Điền giá trị android:exported cho component chỉ dùng nội bộ.', 'false', 'Không công bố qua apps khác theo mặc định.'),
-    choice('retry-threat', 'Bắt đầu đánh giá security của một file cache thế nào?', 'Xác định asset, actor và dữ liệu đi qua đâu.', [['Xác định loại dữ liệu, ai đọc và lifetime', 'Chọn controls phù hợp.'], ['Bật hết permission cho chắc', 'Tăng bề mặt.']], [0]),
-    choice('retry-hostname', 'Hostname check trong TLS dùng để làm gì?', 'Kiểm peer certificate khớp tên đích.', [['Xác thực đối tác của kết nối', 'Không thay authorization app.'], ['Tạo khóa AES at-rest', 'Khác bối cảnh.']], [0]),
+    choice('retry-root', 'Bản sao lưu có dữ liệu đã mã hóa, nhưng thiết bị mới không có khóa cũ. Điều gì có thể xảy ra khi khôi phục?', 'Khóa không xuất và thường không được di chuyển cùng file backup.', [['Không giải mã được; cần recovery có policy', 'Thiết kế xử lý invalid key.'], ['Tự giải mã vì alias giống', 'Alias không là key material.']], [0], 'single', undefined, true),
+    truth('retry-log', 'Công cụ báo lỗi tự động luôn loại bỏ toàn bộ token trước khi gửi báo cáo.', false, 'App cần chủ động sanitize fields.', 'Không ghi raw headers hoặc exception chứa bí mật.'),
+    fill('retry-export', 'Đặt giá trị nào cho `android:exported` của một thành phần chỉ được dùng bên trong ứng dụng?', 'false', 'Không công bố qua apps khác theo mặc định.'),
+    choice('retry-threat', 'Khi đánh giá bảo mật của tệp cache, bạn nên xác định điều gì trước?', 'Xác định asset, actor và dữ liệu đi qua đâu.', [['Xác định loại dữ liệu, ai đọc và lifetime', 'Chọn controls phù hợp.'], ['Bật hết permission cho chắc', 'Tăng bề mặt.']], [0]),
+    choice('retry-hostname', 'So khớp tên máy chủ trong TLS giúp xác minh điều gì về phía bên kia kết nối?', 'Kiểm peer certificate khớp tên đích.', [['Xác thực đối tác của kết nối', 'Không thay authorization app.'], ['Tạo khóa AES at-rest', 'Khác bối cảnh.']], [0]),
   ],
   cards: [['crypto', 'Keystore và TLS chịu trách nhiệm gì?', 'Keystore quản key trên thiết bị; TLS bảo vệ/xác thực kênh truyền.'], ['export', 'Component nội bộ và component public xử lý sao?', 'Internal thường exported=false; public validate input và quyền tại entry.']],
 })

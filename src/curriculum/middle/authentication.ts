@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const authentication = kotlinLesson({
   id: 'android-auth-webview-boundaries', topic: 'auth-webview', title: 'Bảo vệ WebView bridge và đăng nhập OAuth/PKCE',
   level: 3, module: 'Bảo mật ứng dụng', prerequisites: ['android-http-retrofit', 'android-components-lifecycle'], minutes: 65,
-  overview: 'Thu hẹp quyền theo trust boundary và giữ riêng trạng thái của từng yêu cầu authorization.',
+  overview: 'Giới hạn quyền của nội dung trong WebView. Với OAuth, giữ thông tin xác minh riêng cho từng yêu cầu cấp quyền.',
   assumptions: 'Ví dụ Kotlin/JVM dùng dữ liệu thử. Android thực tế dùng thư viện OAuth/OIDC được duy trì và user-agent bên ngoài như Custom Tabs hoặc browser. Cần cấu hình provider và redirect đúng theo ứng dụng.',
   objectives: ['Lý giải rủi ro của bridge khi không kiểm được nguồn gọi.', 'Giải thích vai trò PKCE, state và redirect validation.', 'Tách auth state, dữ liệu nhạy cảm và error state của UI.'],
   definitions: [
@@ -12,9 +12,9 @@ export const authentication = kotlinLesson({
     ['OAuth và OIDC', 'OAuth cấp quyền truy cập tài nguyên. OpenID Connect bổ sung identity protocol trên OAuth, có ID token và các bước xác minh riêng.'],
   ],
   mechanism: [
-    'Mặc định không bật JavaScript/bridge nếu WebView chỉ hiện tài liệu tĩnh. Với nội dung không tin cậy, ưu tiên user-agent bên ngoài. Tránh phơi bridge với nội dung/frames không xác định được quyền. Allowlist phải xét URL parse, scheme, hostname và policy redirect, không chỉ kiểm substring. addJavascriptInterface đơn giản phơi đối tượng cho frame và không đưa origin của caller cho native API.',
+    'Mặc định không bật JavaScript/bridge nếu WebView chỉ hiện tài liệu tĩnh. Với nội dung không tin cậy, ưu tiên user-agent bên ngoài. Tránh phơi bridge với nội dung/frames không xác định được quyền. Allowlist phải xét URL parse, scheme, hostname và policy redirect, không chỉ kiểm substring. addJavascriptInterface đơn giản phơi đối tượng cho frame và không đưa origin của bên gọi cho native API.',
     'Native app là public client; không dựa vào secret nhúng trong APK. Dùng Authorization Code + PKCE S256 theo provider. Verifier entropy cao do secure RNG cho từng request, challenge là base64url không padding của SHA-256. PKCE ràng buộc code với verifier, không thay các kiểm tra redirect URI, state và cấu hình provider.',
-    'App lưu transaction state hiệu lực ngắn theo từng lần authorization. Khi callback đến, xác minh đúng transaction và kết quả/error theo contract thư viện. Nếu xác thực danh tính bằng OIDC, kiểm ID token theo issuer/audience/signature/expiry và nonce theo flow; không dùng access token như bằng chứng identity.',
+    'App lưu transaction state hiệu lực ngắn theo từng lần authorization. Khi callback đến, xác minh đúng transaction và kết quả/error theo cam kết của API thư viện. Nếu xác thực danh tính bằng OIDC, kiểm ID token theo issuer/audience/signature/expiry và nonce theo flow; không dùng access token như bằng chứng identity.',
     'Không ghi authorization code, verifier hay token vào log, deep link tùy ý hoặc analytics. Giảm scope, chọn nơi lưu token theo threat model và có cách thu hồi/đăng xuất. UI có state riêng cho Cancelled, Pending, Authenticated và Error.',
   ],
   examples: [
@@ -74,18 +74,18 @@ fun main() {
     ['Vì sao không nhúng secret trong native app?', 'App phân phối là public client, secret nhúng không giữ được bí mật theo trust model.'],
   ],
   quiz: [
-    choice('bridge', 'WebView hiển thị tài liệu ngoài không cần native actions. Chọn gì?', 'Giảm quyền mặc định.', [['Không bật bridge', 'Không phơi API native không cần.'], ['Bật bridge toàn quyền rồi kiểm title', 'Title không xác thực caller.']], [0], 'single', undefined, true),
-    truth('pkce', 'PKCE thay thế kiểm state, redirect và các bước OIDC khác.', false, 'Các ràng buộc có mục đích riêng.', 'Giữ validation theo flow.'),
-    fill('pkce-mode', 'Điền tên method challenge PKCE dùng SHA-256 theo RFC, viết hoa.', 'S256', 'S256 = base64url của SHA-256.'),
-    choice('native-agent', 'Native OAuth nên mở authorization bằng cách nào?', 'Dùng external user-agent phù hợp RFC Provider.', [['Browser hoặc Custom Tabs', 'Giữ boundary user-agent.'], ['Tạo WebView bridge thu thập password', 'Sai trust boundary.']], [0]),
-    choice('logs', 'Chọn dữ liệu cần bỏ khỏi log auth.', 'Tránh rò credential/token material.', [['Access token', 'Thông tin xác thực.'], ['Code verifier', 'Bí mật ngắn hạn.'], ['Mã lỗi đã chuẩn hóa không có credential', 'Có thể giữ khi cần chẩn đoán và privacy cho phép.']], [0, 1], 'multiple'),
+    choice('bridge', 'WebView hiển thị tài liệu từ bên ngoài và không cần gọi chức năng Android. Nên cấu hình cầu nối JavaScript như thế nào?', 'Giảm quyền mặc định.', [['Không bật bridge', 'Không phơi API native không cần.'], ['Bật bridge toàn quyền rồi kiểm title', 'Title không xác thực caller.']], [0], 'single', undefined, true),
+    truth('pkce', 'Dùng PKCE cho phép bỏ kiểm tra `state`, URI chuyển hướng và các bước xác thực OIDC khác.', false, 'Các ràng buộc có mục đích riêng.', 'Giữ validation theo flow.'),
+    fill('pkce-mode', 'Trong PKCE, giá trị `code_challenge_method` nào chỉ định phương pháp dùng SHA-256? Nhập đúng chữ hoa.', 'S256', 'S256 = base64url của SHA-256.'),
+    choice('native-agent', 'Ứng dụng Android nên mở trang cấp quyền OAuth bằng thành phần nào?', 'Dùng external user-agent phù hợp RFC Provider.', [['Browser hoặc Custom Tabs', 'Giữ boundary user-agent.'], ['Tạo WebView bridge thu thập password', 'Sai trust boundary.']], [0]),
+    choice('logs', 'Những dữ liệu xác thực nào cần loại khỏi log?', 'Tránh rò credential/token material.', [['Access token', 'Thông tin xác thực.'], ['Code verifier', 'Bí mật ngắn hạn.'], ['Mã lỗi đã chuẩn hóa không có credential', 'Có thể giữ khi cần chẩn đoán và privacy cho phép.']], [0, 1], 'multiple'),
   ],
   retry: [
-    choice('retry-public', 'OAuth client phát hành trong APK thuộc loại nào?', 'Không có cách bảo đảm secret nhúng.', [['Public client', 'Dùng cơ chế như PKCE.'], ['Confidential vì obfuscation', 'Obfuscation không biến APK thành secret store.']], [0], 'single', undefined, true),
-    truth('retry-frame', 'Chỉ biết URL top-level đủ tin origin mọi frame gọi addJavascriptInterface.', false, 'Không suy được caller origin từ top-level URL.', 'Giới hạn trust boundary.'),
-    fill('retry-identity', 'Điền viết tắt lớp nhận dạng OpenID Connect trên OAuth.', 'OIDC', 'OIDC bổ sung ID token và identity validation.'),
-    choice('retry-state', 'Callback có state không trùng pending request, xử lý gì?', 'Transaction không khớp.', [['Từ chối và ghi mã lỗi không chứa bí mật', 'Không đổi code lấy token từ callback này.'], ['Bỏ qua mismatch nếu có code', 'Phá kiểm ràng buộc request.']], [0]),
-    choice('retry-idtoken', 'Dùng token nào theo identity protocol để xác minh danh tính?', 'Theo OIDC validate ID token và thông tin issuer/audience.', [['ID token đã được kiểm xác thực', 'Có contract xác minh.'], ['Access token bất kỳ không validate', 'Không thể suy identity an toàn.']], [0]),
+    choice('retry-public', 'Ứng dụng OAuth được phân phối dưới dạng APK và không thể giữ bí mật client an toàn. OAuth xếp ứng dụng này vào nhóm nào?', 'Không có cách bảo đảm secret nhúng.', [['Public client', 'Dùng cơ chế như PKCE.'], ['Confidential vì obfuscation', 'Obfuscation không biến APK thành secret store.']], [0], 'single', undefined, true),
+    truth('retry-frame', 'Biết URL của trang chính trong WebView đủ để tin cậy nguồn của mọi frame gọi `addJavascriptInterface`.', false, 'Không suy được caller origin từ top-level URL.', 'Giới hạn trust boundary.'),
+    fill('retry-identity', 'OpenID Connect được viết tắt thế nào?', 'OIDC', 'OIDC bổ sung ID token và identity validation.', true),
+    choice('retry-state', 'Giá trị `state` trong callback không khớp với yêu cầu đăng nhập đang chờ. Ứng dụng nên làm gì?', 'Transaction không khớp.', [['Từ chối và ghi mã lỗi không chứa bí mật', 'Không đổi code lấy token từ callback này.'], ['Bỏ qua mismatch nếu có code', 'Phá kiểm ràng buộc request.']], [0]),
+    choice('retry-idtoken', 'Theo OIDC, dùng token nào sau khi đã xác thực chữ ký và các claim cần thiết để xác minh danh tính người dùng?', 'Theo OIDC validate ID token và thông tin issuer/audience.', [['ID token đã được kiểm xác thực', 'Có contract xác minh.'], ['Access token bất kỳ không validate', 'Không thể suy identity an toàn.']], [0]),
   ],
   cards: [['pkce', 'Verifier và challenge đi ở hai bước nào?', 'Challenge ở authorization request; verifier ở token exchange.'], ['webview', 'Khi tài liệu không cần quyền native, WebView nên cấu hình gì?', 'Tắt bridge và tránh JS khi nội dung không cần.']],
 })

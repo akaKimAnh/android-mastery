@@ -14,18 +14,18 @@ export const references = {
   objectives: [
     'Vẽ được quan hệ giữa biến, thuộc tính và đối tượng sau phép gán hoặc gọi hàm.',
     'Dự đoán chỗ nào thay đổi khi ghi vào đối tượng so với gán lại biến.',
-    'Chọn giữa chia sẻ tham chiếu, sao chép container và sao chép phần tử theo quyền sở hữu.',
+    'Quyết định khi nào dùng chung đối tượng, khi nào sao chép danh sách và khi nào phải sao chép từng phần tử.',
   ],
   definitions: [
     { term: 'Reference', meaning: 'Giá trị cho phép truy cập một đối tượng. Nhiều biến hoặc thuộc tính có thể giữ giá trị tham chiếu tới cùng một đối tượng.' },
     { term: 'Object identity', meaning: 'Định danh của một đối tượng cụ thể trong quá trình chạy. So sánh hai tham chiếu đối tượng bằng === để kiểm tra chúng có trỏ đến cùng đối tượng hay không.' },
-    { term: 'Aliasing', meaning: 'Nhiều đường truy cập cùng một đối tượng. Việc sửa trạng thái quan sát được qua các alias khác.' },
+    { term: 'Aliasing', meaning: 'Nhiều biến hoặc thuộc tính trỏ tới cùng một đối tượng. Sửa đối tượng qua một biến thì các biến còn lại cũng đọc được trạng thái mới.' },
   ],
   mechanism: [
     'Hãy vẽ một ô cho mỗi biến và hộp cho mỗi đối tượng. Khi chạy val second = first, vẽ một mũi tên từ second tới hộp mà first đang trỏ tới. Phép gán sao chép giá trị tham chiếu chứ không gọi constructor của đối tượng.',
-    'Với second.count += 1, trước hết đọc giá trị count qua second rồi ghi kết quả trở lại hộp. Với second = Counter(0), chỉ đổi mũi tên ở ô second. Điểm mà toán tử gán cập nhật quyết định tác động của câu lệnh.',
-    'Tham số hàm nhận giá trị tham chiếu của đối số. Một hàm nhận MutableList có thể sửa list của caller qua tham chiếu đó. Hàm vẫn chỉ có các biến cục bộ của chính nó; gán một biến cục bộ sang list khác không đổi biến của caller.',
-    'Khi hai wrapper có thuộc tính trỏ tới cùng container, tạo wrapper mới chỉ tách lớp ngoài. Nếu phần tử trong container cũng khả biến, sao chép container vẫn để lại alias ở tầng phần tử. Dừng sao chép ở ranh giới nơi trạng thái còn được phép chia sẻ.',
+    'second.count += 1 sửa đối tượng mà second đang trỏ tới, nên first cũng thấy count tăng. second = Counter(0) chỉ đổi nơi second trỏ tới. first vẫn trỏ tới Counter cũ.',
+    'Khi truyền một MutableList cho hàm, tham số nhận một bản sao của tham chiếu. Hàm có thể sửa chính danh sách qua tham chiếu đó. Nếu hàm gán một biến cục bộ sang danh sách khác, biến ở nơi gọi vẫn giữ tham chiếu ban đầu.',
+    'Nếu hai đối tượng bọc cùng một danh sách, tạo đối tượng bọc mới vẫn có thể dùng chung danh sách. Sao chép riêng danh sách giúp việc thêm hoặc xóa phần tử độc lập. Muốn sửa một phần tử có thể thay đổi mà giữ nguyên bản gốc, hãy sao chép phần tử đó hoặc dùng phần tử bất biến.',
   ],
   diagram: {
     caption: 'Quan hệ tham chiếu trong ví dụ Counter',
@@ -57,7 +57,7 @@ export const references = {
   applications: [
     { case: 'Bản nháp có thể hủy', choice: 'Cô lập phần có thể sửa, hoặc dùng model bất biến và tạo giá trị mới khi chỉnh sửa.', tradeoff: 'Tạo bản sao tốn bộ nhớ theo phần dữ liệu được sao chép; model bất biến buộc thay phần tử/upstream state khi cập nhật nhưng giúp kiểm soát quan sát thay đổi.' },
     { case: 'Giữ chung tài nguyên có vòng đời rõ ràng', choice: 'Chia sẻ tham chiếu tới cùng đối tượng khi caller và callee cùng cần tài nguyên đó và quyền ghi rõ ràng.', tradeoff: 'Ít cấp phát hơn. Nhiều writer tạo coupling, làm việc theo dõi thay đổi và kiểm thử khó hơn.' },
-    { case: 'So sánh dữ liệu từ API với UI state', choice: 'So sánh nội dung theo contract bằng == nếu cần xác định dữ liệu có đổi. Dùng === trong test để xác minh bản nháp đã tách đúng đối tượng.', tradeoff: 'Structural equality có thể phụ thuộc số phần tử. === chỉ trả lời câu hỏi về định danh.' },
+    { case: 'So sánh dữ liệu từ API với UI state', choice: 'So sánh nội dung theo cam kết của API bằng == nếu cần xác định dữ liệu có đổi. Dùng === trong test để xác minh bản nháp đã tách đúng đối tượng.', tradeoff: 'Structural equality có thể phụ thuộc số phần tử. === chỉ trả lời câu hỏi về định danh.' },
   ],
   mistakes: [
     { symptom: 'Bấm Hủy nhưng dữ liệu đã lưu đổi theo bản nháp.', cause: 'draft và saved chia sẻ list hoặc phần tử.', fix: 'Viết test sửa bản nháp, sau đó kiểm tra saved giữ nguyên. Dùng === tại từng tầng để xác định biên cần tách.' },
@@ -77,7 +77,7 @@ export const references = {
   glossary: [
     { term: 'Snapshot', meaning: 'Dữ liệu thể hiện trạng thái tại một thời điểm, được bảo vệ khỏi các cập nhật sau thời điểm đó trong phạm vi contract.' },
     { term: 'Shallow copy', meaning: 'Sao chép lớp ngoài và giữ các tham chiếu lồng.' },
-    { term: 'Read-only interface', meaning: 'Interface chỉ cung cấp thao tác đọc cho caller; trạng thái bên dưới vẫn có thể đổi qua alias có quyền ghi.' },
+    { term: 'Read-only interface', meaning: 'Interface chỉ cung cấp thao tác đọc cho bên gọi; trạng thái bên dưới vẫn có thể đổi qua alias có quyền ghi.' },
   ],
   references: [
     { title: 'Kotlin Documentation · Equality', url: 'https://kotlinlang.org/docs/equality.html' },
@@ -104,37 +104,37 @@ export const references = {
       expected: '17\n0\nfalse',
       solution: 'fun record(station: Station, value: Int): Station {\n    station.value = value\n    return Station(0)\n}',
       explanation: 'Ghép hàm với mã khởi đầu. record nhận tham chiếu tới trạm cũ và ghi lên nó. Caller gán biến current bằng đối tượng mới. observer giữ tham chiếu tới trạm đã nhận số đo 17.',
-      rubric: ['Trạm cũ có số đo bằng tham số được truyền.', 'Trạm mới có số đo 0 và khác định danh.', 'Giải thích vai trò của phép gán current ở caller.'],
+      rubric: ['Trạm cũ có số đo bằng tham số được truyền.', 'Trạm mới có số đo 0 và khác định danh.', 'Giải thích vai trò của phép gán current ở nơi gọi.'],
     },
   ],
   interviews: [
-    { question: 'val list: List<T> có bảo đảm dữ liệu bất biến không?', answer: 'val cố định ô biến và List chỉ cho quyền đọc ở nơi có tham chiếu này. Nếu backing collection hoặc phần tử còn alias ghi được, nội dung vẫn thay đổi. Muốn snapshot cần tách biên ghi và kiểm tra cả phần tử.' },
-    { question: 'Khi nào copy() của data class đủ để tạo bản nháp?', answer: 'Khi các thuộc tính dùng chung đều bất biến, hoặc contract cho phép chia sẻ chúng. Với MutableList của object khả biến, xem xét sao chép cả container và phần tử sẽ bị sửa.' },
+    { question: 'val list: List<T> có bảo đảm dữ liệu bất biến không?', answer: 'val cố định ô biến và List chỉ cho quyền đọc ở nơi có tham chiếu này. Nếu backing collection hoặc phần tử còn alias ghi được, nội dung vẫn thay đổi. Muốn snapshot cần tách ranh giới quyền sửa dữ liệu và kiểm tra cả phần tử.' },
+    { question: 'Khi nào copy() của data class đủ để tạo bản nháp?', answer: 'Khi các thuộc tính dùng chung đều bất biến, hoặc contract cho phép chia sẻ chúng. Với MutableList của đối tượng có thể thay đổi, xem xét sao chép cả container và phần tử sẽ bị sửa.' },
     { question: 'Bạn kiểm thử màn hình chỉnh sửa để bắt lỗi aliasing thế nào?', answer: 'Tạo saved có phần tử lồng, tạo draft, sửa trường lồng lẫn cấu trúc list rồi chạy luồng hủy. Kiểm tra saved giữ nguyên theo nội dung. Nếu thất bại, kiểm tra === tại từng tầng để tìm alias.' },
   ],
   quiz: [
-    { id: 'assign', kind: 'single', critical: true, prompt: 'val b = a với a là Counter khả biến tạo ra điều gì?', correct: ['alias'], explanation: 'Phép gán giữ giá trị tham chiếu đến cùng Counter.', options: [
-      { id: 'alias', label: 'Một biến thứ hai trỏ cùng Counter', feedback: 'Hai biến có chung đích.' },
-      { id: 'copy', label: 'Một Counter có nội dung giống hệt', feedback: 'Phép gán không gọi constructor hay copy().' },
-      { id: 'freeze', label: 'Một Counter bị khóa ghi', feedback: 'val chỉ giới hạn gán lại biến b.' },
+    { id: 'assign', kind: 'single', critical: true, prompt: 'Cho `a` trỏ đến một đối tượng `Counter`. Sau lệnh `val b = a`, điều gì xảy ra?', correct: ['alias'], explanation: 'Phép gán giữ giá trị tham chiếu đến cùng Counter.', options: [
+      { id: 'alias', label: '`a` và `b` trỏ đến cùng một đối tượng `Counter`', feedback: 'Hai biến có chung đích.' },
+      { id: 'copy', label: 'Kotlin tạo một `Counter` mới có nội dung giống đối tượng cũ', feedback: 'Phép gán không gọi constructor hay copy().' },
+      { id: 'freeze', label: 'Kotlin khóa đối tượng `Counter` nên không thể sửa', feedback: 'val chỉ giới hạn gán lại biến b.' },
     ] },
     { id: 'rebind', kind: 'output', prompt: 'Chương trình in gì?', code: 'class Box(var n: Int)\nval a = Box(2)\nvar b = a\nb = Box(9)\nprintln(a.n)', correct: ['two'], explanation: 'Gán lại b không sửa box mà a giữ.', options: [
       { id: 'two', label: '2', feedback: 'a vẫn trỏ tới Box(2).' },
       { id: 'nine', label: '9', feedback: '9 thuộc Box mới của b.' },
     ] },
-    { id: 'readonly', kind: 'boolean', prompt: 'Gán MutableList vào biến có kiểu List luôn tạo snapshot.', correct: ['false'], explanation: 'Việc dùng một kiểu read-only vẫn giữ nguyên tham chiếu.', options: [
+    { id: 'readonly', kind: 'boolean', prompt: 'Khi gán một `MutableList` cho biến kiểu `List`, Kotlin luôn tạo ra một danh sách mới độc lập với danh sách ban đầu.', correct: ['false'], explanation: 'Việc dùng một kiểu read-only vẫn giữ nguyên tham chiếu.', options: [
       { id: 'true', label: 'Đúng', feedback: 'Kiểu tĩnh chỉ thay đổi API khả dụng.' },
       { id: 'false', label: 'Sai', feedback: 'Alias MutableList có thể ghi lên đối tượng đó.' },
     ] },
-    { id: 'copy-list', kind: 'multiple', prompt: 'Với val b = a.toMutableList() và phần tử của a là MutableBox, chọn mọi phát biểu đúng.', correct: ['separate', 'alias'], explanation: 'Container đã tách, phần tử vẫn được chia sẻ.', options: [
-      { id: 'separate', label: 'Thêm phần tử vào b không làm a tăng kích thước', feedback: 'Cấu trúc list có biên riêng.' },
-      { id: 'alias', label: 'Sửa b[0].n có thể đổi giá trị đọc qua a[0]', feedback: 'Hai list dùng cùng đối tượng phần tử.' },
-      { id: 'deep', label: 'Mỗi MutableBox trong b đều là bản sao mới', feedback: 'toMutableList không gọi constructor của phần tử.' },
+    { id: 'copy-list', kind: 'multiple', prompt: 'Cho `val b = a.toMutableList()`. Các phần tử của `a` là đối tượng `MutableBox` có thuộc tính `var n`. Những phát biểu nào đúng?', correct: ['separate', 'alias'], explanation: '`toMutableList()` tạo một danh sách mới cho phép thêm, xóa riêng. Các phần tử ban đầu vẫn là những đối tượng cũ.', options: [
+      { id: 'separate', label: 'Thêm phần tử vào `b` không làm `a` tăng kích thước', feedback: 'Hai danh sách có cấu trúc độc lập.' },
+      { id: 'alias', label: 'Sửa `b[0].n` có thể làm giá trị đọc qua `a[0].n` thay đổi', feedback: 'Hai danh sách ban đầu trỏ đến cùng đối tượng ở vị trí 0.' },
+      { id: 'deep', label: 'Mỗi `MutableBox` trong `b` là một đối tượng mới', feedback: '`toMutableList()` chỉ sao chép tham chiếu đến phần tử.' },
     ] },
-    { id: 'identity', kind: 'fill', prompt: 'Điền toán tử Kotlin kiểm tra hai tham chiếu trỏ cùng đối tượng.', accepted: ['==='], explanation: '=== kiểm tra định danh. == gọi cơ chế equality theo nội dung của kiểu.' },
+    { id: 'identity', kind: 'fill', prompt: 'Ký hiệu nào kiểm tra hai tham chiếu có trỏ đến cùng một đối tượng?', accepted: ['==='], explanation: '=== kiểm tra định danh. == gọi cơ chế equality theo nội dung của kiểu.' },
   ],
   retry: [
-    { id: 'retry-val', kind: 'boolean', critical: true, prompt: 'Nếu val a = Counter(1) và val b = a, thao tác b.count++ được phép khi count là public var.', correct: ['true'], explanation: 'Sửa thuộc tính khác với gán lại biến.', options: [
+    { id: 'retry-val', kind: 'boolean', critical: true, prompt: 'Cho `val a = Counter(1)` và `val b = a`. Nếu `count` là thuộc tính `var` công khai, bạn có thể chạy `b.count++`.', correct: ['true'], explanation: 'Sửa thuộc tính khác với gán lại biến.', options: [
       { id: 'true', label: 'Đúng', feedback: 'count có setter và đối tượng vẫn có thể sửa.' },
       { id: 'false', label: 'Sai', feedback: 'val không ngăn gọi setter của đối tượng.' },
     ] },
@@ -142,17 +142,17 @@ export const references = {
       { id: 'both-three', label: '3 rồi 3', feedback: 'Hai đối tượng có thể có cùng nội dung.' },
       { id: 'four', label: '4 rồi 4', feedback: 'Gán lại a đã tách hai tham chiếu.' },
     ] },
-    { id: 'retry-snapshot', kind: 'single', prompt: 'Phần tử là String. Cần một danh sách có thể thêm/xóa độc lập với danh sách gốc. Chọn cách đơn giản nhất.', correct: ['list'], explanation: 'Sao chép container đủ vì String bất biến.', options: [
+    { id: 'retry-snapshot', kind: 'single', prompt: 'Danh sách `original` chứa các chuỗi. Bạn cần một danh sách riêng để thêm, xóa phần tử mà không thay đổi `original`. Chọn cách đơn giản nhất.', correct: ['list'], explanation: 'Sao chép container đủ vì String bất biến.', options: [
       { id: 'list', label: 'original.toMutableList()', feedback: 'Cấu trúc mới có thao tác thêm/xóa độc lập.' },
       { id: 'typed', label: 'val draft: List<String> = original', feedback: 'Gán kiểu List vẫn chia sẻ container.' },
       { id: 'same', label: 'val draft = original', feedback: 'draft là alias của original.' },
     ] },
-    { id: 'retry-copy', kind: 'multiple', prompt: 'Invoice là data class có thuộc tính lines: MutableList<Line>. Sau invoice.copy(), chọn mọi phát biểu đúng.', correct: ['invoice', 'lines'], explanation: 'Wrapper mới giữ giá trị thuộc tính từ wrapper gốc.', options: [
-      { id: 'invoice', label: 'Hai Invoice có định danh khác nhau', feedback: 'copy tạo wrapper mới.' },
-      { id: 'lines', label: 'Hai Invoice chia sẻ lines', feedback: 'Thuộc tính lines được gán theo giá trị tham chiếu.' },
-      { id: 'immutable', label: 'Chỉ Invoice mới sửa được lines', feedback: 'Cả hai tham chiếu đều có quyền gọi API của MutableList.' },
+    { id: 'retry-copy', kind: 'multiple', prompt: '`Invoice` là data class có thuộc tính `lines: MutableList<Line>` trong constructor chính. Sau `invoice.copy()`, những phát biểu nào đúng?', correct: ['invoice', 'lines'], explanation: '`copy()` tạo một `Invoice` mới và lấy giá trị thuộc tính từ `Invoice` cũ. Với `lines`, giá trị đó là tham chiếu đến cùng một danh sách.', options: [
+      { id: 'invoice', label: 'Hai `Invoice` là hai đối tượng khác nhau', feedback: '`copy()` gọi constructor chính để tạo đối tượng mới.' },
+      { id: 'lines', label: 'Hai `Invoice` trỏ đến cùng danh sách `lines`', feedback: 'Không truyền `lines` mới nên bản sao dùng lại tham chiếu cũ.' },
+      { id: 'immutable', label: 'Chỉ `Invoice` mới có thể thay đổi nội dung của `lines`', feedback: 'Cả hai `Invoice` đều có thể sửa cùng `MutableList` qua thuộc tính của mình.' },
     ] },
-    { id: 'retry-operator', kind: 'fill', prompt: 'Điền toán tử kiểm tra structural equality trong Kotlin.', accepted: ['=='], explanation: '== so sánh theo quy tắc equality của kiểu. === kiểm tra định danh.' },
+    { id: 'retry-operator', kind: 'fill', prompt: 'Toán tử Kotlin nào so sánh hai giá trị theo quy tắc `equals` của kiểu?', accepted: ['=='], explanation: '== so sánh theo quy tắc equality của kiểu. === kiểm tra định danh.' },
   ],
   cards: [
     { id: 'alias', prompt: 'Sau val b = a, phân biệt b.value = 2 với việc gán lại biến a.', answer: 'Ghi value cập nhật đối tượng chung. Gán lại a đổi tham chiếu của a, còn b giữ tham chiếu cũ.' },

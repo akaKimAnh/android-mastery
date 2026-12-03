@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { Lesson } from '../curriculum/schema.ts'
 import { Quiz } from '../assessment/Quiz.tsx'
+import { masteryThreshold } from '../assessment/grading.ts'
 import { recordAttempt, visitLesson, type ChangeProgress, type Progress } from '../progress/model.ts'
 import { Code } from './Code.tsx'
 import { lessonsById } from '../curriculum/catalog.ts'
 
 const sections = [
-  ['concept', 'Cơ chế'], ['examples', 'Ví dụ'], ['tradeoffs', 'Ứng dụng và trade-offs'],
+  ['concept', 'Cơ chế'], ['examples', 'Ví dụ'], ['tradeoffs', 'Khi nào nên dùng'],
   ['mistakes', 'Lỗi và cách sửa'], ['practice', 'Bài tập'], ['interview', 'Phỏng vấn'],
   ['summary', 'Tổng kết'], ['quiz', 'Kiểm tra cuối bài'],
 ] as const
@@ -60,7 +61,7 @@ export function Reader({ lesson, progress, mutate }: {
         <h2>Mục tiêu học tập</h2>
         <ul>{lesson.objectives.map(objective => <li key={objective}>{objective}</li>)}</ul>
         {lesson.prerequisites.length > 0 && <>
-          <h3>Kiến thức tiên quyết</h3>
+          <h3>Nên học trước</h3>
           <ul>{lesson.prerequisites.map(id => <li key={id}><a href={`#/lesson/${id}`}>{lessonsById.get(id)?.title ?? id}</a></li>)}</ul>
         </>}
         <p className="notice">{lesson.assumptions}</p>
@@ -78,29 +79,29 @@ export function Reader({ lesson, progress, mutate }: {
           <h2>Ví dụ</h2>
           {lesson.examples.map(example => <div key={example.title}>
             <h3>{example.title}</h3><p>{example.context}</p>
-            <p className="muted">{example.mode === 'kotlin-jvm' ? 'Chạy trên Kotlin/JVM' : example.mode === 'android' ? 'Cần Android dependencies' : 'Mã minh họa'}</p>
+            <p className="muted">{example.mode === 'kotlin-jvm' ? 'Chạy bằng Kotlin/JVM' : example.mode === 'android' ? 'Chạy trong dự án Android' : 'Mã minh họa'}</p>
             <Code code={example.code} /><h4>Kết quả</h4><Code code={example.output} plain /><p>{example.explanation}</p>
           </div>)}
         </section>
         <section id="tradeoffs" tabIndex={-1}>
-          <h2>Ứng dụng và trade-offs</h2>
+          <h2>Khi nào nên dùng và cần cân nhắc gì?</h2>
           {lesson.applications.map(item => <div key={item.case}><h3>{item.case}</h3><p>{item.choice}</p><p>{item.tradeoff}</p></div>)}
         </section>
         <section id="mistakes" tabIndex={-1}>
           <h2>Lỗi và cách sửa</h2>
           {lesson.mistakes.map(item => <div key={item.symptom}><h3>{item.symptom}</h3><p>{item.cause}</p><p>{item.fix}</p></div>)}
-          <h3>Best practices</h3><ul>{lesson.practices.map(item => <li key={item}>{item}</li>)}</ul>
+          <h3>Cách làm nên áp dụng</h3><ul>{lesson.practices.map(item => <li key={item}>{item}</li>)}</ul>
         </section>
         <section id="practice" tabIndex={-1}>
           <h2>Bài tập thực hành</h2>
-          <p>Chạy bài trong môi trường Kotlin của bạn, rồi đối chiếu lời giải và tự kiểm tra theo rubric.</p>
+          <p>Hãy làm bài trước rồi đối chiếu với lời giải và các tiêu chí tự kiểm tra bên dưới.</p>
           {lesson.exercises.map(exercise => <div key={exercise.title}>
             <h3>{exercise.title}</h3><p>{exercise.task}</p>
-            {exercise.mode && <p className="muted">{exercise.mode === 'android' ? 'Cần Android dependencies' :
-              exercise.mode === 'illustrative' ? 'Mã minh họa' : 'Chạy trên Kotlin/JVM'}</p>}
+            {exercise.mode && <p className="muted">{exercise.mode === 'android' ? 'Chạy trong dự án Android' :
+              exercise.mode === 'illustrative' ? 'Mã minh họa' : 'Chạy bằng Kotlin/JVM'}</p>}
             <Code code={exercise.starter} />
             <h4>Kết quả mong đợi</h4><Code code={exercise.expected} plain />
-            <details><summary>Mở lời giải và rubric</summary><Code code={exercise.solution} /><p>{exercise.explanation}</p>
+            <details><summary>Xem lời giải và tiêu chí tự chấm</summary><Code code={exercise.solution} /><p>{exercise.explanation}</p>
               <ul>{exercise.rubric.map(item => <li key={item}>{item}</li>)}</ul>
             </details>
           </div>)}
@@ -116,7 +117,7 @@ export function Reader({ lesson, progress, mutate }: {
         </section>
         <section id="quiz" tabIndex={-1}>
           <h2>Kiểm tra cuối bài</h2>
-          <p>Đạt từ 80% và trả lời đúng các câu kiểm tra hiểu lầm trọng yếu để đưa thẻ vào lịch ôn.</p>
+          <p>Để qua bài và mở thẻ ôn, bạn cần trả lời đúng ít nhất {masteryThreshold}% số câu và không được sai câu bắt buộc. Các câu bắt buộc có ghi chú ngay dưới đề.</p>
           <Quiz quiz={lesson.quiz} retryQuestions={lesson.retry} attempts={attempts} save={(kind, answers) => {
             const id = crypto.randomUUID()
             const now = new Date()
