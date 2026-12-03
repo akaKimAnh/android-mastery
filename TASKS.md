@@ -90,5 +90,5 @@ Mỗi bài công bố cần ID ổn định, cấp/module, prerequisite, thời 
 
 - Chrome và Edge headless không khởi chạy được trong môi trường Windows giới hạn quyền. Còn kiểm tra bàn phím, hiển thị mobile, chấm bài qua UI, ghi và chuyển đổi IndexedDB, sao lưu/khôi phục, tải lại offline sau khi Service Worker sẵn sàng và cập nhật cache trên trình duyệt thật.
 - Còn chạy mẫu Android trong project sạch với đầy đủ code generation và trên thiết bị hoặc emulator hoạt động. Các bài benchmark cần thiết bị thực và kết quả đo riêng.
-- Workspace chưa có repository Git đích. Workflow GitHub Pages chưa chạy và website chưa được xuất bản công khai.
+- Repository đích là `akaKimAnh/android-mastery`. Lần chạy đầu trên GitHub Actions dừng ở `npm ci` với `Invalid Version:`. Đã bổ sung metadata từ registry npm cho 5 dependency tùy chọn bị thiếu phiên bản trong lockfile, đồng thời đối chiếu các binding Linux x64. Cài mới offline và `npm run check` trên Windows đã qua. Còn đẩy bản sửa và xác nhận lại job build/deploy trên runner Ubuntu.
 
