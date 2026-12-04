@@ -55,7 +55,7 @@ fun main() {
     ['Đặt backing var trong interface.', 'Interface không giữ backing state instance.', 'Đưa state vào implementer hoặc abstract class; computed getter chỉ đọc thông tin sẵn.'],
     ['Lớp con phụ thuộc thứ tự hook trong init.', 'Virtual call sớm khi state chưa khởi tạo.', 'Gọi hook trong method sau constructor hoặc truyền dữ liệu cần dùng qua constructor.'],
   ],
-  practices: ['Diễn tả pre/post-condition trong contract chung.', 'Giữ protected API nhỏ.', 'Test với nhiều implementation thay vì chỉ gọi trực tiếp subclass.'],
+  practices: ['Diễn tả pre/post-condition trong contract chung.', 'Giữ protected API nhỏ.', 'Kiểm thử với nhiều implementation thay vì chỉ gọi trực tiếp subclass.'],
   summary: ['Interface đặt vai trò và contract. Abstract class có thể chia sẻ state và implementation.', 'Xung đột default cần override rõ.'],
   glossary: [['Backing field', 'Vùng lưu giá trị của property trong instance khi có cơ chế lưu.'], ['Template method', 'Phương thức kiểm soát trình tự chung và gọi hook cung cấp bởi subclass.']],
   references: [['Kotlin Interfaces', 'https://kotlinlang.org/docs/interfaces.html'], ['Kotlin Inheritance', 'https://kotlinlang.org/docs/inheritance.html']],

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { lessons, lessonsById } from '../src/curriculum/catalog.ts'
 import { roadmap, trackId } from '../src/curriculum/roadmap.ts'
 import { lessonSchema } from '../src/curriculum/schema.ts'
+import { studyGuide } from '../src/curriculum/study-guide.ts'
 
 function unique(items: string[], label: string) {
   assert.equal(new Set(items).size, items.length, `ID trùng: ${label}`)
@@ -9,6 +10,10 @@ function unique(items: string[], label: string) {
 
 unique(roadmap.flatMap(level => level.topics.map(([id]) => id)), 'chủ đề')
 unique(lessons.map(lesson => lesson.id), 'bài học')
+for (const stage of studyGuide) {
+  unique([...stage.lessons], stage.title)
+  for (const id of stage.lessons) assert(lessonsById.has(id), `Bài học ${id} trong chặng ${stage.title} không tồn tại`)
+}
 
 for (const data of lessons) {
   const lesson = lessonSchema.parse(data)

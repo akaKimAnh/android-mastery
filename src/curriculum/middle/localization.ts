@@ -35,7 +35,7 @@ import android.content.Context
 fun inboxLabel(context: Context, count: Int): String =
     context.resources.getQuantityString(R.plurals.inbox_count, count, count)`, 'count=1 hiện 1 message. count=4 hiện 4 messages.',
       'count đầu để chọn category, count thứ hai thay format. Bản dịch khác phải theo category và câu đầy đủ của ngôn ngữ đó.', 'android'],
-    ['Tên và hành động không dựa hình icon', 'Render DismissNotice trong Compose; nhãn thật lấy từ resources trong app.',
+    ['Tên và hành động không dựa hình icon', 'Render DismissNotice trong Compose; nhãn thật lấy từ resources trong ứng dụng.',
       `import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +48,7 @@ fun DismissNotice(onDismiss: () -> Unit) {
   ],
   applications: [
     ['Màn hình có nhiều số lượng và đơn vị', 'Dùng plurals hoặc formatter locale, giữ dữ liệu domain dùng kiểu số.', 'Testing cần vài locale đại diện, kể cả nhóm plural nhiều hơn hai.'],
-    ['Công cụ có custom điều khiển màu sắc', 'Thêm text/semantics state, hỗ trợ thao tác bàn phím và vùng chạm.', 'Test với custom rendering cần xác minh semantics tree cùng behavior.'],
+    ['Công cụ có custom điều khiển màu sắc', 'Thêm text/semantics state, hỗ trợ thao tác bàn phím và vùng chạm.', 'Kiểm thử với custom rendering cần xác minh semantics tree cùng behavior.'],
   ],
   mistakes: [
     ['n == 1 ? singular : plural cho mọi locale.', 'Các ngôn ngữ có quy tắc plural khác.', 'Dùng plurals resource với quantity.'],
@@ -63,7 +63,7 @@ fun DismissNotice(onDismiss: () -> Unit) {
       'import java.util.Locale\nimport java.text.NumberFormat\n\nfun main() {\n    println(formatCount(2500, Locale.US))\n    println(formatCount(2500, Locale.GERMANY))\n}', '2,500\n2.500',
       'fun formatCount(count: Int, locale: Locale): String = NumberFormat.getIntegerInstance(locale).format(count)',
       'Không lấy default locale ẩn trong test. Domain tiếp tục giữ Int.', ['Locale ảnh hưởng đúng dấu phân nhóm.', 'Input 0 hoạt động.']],
-    ['Đặt label cho tác vụ lưu', 'Trong app Compose, viết SaveAction nhận nhãn localized, enabled và onSave. Dùng Button chuẩn.',
+    ['Đặt label cho tác vụ lưu', 'Trong ứng dụng Compose, viết SaveAction nhận nhãn localized, enabled và onSave. Dùng Button chuẩn.',
       'import androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.Composable',
       'Khi enabled, người dùng focus và kích hoạt được nút có nhãn truyền vào. Khi disabled, thao tác không gọi onSave.',
       '@Composable\nfun SaveAction(label: String, enabled: Boolean, onSave: () -> Unit) {\n    Button(onClick = onSave, enabled = enabled) { Text(label) }\n}',
@@ -86,7 +86,7 @@ fun DismissNotice(onDismiss: () -> Unit) {
     truth('retry-font', 'Một ô có chiều cao cố định có thể cắt mất nội dung khi người dùng tăng cỡ chữ.', true, 'Layout cần cho text wrap/tăng size.', 'Test font scale thực.'),
     fill('retry-quantity', 'Phương thức nào của `Resources` lấy chuỗi từ tài nguyên số lượng (plurals)? Nhập tên phương thức.', ['getQuantityString', 'getQuantityString()'], 'Quantity điều khiển category.'),
     choice('retry-sentence', 'Vì sao ghép từng mảnh `"You have" + số lượng + "files"` làm câu khó dịch tự nhiên?', 'Thứ tự và ngữ pháp dịch khác nhau.', [['Khó dịch trọn câu đúng locale', 'Dùng resource câu đầy đủ.'], ['Không có nếu dùng +', 'Toán tử không giải quyết ngữ pháp.']], [0]),
-    choice('retry-test', 'Bạn muốn kiểm tra giao diện với chữ dài và ngôn ngữ viết từ phải sang trái. Cách kiểm thử nào phù hợp?', 'Dùng fixture locale phù hợp và tương tác thật.', [['Pseudolocale, font lớn, focus/TalkBack', 'Kiểm nội dung và khả năng dùng.'], ['Chỉ snapshot English mặc định', 'Không bao phủ biến thể.']], [0]),
+    choice('retry-test', 'Bạn muốn kiểm tra giao diện với chữ dài và ngôn ngữ viết từ phải sang trái. Cách kiểm thử nào phù hợp?', 'Dùng dữ liệu thử locale phù hợp và tương tác thật.', [['Pseudolocale, font lớn, focus/TalkBack', 'Kiểm nội dung và khả năng dùng.'], ['Chỉ snapshot English mặc định', 'Không bao phủ biến thể.']], [0]),
   ],
   cards: [['plural', 'Quantity và formatArguments trong plurals khác gì?', 'Một chọn category locale, một điền giá trị hiển thị.'], ['semantics', 'Không dựa vào màu/hình đơn độc vì sao?', 'Cần nhãn/trạng thái có thể nhận bằng các phương thức sử dụng khác.']],
 })

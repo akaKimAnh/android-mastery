@@ -45,7 +45,7 @@ fun main() {
     ['Cho rằng crossinline giống noinline.', 'crossinline cấm non-local return khi cần wrapper, không tự biến parameter thành giá trị hàm lưu tùy ý.', 'Dùng noinline nếu cần lưu và chuyển chính lambda.'],
   ],
   practices: ['Chọn inline vì yêu cầu control flow/reified hoặc đã đo call-site.', 'Giữ public inline body nhỏ và có quy ước rõ ràng ổn định.', 'Test cả đường call trực tiếp và wrapper trì hoãn.'],
-  summary: ['inline ảnh hưởng cách gọi và khả năng bare return.', 'noinline để giữ giá trị hàm, crossinline để tránh non-local return trong wrapper.', 'reified hỗ trợ type test khả dụng, không xóa type erasure lồng.'],
+  summary: ['inline ảnh hưởng đến cách biên dịch lời gọi và việc lambda có thể dùng return để thoát khỏi hàm bên ngoài hay không.', 'Dùng noinline khi cần giữ lambda như một giá trị. Dùng crossinline khi vẫn muốn inline lambda nhưng phải chặn non-local return.', 'reified cho phép một số phép kiểm tra kiểu khi chạy. Nó không giúp đọc được mọi tham số kiểu nằm bên trong một kiểu generic.'],
   glossary: [['Non-local return', 'Return từ lambda ra khỏi hàm bao quanh trong ngữ cảnh inline được phép.'], ['Type token', 'Giá trị đại diện kiểu runtime truyền vào explicit.']],
   references: [['Kotlin Inline functions', 'https://kotlinlang.org/docs/inline-functions.html'], ['Kotlin Generics', 'https://kotlinlang.org/docs/generics.html']],
   exercises: [

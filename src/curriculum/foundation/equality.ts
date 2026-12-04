@@ -48,7 +48,7 @@ fun main() {
   ],
   mistakes: [
     ['contains thất bại sau khi sửa field var của key.', 'Field nằm trong hash và đã đổi sau insert.', 'Khóa bằng ID bất biến hoặc remove trước khi đổi và insert lại theo rule giao dịch.'],
-    ['Override equals nhưng để hashCode mặc định.', 'Hai instance được coi bằng nhau có thể có hash khác.', 'Override cả hai dựa trên cùng trường và test bằng key mới có dữ liệu bằng.'],
+    ['Override equals nhưng để hashCode mặc định.', 'Hai instance được coi bằng nhau có thể có hash khác.', 'Ghi đè equals và hashCode dựa trên cùng nhóm thuộc tính. Kiểm thử bằng một khóa khác có dữ liệu bằng nhau.'],
   ],
   practices: ['Test equal → same hash, collision, null và khóa đã chuẩn hóa.', 'Không test hoặc dựa vào trị số cụ thể của hash khi contract không cam kết.', 'Dùng contentHashCode tương ứng nếu định nghĩa equality dựa trên content của array.'],
   summary: ['Chọn equality theo mục tiêu quan sát.', 'Khóa băm phải ổn định khi được lưu. Collision không có nghĩa hai giá trị bằng nhau.'],

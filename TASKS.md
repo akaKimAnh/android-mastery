@@ -103,3 +103,24 @@ Mỗi bài công bố cần ID ổn định, cấp/module, prerequisite, thời 
 - Đã đối chiếu ID, khóa trắc nghiệm, mã ví dụ, mã bài tập và đáp án điền cũ với bản trước. Kotlin/JVM chạy 27 đoạn mã dự đoán kết quả, tất cả khớp với đáp án. `npm run check` qua 12 unit test và production build. Đã render tĩnh 78 route, kiểm tra định dạng mã trong câu hỏi, nhãn loại câu và 13 tệp precache dưới `/android-mastery/`.
 - Bản sửa đang ở workspace. Chưa kiểm thử thao tác qua trình duyệt thật hoặc xác nhận bản sửa trên GitHub Pages.
 
+### Cập nhật theo lộ trình Android 2026
+
+| Mốc | Tiêu chí nghiệm thu | Trạng thái |
+| --- | --- | --- |
+| Đối chiếu 20 trang PDF bản 2026.09 | Năm chặng có đề tài, tiêu chí tự kiểm tra và liên kết đến bài thật. | Đã thêm vào trang Lộ trình và kiểm tra ID bài ngay lúc build. |
+| Bổ sung giáo trình | Navigation 3 và Kotlin Multiplatform có đủ ví dụ, bài tập, phỏng vấn, hai bộ câu hỏi và thẻ ôn. | 66 bài và 61/61 nhóm chủ đề qua kiểm tra cấu trúc. |
+| Rà tiếng Việt | Dùng câu tự nhiên, giữ tên API, giải thích thuật ngữ khi rê chuột hoặc dùng bàn phím, gom câu chữ giao diện. | Đã sửa nội dung trên cả bảy cấp và gom câu chữ giao diện vào `src/ui/vi.ts`. |
+| Kiểm tra bản dựng | Chạy lint, typecheck, unit test, build và kiểm tra thao tác trên trình duyệt dưới đường dẫn con. | `npm run check` qua 12 unit test. Chromium chạy được ở `/android-mastery/`, kể cả tải lại khi mất mạng. |
+
+- Dùng PDF tại máy để đối chiếu. Web dẫn đến trang nguồn công khai của Dan Tech Academy, không chứa bản PDF hoặc bản trích xuất. Các chặng dùng đề tài tự luyện, dữ liệu mẫu và mục tiêu kiểm tra được. Website tiếp tục giữ các bài XML Views và các cấp chuyên sâu.
+- CameraX, thông báo đẩy, dịch vụ vị trí, Coil, WebSocket, Koin và Compose Multiplatform chưa có bài riêng. Trang Lộ trình nêu rõ các chủ đề này. Nội dung về backend và AI trong PDF là phần đọc thêm; website không tích hợp dịch vụ bên ngoài.
+- Đã kiểm tra tìm bài không dấu, mở tooltip bằng rê chuột, focus và chạm, đóng bằng Escape, bố cục 390 px, chấm bài 5/5 và ghi lần làm vào IndexedDB. Nhập bản JSON xuất từ Cài đặt thành công, tệp JSON hỏng bị từ chối. Ngày ôn được đặt sau một ngày khi qua bài và chuyển sang ba ngày sau khi trả lời đúng thẻ đến hạn.
+- Đối chiếu 64 bài đã có với bản trước. ID bài, mã nhóm dùng cho lịch sử đề, mã ví dụ, mã bài tập, kết quả công bố, đáp án và ID thẻ ôn khớp. Bài Compose cơ bản được chuyển điều kiện nên học trước về Android cơ bản và lambda. Kotlin/JVM 2.1.21 chạy đủ sáu ví dụ và lời giải JVM của hai bài mới, kết quả khớp.
+- Chưa chạy mẫu Navigation 3 trên Android hoặc biên dịch mẫu KMP với toolchain iOS. Chưa phát hành bản sửa.
+
+### Giao diện bạc, kem và vàng champagne
+
+- Đã cập nhật bảng màu sáng, tối, trang tổng quan, khối mã và biểu tượng PWA. Cỡ chữ đọc bài là 18 px ở mức Vừa và 21 px ở mức Lớn khi trình duyệt dùng cỡ chữ gốc 16 px. Khối mã tăng cỡ theo bài.
+- `npm run check` qua 12 unit test và bản dựng. Tỷ lệ tương phản thấp nhất trong các cặp đã đo là 11,69:1 cho chữ chính, 5,85:1 cho chữ phụ và 7,03:1 cho liên kết và mã tô màu.
+- Đã thử trên Chromium các chế độ Sáng, Tối và Theo hệ thống, đổi cỡ chữ qua Cài đặt và tải lại. Tổng quan, lộ trình, bài học và cài đặt không cuộn ngang ở 320, 390 và 1440 px.
+

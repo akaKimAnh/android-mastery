@@ -8,7 +8,7 @@ export const coroutines = kotlinLesson({
   objectives: ['Giải thích suspend/resume và thread.', 'Chọn launch hoặc async theo kết quả.', 'Thiết kế scope để chờ, hủy và nhận lỗi của coroutine con.'],
   definitions: [
     ['Suspension', 'Tạm dừng coroutine tại điểm có thể suspend để thread làm việc khác; suspend không bảo đảm mọi đường bên trong đều suspend.'],
-    ['Dispatcher', 'Thành phần context điều phối công việc. Main cho UI, Default cho CPU, IO cho thao tác blocking khi cần.'],
+    ['Dispatcher', 'Thành phần context điều phối công việc. Main cho giao diện, Default cho CPU, IO cho thao tác blocking khi cần.'],
     ['Job và Deferred', 'Job biểu diễn vòng đời, join và cancellation. Deferred là Job có kết quả qua await.'],
   ],
   mechanism: [
@@ -46,7 +46,7 @@ fun main() = runBlocking {
 }`, 'owner\nchild\ndone', 'Gate xác định thứ tự owner trước child. coroutineScope chờ child trước done.'],
   ],
   applications: [
-    ['Đọc file qua API đồng bộ', 'Đặt wrapper blocking trong withContext với IO dispatcher có thể inject.', 'Thread caller UI được rảnh nhưng cần kiểm API blocking thực sự dừng thế nào khi cancel.'],
+    ['Đọc tệp qua API đồng bộ', 'Đặt wrapper blocking trong withContext với IO dispatcher có thể inject.', 'Thread caller UI được rảnh nhưng cần kiểm API blocking thực sự dừng thế nào khi cancel.'],
     ['Tải hai nguồn bắt buộc cho một UI state', 'Dùng async trong coroutineScope nếu hai nguồn độc lập và đều cần thành công.', 'Concurrency tăng tải và cần giới hạn. Dùng tuần tự khi có dependency hoặc chi phí thao tác nhỏ.'],
   ],
   mistakes: [

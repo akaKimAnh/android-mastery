@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const viewModel = kotlinLesson({
-  id: 'android-viewmodel-saved-state', topic: 'process-death', title: 'ViewModel, SavedStateHandle và process death',
+  id: 'android-viewmodel-saved-state', topic: 'process-death', title: 'Khôi phục màn hình với ViewModel và SavedStateHandle',
   level: 2, module: 'Trạng thái màn hình', prerequisites: ['android-flow-hot-lifecycle', 'android-components-lifecycle'], minutes: 60,
   overview: 'Chọn nơi giữ trạng thái tùy trường hợp: xoay màn hình, rời màn hình, Android tạo lại tiến trình hoặc người dùng mở lại ứng dụng.',
   assumptions: 'Các ví dụ cần AndroidX Lifecycle 2.9.4. Khởi tạo ViewModel qua owner có SavedStateRegistry và factory hỗ trợ SavedStateHandle; ví dụ unit cần dependency Lifecycle và kotlinx-coroutines.',

@@ -64,7 +64,7 @@ fun main() {
     ['Khi nào groupBy đắt?', 'Khi cần giữ record của mọi nhóm và dữ liệu lớn. Nếu chỉ cần count có thể tích lũy per key.'],
   ],
   quiz: [
-    choice('flatten', 'Mỗi lô chứa một danh sách sản phẩm. Hàm nào lấy danh sách của từng lô rồi nối thành một danh sách chung?', 'flatMap map và flatten một tầng.', [['flatMap', 'Output phẳng.'], ['map', 'Output còn một tầng list.']], [0], 'single', undefined, true),
+    choice('flatten', 'Mỗi lô chứa một danh sách sản phẩm. Hàm nào lấy danh sách của từng lô rồi nối thành một danh sách chung?', 'flatMap map và flatten một tầng.', [['flatMap', 'Kết quả là một danh sách phẳng.'], ['map', 'Output còn một tầng list.']], [0], 'single', undefined, true),
     truth('terminal', 'Với `asSequence().map { ... }`, lambda của `map` chưa chạy nếu chưa lấy kết quả từ sequence.', true, 'map là lazy intermediate.', 'Terminal mới yêu cầu giá trị.'),
     fill('group', 'Hàm nào gom phần tử theo khóa và trả về `Map<K, List<T>>`? Chỉ nhập tên hàm.', ['groupBy', 'groupBy()'], '`groupBy()` giữ tất cả phần tử thuộc một khóa trong cùng danh sách.'),
     choice('filter', 'Hàm `filter` đưa những phần tử nào vào danh sách kết quả?', 'filter không biến đổi kiểu giá trị.', [['Các phần tử thỏa predicate', 'Giữ nguyên giá trị có sẵn.'], ['Giá trị Boolean của predicate cho mỗi phần tử', 'Đó sẽ là map.']], [0]),

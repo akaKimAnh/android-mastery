@@ -41,7 +41,7 @@ export const gradle = kotlinLesson({
   ],
   mistakes: [
     ['Chọn version theo file TOML mà không xem resolution.', 'Transitive/constraint có thể thay variant graph.', 'Kiểm dependencyInsight ở configuration release thật.'],
-    ['Sửa mọi lỗi release bằng -keep class **.', 'Vô hiệu phần lớn tối ưu và che lỗi build khác.', 'Trace cause, thu hẹp rules và tạo fixture minified.'],
+    ['Sửa mọi lỗi release bằng -keep class **.', 'Vô hiệu phần lớn tối ưu và che lỗi build khác.', 'Trace cause, thu hẹp rules và tạo dữ liệu thử minified.'],
   ],
   practices: ['Ghi phiên bản Gradle/AGP/Kotlin/KSP tương thích.', 'Lưu mapping gắn đúng artifact build.', 'Kiểm build hiệu năng bằng build scan/profile trước khi thay build logic.'],
   summary: ['Đọc graph đã resolve ở đúng variant.', 'Convention plugins chia logic; KSP sinh mã; keep rules bảo toàn reflection có lý do cụ thể.'],
@@ -63,15 +63,15 @@ export const gradle = kotlinLesson({
     ['KSP và R8 khác giai đoạn?', 'KSP sinh mã từ symbols lúc biên dịch; R8 tối ưu artifact, cần rules khi reachability động.'],
   ],
   quiz: [
-    choice('configuration', 'Bạn muốn biết Gradle chọn phiên bản thư viện nào khi chạy bản release. Nên xem configuration nào?', 'Chọn configuration runtime đúng variant.', [['releaseRuntimeClasspath', 'Đúng mục tiêu.'], ['Chỉ tệp version catalog', 'Không chứng minh graph đã resolve.']], [0], 'single', undefined, true),
+    choice('configuration', 'Bạn muốn biết Gradle chọn phiên bản thư viện nào khi chạy bản phát hành. Nên xem configuration nào?', 'Chọn configuration runtime đúng variant.', [['releaseRuntimeClasspath', 'Đúng mục tiêu.'], ['Chỉ tệp version catalog', 'Không chứng minh graph đã resolve.']], [0], 'single', undefined, true),
     truth('r8', 'Giữ nguyên cả package bằng keep rule luôn là cách tối ưu nhất khi dùng R8.', false, 'Giảm shrink và che lỗi.', 'Giữ phạm vi nhỏ cần thiết.'),
     fill('diagnostic', 'Task Gradle nào cho biết vì sao một phiên bản dependency cụ thể được chọn? Nhập tên task.', 'dependencyInsight', 'Cho thấy versions và ràng buộc.'),
     choice('generated', 'Công cụ nào đọc ký hiệu của Kotlin để bộ xử lý có thể sinh mã?', 'KSP là Kotlin Symbol Processing.', [['KSP', 'Processor build-time.'], ['R8', 'Tối ưu artifact.']], [0]),
     choice('variants', 'Gradle tạo một build variant từ những thành phần cấu hình nào?', 'Kết hợp build types và flavors.', [['Build type và product flavors', 'Nguồn config có nhiều trục.'], ['Chỉ tên Activity launcher', 'Không định nghĩa variant.']], [0]),
   ],
   retry: [
-    choice('retry-sym', 'Bạn cần đọc lại stack trace đã bị đổi tên trong bản release. Dùng tệp mapping nào?', 'Artifact version phải khớp chính xác.', [['Mapping của đúng artifact', 'Tên obfuscated phụ thuộc build.'], ['Mapping mới nhất bất kể build', 'Có thể map nhầm.']], [0], 'single', undefined, true),
-    truth('retry-opt', 'Khi đổi phiên bản KSP, nên kiểm tra khả năng tương thích với phiên bản Kotlin và compiler.', true, 'Processor phụ thuộc symbols/API.', 'Kiểm matrix trước release.'),
+    choice('retry-sym', 'Bạn cần đọc lại stack trace đã bị đổi tên trong bản phát hành. Dùng tệp mapping nào?', 'Artifact version phải khớp chính xác.', [['Mapping của đúng artifact', 'Tên obfuscated phụ thuộc build.'], ['Mapping mới nhất bất kể build', 'Có thể map nhầm.']], [0], 'single', undefined, true),
+    truth('retry-opt', 'Khi đổi phiên bản KSP, nên kiểm tra khả năng tương thích với phiên bản Kotlin và compiler.', true, 'Processor phụ thuộc symbols/API.', 'Kiểm matrix trước khi phát hành.'),
     fill('retry-mapping', 'Công cụ nào tối ưu mã Android và dùng keep rule để giữ các thành phần cần thiết?', 'R8', 'Shrink/optimize/obfuscate.', true),
     choice('retry-keep', 'Một thư viện gọi constructor bằng reflection. Cách viết keep rule nào giữ đúng phần cần dùng?', 'Giữ đúng member/class cần tra.', [['Rule hẹp cho class/constructor', 'Không giữ toàn bộ mọi class.'], ['Keep tất cả namespaces', 'Overbroad.']], [0]),
     choice('retry-logic', 'Muốn chuẩn hóa cấu hình cho nhiều module Android library cùng chọn dùng một quy ước. Nên chia sẻ cấu hình bằng gì?', 'Convention plugin gom policy.', [['Convention plugin', 'Apply tại module cần.'], ['Copy/paste mọi file', 'Khó giữ nhất quán.']], [0]),

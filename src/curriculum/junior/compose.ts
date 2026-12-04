@@ -1,21 +1,22 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const composeState = kotlinLesson({
-  id: 'android-compose-layout-state', topic: 'compose', title: 'Compose layout, modifiers, state và recomposition',
-  level: 2, module: 'Android UI', prerequisites: ['android-viewmodel-saved-state', 'android-udf-di'], minutes: 65,
-  overview: 'Dựng giao diện từ trạng thái hiện tại. Chọn nơi giữ trạng thái và dự đoán kết quả khi đổi thứ tự các Modifier.',
-  assumptions: 'Project Android dùng Compose compiler cùng Kotlin 2.x và Compose Material 3. Thêm các snippet vào app Empty Activity có Compose, rồi gọi Composable trong setContent.',
-  objectives: ['Đọc constraints, size và placement trong Row/Column/Box.', 'Hoist state và chọn remember hoặc rememberSaveable.', 'Giải thích cách các lần đọc state kích hoạt recomposition.'],
+  id: 'android-compose-layout-state', topic: 'compose', title: 'Dựng giao diện với Jetpack Compose, Modifier và state',
+  level: 2, module: 'Android UI', prerequisites: ['android-components-lifecycle', 'kotlin-lambdas'], minutes: 65,
+  overview: 'Thử dựng ô tìm kiếm với Jetpack Compose. Bạn sẽ chọn nơi giữ nội dung người dùng nhập và xem thứ tự của các Modifier làm giao diện đổi ra sao.',
+  assumptions: 'Dùng dự án Android có Kotlin 2.x, Compose compiler và Material 3. Tạo dự án từ mẫu Empty Activity có Compose. Thêm từng ví dụ vào một tệp Kotlin và gọi hàm ví dụ trong setContent.',
+  objectives: ['Đọc giới hạn kích thước và cách đặt phần tử trong Row, Column và Box.', 'Đưa state lên nơi dùng chung và chọn giữa remember với rememberSaveable.', 'Giải thích vì sao thay state có thể dẫn đến recomposition.'],
   definitions: [
-    ['Composable và recomposition', 'Composable mô tả UI. Khi state đã đọc thay đổi, Compose có thể chạy lại phạm vi đọc để cập nhật UI.'],
-    ['Modifier chain', 'Chuỗi wrapper áp dụng theo thứ tự khai báo; thứ tự ảnh hưởng constraints, vẽ và vùng click.'],
-    ['State hoisting', 'Đưa state và quyền cập nhật lên owner thích hợp, truyền giá trị và callback xuống child.'],
+    ['Composable', 'Hàm mô tả một phần giao diện theo dữ liệu mà nó nhận hoặc đọc.'],
+    ['Recomposition', 'Compose có thể chạy lại phần đã đọc state thay đổi để cập nhật giao diện.'],
+    ['Modifier', 'Thay đổi cách một thành phần giao diện được đo, vẽ hoặc nhận thao tác. Các Modifier có thứ tự.'],
+    ['State hoisting', 'Đưa state và thao tác cập nhật lên nơi dùng chung. Thành phần con nhận giá trị và gọi callback khi người dùng thao tác.'],
   ],
   mechanism: [
-    'Composition xác định cây và mối quan hệ state. Layout đo theo constraints rồi bố trí. Draw vẽ. Khi đọc state, nơi đọc quyết định phạm vi cần chạy lại. Không hứa Composable chạy đúng một lần hay luôn chạy tuần tự theo thứ tự thấy trong source.',
-    'Row xếp ngang, Column dọc, Box xếp chồng. Parent đưa constraints xuống child. Modifier.padding trước background tạo khoảng trống ngoài lớp màu, background trước padding tô cả padding. Caller Modifier thường được gắn đầu chain ở root để caller có quyền kiểm size/placement.',
-    'remember giữ giá trị ở cùng vị trí composition trong quá trình recomposition; khi node rời composition thường mất. rememberSaveable dành cho giá trị có thể lưu hoặc Saver custom nhằm phục hồi UI qua owner saved state. Không lưu ảnh hay dữ liệu nghiệp vụ lớn ở đó.',
-    'Hoist state đến owner thấp nhất dùng chung. TextField nhận value và onValueChange; child không giữ bản sao nguồn cạnh tranh. Dùng observable snapshot hoặc trạng thái bất biến mới thay vì mutate một MutableList thường rồi kỳ vọng Compose biết.',
+    'Compose xác định thành phần nào có mặt, đo và đặt chúng vào vị trí, rồi vẽ lên màn hình. Nơi đọc state ảnh hưởng đến phần nào cần chạy lại. Một Composable có thể chạy nhiều lần hoặc được bỏ qua trong lần cập nhật.',
+    'Row xếp ngang, Column xếp dọc, Box xếp chồng. Thành phần cha đặt giới hạn kích thước cho thành phần con. Gọi padding trước background để chừa khoảng trống bên ngoài nền. Gọi background trước padding để màu nền phủ cả khoảng đệm.',
+    'remember giữ giá trị qua recomposition khi lời gọi còn ở vị trí tương ứng. rememberSaveable còn giúp khôi phục giá trị có thể lưu khi hệ thống tạo lại màn hình. Với ảnh hay dữ liệu quan trọng, hãy lưu vào nơi phù hợp rồi giữ ID hoặc trạng thái nhỏ mà màn hình cần.',
+    'Đặt state ở thành phần chung gần nhất với những nơi cần đọc hoặc sửa nó. TextField nhận value để hiển thị và gọi onValueChange khi có chỉnh sửa. Để Compose nhận ra danh sách đổi, hãy gán danh sách mới vào state hoặc dùng kiểu danh sách mà Compose theo dõi được.',
   ],
   examples: [
     ['TextField hoisted, query survive rotate', 'Gọi SearchExample trong setContent. Dữ liệu query tạm nhỏ.',
@@ -64,7 +65,7 @@ fun SpacingExample() {
   ],
   applications: [
     ['Component dùng lại ở nhiều screen', 'Hoist value và callbacks; cho bên gọi truyền Modifier.', 'Stateless component dễ preview/test, owner cần làm wiring ở screen.'],
-    ['State nhỏ chỉ dùng cho UI', 'remember hoặc rememberSaveable theo thời gian cần sống.', 'Saved state không bảo đảm durable; model nghiệp vụ nên ở repository.'],
+    ['State nhỏ chỉ dùng cho giao diện', 'remember hoặc rememberSaveable theo thời gian cần sống.', 'Saved state không bảo đảm durable; model nghiệp vụ nên ở repository.'],
   ],
   mistakes: [
     ['Gọi mạng trực tiếp trong body Composable.', 'Body có thể chạy lại hoặc bị bỏ qua.', 'Chuyển sang owner/effect lifecycle với keys và cancel phù hợp.'],
@@ -75,7 +76,7 @@ fun SpacingExample() {
   glossary: [['Constraint', 'Cận kích thước parent cấp cho child trong layout.'], ['Saver', 'Chuyển state sang dạng saveable và khôi phục lại.']],
   references: [['Android State and Compose', 'https://developer.android.com/develop/ui/compose/state'], ['Android Compose modifiers', 'https://developer.android.com/develop/ui/compose/modifiers']],
   exercises: [
-    ['Bộ đếm hoisted', 'Trong app Compose, hoàn thiện CounterRow và owner có rememberSaveable. UI hiện số đếm và nút tăng.',
+    ['Bộ đếm hoisted', 'Trong ứng dụng Compose, hoàn thiện CounterRow và owner có rememberSaveable. UI hiện số đếm và nút tăng.',
       'import androidx.compose.foundation.layout.Row\nimport androidx.compose.material3.Button\nimport androidx.compose.material3.Text\nimport androidx.compose.runtime.*\nimport androidx.compose.runtime.saveable.rememberSaveable\n\n@Composable\nfun CounterDemo() {\n    var count by rememberSaveable { mutableStateOf(0) }\n    CounterRow(count) { count++ }\n}',
       'Nút tăng từ 0 lên 1; rotate sau khi tăng thấy 1 nếu state được restore.',
       '@Composable\nfun CounterRow(value: Int, onIncrease: () -> Unit) {\n    Row {\n        Text(value.toString())\n        Button(onClick = onIncrease) { Text("Increase") }\n    }\n}',

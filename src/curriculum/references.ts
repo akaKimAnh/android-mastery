@@ -10,7 +10,7 @@ export const references = {
   prerequisites: [],
   minutes: 40,
   overview: 'Hai biến có thể trỏ tới cùng một đối tượng. Khi màn hình sửa một bản nháp mà danh sách bên ngoài đổi theo, hãy xác định nơi các tham chiếu bắt đầu dùng chung dữ liệu.',
-  assumptions: 'Ví dụ được kiểm tra với Kotlin/JVM 2.3.10 và thư viện chuẩn, không cần Android SDK. Dùng lớp và danh sách để quan sát định danh; không suy ra địa chỉ bộ nhớ từ kết quả của toán tử ===.',
+  assumptions: 'Chạy từng ví dụ bằng Kotlin/JVM 2.3.10 và thư viện chuẩn. Toán tử === cho biết hai tham chiếu có trỏ đến cùng đối tượng hay không. Nó không cho biết địa chỉ bộ nhớ của đối tượng.',
   objectives: [
     'Vẽ được quan hệ giữa biến, thuộc tính và đối tượng sau phép gán hoặc gọi hàm.',
     'Dự đoán chỗ nào thay đổi khi ghi vào đối tượng so với gán lại biến.',

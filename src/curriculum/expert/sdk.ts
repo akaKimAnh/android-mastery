@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const sdkDesign = kotlinLesson({
-  id: 'android-sdk-api-compatibility', topic: 'sdk', title: 'Thiết kế SDK, API/ABI compatibility, SemVer và publishing',
+  id: 'android-sdk-api-compatibility', topic: 'sdk', title: 'Thiết kế và phát hành SDK tương thích qua các phiên bản',
   level: 6, module: 'Kiến trúc và nền tảng', prerequisites: ['kotlin-compiler-coroutine-bytecode', 'android-ci-signing-rollout', 'android-feature-modules-boundaries'], minutes: 85,
   overview: 'Thiết kế SDK để ứng dụng cũ vẫn chạy với bản mới. Ghi rõ cam kết với bên gọi và giấu kiểu dữ liệu của thư viện nội bộ khi không cần công khai.',
   objectives: ['Phân biệt source, binary và behavioral compatibility.', 'Thiết kế API hẹp, kế hoạch deprecation, bridge và version.', 'Kiểm artifact đã publish, metadata và dependency isolation qua fixtures.'],
@@ -48,7 +48,7 @@ fun main() {
     ['Cần publish SDK cho nhiều consumer', 'Publish staging artifact với POM/module metadata đúng, thử sample app từ repository sạch.', 'Repo testing thêm CI nhưng bắt lỗi publish thiếu dependency hoặc variant.'],
   ],
   mistakes: [
-    ['Thêm default parameter rồi coi là binary-compatible.', 'Descriptor một tham số có thể không còn.', 'Giữ overload cũ và chạy precompiled consumer fixture.'],
+    ['Thêm default parameter rồi coi là binary-compatible.', 'Descriptor một tham số có thể không còn.', 'Giữ overload cũ rồi chạy lại ứng dụng mẫu đã biên dịch với SDK cũ.'],
     ['Expose mọi dependency bằng api hoặc shade không kiểm.', 'Leak compile couplings hoặc tạo rủi ro reflection/resource/licensing.', 'Giữ public types do SDK sở hữu và test minified runtime.'],
   ],
   practices: ['Nêu mức compatibility cam kết, CI kiểm cả Kotlin và Java nếu hỗ trợ.', 'Release notes nêu deprecation và guide chuyển.', 'Verify artifact sạch ở registry staging và build provenance.'],

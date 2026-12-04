@@ -14,7 +14,7 @@ export const uiPatterns = kotlinLesson({
   mechanism: [
     'Xem hành trình lỗi thực tế: click Refresh → loading → kết quả hoặc lỗi → rotate → retry. MVC có thể đi qua Controller trực tiếp. MVP phát lệnh view.showLoading/showError. MVVM công bố state để view mới đọc. MVI thể hiện thay đổi qua reducer/action, effect xử lý I/O. Nhiều triển khai MVVM cũng có UDF; tên không quyết định behavior.',
     'Imperative view contract trong MVP dễ fake và phù hợp lúc di chuyển legacy. Presenter cần biết khi view tháo và cách replay trạng thái, nếu không có thể gọi view cũ. Snapshot ở MVVM giảm coupling tới view, nhưng cần thiết kế event, lifecycle và trạng thái một lần.',
-    'Reducer của MVI phù hợp khi có nhiều chuyển trạng thái xác định và cần test trình tự. I/O không nằm trong reducer thuần. Một màn hình rất nhỏ có thể không cần event/effect framework; giữ model đơn giản và điều chỉnh theo độ phức tạp thật.',
+    'Reducer của MVI phù hợp khi có nhiều chuyển trạng thái xác định và cần kiểm thử trình tự. I/O không nằm trong reducer thuần. Một màn hình rất nhỏ có thể không cần event/effect framework; giữ model đơn giản và điều chỉnh theo độ phức tạp thật.',
     'Dữ liệu dài hạn phải có owner riêng bất kể chọn pattern. Thiết kế cách state khôi phục, hủy tác vụ và error handling trước khi đổi tên lớp hoặc scaffold.',
   ],
   examples: [

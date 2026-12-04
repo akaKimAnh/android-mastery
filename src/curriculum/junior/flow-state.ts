@@ -5,7 +5,7 @@ export const flowState = kotlinLesson({
   level: 2, module: 'Coroutines và Flow', prerequisites: ['android-flow-operators'], minutes: 65,
   overview: 'Chọn StateFlow để giữ trạng thái, SharedFlow để phát cho nhiều bên hoặc Channel để chuyển phần tử. Thu thập đúng theo vòng đời của màn hình.',
   assumptions: 'Ví dụ JVM dùng kotlinx-coroutines-core:1.10.2. Đoạn Android dùng Fragment và Lifecycle 2.9.4, phù hợp với repeatOnLifecycle; cần các import được nêu.',
-  objectives: ['Chọn StateFlow, SharedFlow, Channel và mô tả delivery.', 'Giải thích replay, conflation và sharing scope.', 'Collect theo view lifecycle và giữ UI state bất biến.'],
+  objectives: ['Chọn giữa StateFlow, SharedFlow và Channel theo cách giá trị đến bên nhận.', 'Giải thích giá trị nào được phát lại, khi nào giá trị trung gian có thể bị bỏ qua và phạm vi giữ luồng hoạt động.', 'Thu thập giá trị theo vòng đời của View và công bố trạng thái giao diện bất biến.'],
   definitions: [
     ['StateFlow', 'Hot flow có giá trị hiện hành, yêu cầu initial value, replay trạng thái mới nhất và conflation dựa trên equality.'],
     ['SharedFlow', 'Hot broadcast stream cho tập subscriber, có cấu hình replay và buffer; không đóng như Channel thông thường.'],
@@ -71,7 +71,7 @@ fun Fragment.bindCounter(state: StateFlow<Int>, render: (Int) -> Unit) {
     ['SharedFlow replay=0 được dùng cho lệnh quan trọng khi UI chưa collect.', 'Không có subscriber tồn tại để nhận lệnh.', 'Dùng state hoặc persistence có acknowledgement theo yêu cầu.'],
   ],
   practices: ['Không công khai MutableStateFlow ra ngoài owner.', 'Đọc API sharing và test nhiều subscriber.', 'Kiểm collector dừng, khởi động lại và dữ liệu mới nhất.'],
-  summary: ['StateFlow giữ snapshot; SharedFlow broadcast; Channel phân phối item tới receiver.', 'Lifecycle quyết định điểm bắt đầu/hủy collection.'],
+  summary: ['StateFlow giữ giá trị hiện tại. SharedFlow phát giá trị cho nhiều bên đang thu thập. Mỗi phần tử từ Channel được chuyển đến một bên nhận.', 'Vòng đời của View giúp xác định khi nào nên bắt đầu và dừng thu thập dữ liệu cho màn hình.'],
   glossary: [['Replay', 'Số emission được cấp lại cho subscriber mới.'], ['Rendezvous', 'Channel không buffer, sender và receiver cần gặp nhau.']],
   references: [['Android StateFlow and SharedFlow', 'https://developer.android.com/kotlin/flow/stateflow-and-sharedflow'], ['Android Fragment lifecycle', 'https://developer.android.com/guide/fragments/lifecycle']],
   exercises: [

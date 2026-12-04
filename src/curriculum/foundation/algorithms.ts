@@ -44,7 +44,7 @@ fun main() {
 }`, '[A, D, C, B]', 'A và D có tie cả hai khóa; sortedWith giữ thứ tự tương đối. Không trừ trực tiếp hai giá trị priority.'],
   ],
   applications: [
-    ['Tìm một mục theo prefix hoặc ngưỡng', 'Nếu data đã sort theo khóa đúng có thể dùng binary search/lower bound.', 'HashMap tra exact key tốt nhưng không trả thứ tự hoặc insertion point tự nhiên.'],
+    ['Tìm một mục theo prefix hoặc ngưỡng', 'Nếu data đã sort theo khóa đúng có thể dùng binary search/lower bound.', 'HashMap tra cứu nhanh theo khóa. Nếu cần tìm vị trí chèn trong thứ tự sắp xếp, hãy dùng cấu trúc có thứ tự phù hợp.'],
     ['Sắp hiển thị nhiều lần với dữ liệu hiếm đổi', 'Cân nhắc snapshot đã sort hoặc chỉ mục riêng cho query.', 'Invalidate khi input đổi; sort thường có thể chiếm tài nguyên và tạo danh sách mới.'],
   ],
   mistakes: [

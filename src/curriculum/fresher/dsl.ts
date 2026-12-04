@@ -8,7 +8,7 @@ export const dslReflection = kotlinLesson({
   definitions: [
     ['Type-safe DSL', 'API dùng cú pháp Kotlin và hệ kiểu để biểu diễn cấu trúc miền như cây layout hay cấu hình.'],
     ['DSL marker', 'Annotation marker đặt trên các receiver cùng DSL để giới hạn receiver ẩn được chọn khi lồng scope.'],
-    ['Reflection', 'Quan sát thông tin kiểu hoặc gọi member tại runtime qua metadata. Dùng được những gì phụ thuộc runtime, thư viện và cấu hình build.'],
+    ['Reflection', 'Quan sát thông tin kiểu hoặc gọi member khi chạy qua metadata. Dùng được những gì phụ thuộc runtime, thư viện và cấu hình build.'],
   ],
   mechanism: [
     'Factory nhận Builder.() -> Unit, tạo builder, gọi block trên builder, validate và trả kết quả đã tách khỏi state builder. Giữ chữ ký theo hành vi của miền, thay vì cho phép sửa mọi list nội bộ.',
@@ -71,7 +71,7 @@ fun main() {
   interviews: [
     ['@DslMarker giải quyết vấn đề gì?', 'Giới hạn implicit receiver cùng DSL để tránh tác động nhầm scope cha.'],
     ['Viết User::name làm gì?', 'Tạo callable reference có thể gọi để đọc name từ User; trình biên dịch kiểm tra chữ ký.'],
-    ['Khi nào reflection runtime cần lưu ý R8?', 'Khi code dựa vào tên, member hoặc metadata có thể bị đổi/loại. Dùng config và kiểm bản release.'],
+    ['Khi nào reflection runtime cần lưu ý R8?', 'Khi code dựa vào tên, member hoặc metadata có thể bị đổi/loại. Dùng config và kiểm bản phát hành.'],
   ],
   quiz: [
     choice('builder', 'Kiểu hàm nào cho phép dùng `Builder` làm receiver bên trong lambda và có kiểu trả về `Unit`?', 'Cú pháp T.() -> Unit.', [['Builder.() -> Unit', 'Builder là receiver.'], ['() -> Builder', 'Hàm sản xuất Builder.']], [0], 'single', undefined, true),

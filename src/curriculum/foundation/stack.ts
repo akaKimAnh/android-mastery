@@ -4,7 +4,7 @@ export const stackHeap = kotlinLesson({
   id: 'jvm-stack-heap', topic: 'stack-heap', title: 'Call stack, heap và reachability trên JVM',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-functions', 'kotlin-references'], minutes: 40,
   overview: 'Theo dõi những gì JVM lưu trong một lần gọi hàm và vì sao đối tượng có thể tồn tại sau khi hàm trả về. Từ đó phân biệt stack, heap và công việc của bộ thu gom rác.',
-  objectives: ['Giải thích frame, local và tham chiếu trong mô hình JVM.', 'Dự đoán thứ tự vào/ra của hàm.', 'Xác định đường giữ object khi caller kết thúc.'],
+  objectives: ['Giải thích JVM lưu biến cục bộ và tham chiếu ở đâu trong một lần gọi hàm.', 'Dự đoán hàm nào bắt đầu trước và hàm nào trả kết quả trước.', 'Tìm tham chiếu nào còn giữ đối tượng sau khi hàm trả về.'],
   definitions: [
     ['Frame', 'Cấu trúc của lần gọi method trong mô hình JVM, chứa local variables và operand stack. Frame hiện hành liên quan tới method đang chạy.'],
     ['JVM stack và heap', 'Mỗi thread có JVM stack riêng cho lời gọi. Heap là vùng runtime chia sẻ lưu instance và array theo mô hình đặc tả. JVM quyết định biểu diễn cụ thể.'],
@@ -44,7 +44,7 @@ fun main() {
     ['Tin rằng kết thúc hàm dọn mọi object tạo trong hàm.', 'Nhầm frame với lifetime object.', 'Kiểm caller, callback và container giữ lại.'],
   ],
   practices: ['Dùng tên local và call trace để giải thích semantics.', 'Đo allocation thay vì dựa vào công thức kích thước chung.', 'Tháo callback tại biên vòng đời và test luồng hủy.'],
-  summary: ['Frame tổ chức lần gọi. Reachability quyết định đối tượng còn được truy cập qua đường nào.', 'Runtime tối ưu biểu diễn; kiểm bằng trace/heap dump phù hợp.'],
+  summary: ['Mỗi lần gọi hàm có thể được hình dung bằng một stack frame. Với reachability, hãy hỏi còn đường tham chiếu nào dẫn đến đối tượng.', 'JVM có thể tối ưu cách lưu dữ liệu. Dùng trace hoặc heap dump để kiểm tra cách chương trình thực sự chạy.'],
   glossary: [['Operand stack', 'Ngăn xếp giá trị trung gian của frame trong JVM.'], ['Retained size', 'Ước lượng bộ nhớ có thể được giải phóng nếu loại một đối tượng cùng các đối tượng nó thống trị trong graph giữ.']],
   references: [['Java Virtual Machine Specification · Run-time data areas and frames', 'https://docs.oracle.com/javase/specs/jvms/se25/html/jvms-2.html'], ['Android Developers · Debug your app', 'https://developer.android.com/studio/debug']],
   exercises: [

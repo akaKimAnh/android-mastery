@@ -65,7 +65,7 @@ fun main() {
     ['Thêm Any? vào MutableList<*> thất bại.', 'Không biết type argument thực tế.', 'Giữ kiểu generic T từ caller nếu cần thêm đúng T.'],
   ],
   practices: ['Dùng bound yếu nhất đủ để thực hiện công việc.', 'Kiểm tra hướng variance bằng ví dụ Dog/Cat thay vì thuộc công thức.', 'Chỉ ra runtime validation khi chuyển từ Any sang dữ liệu có kiểu.'],
-  summary: ['out hỗ trợ vai trò producer, in hỗ trợ vai trò consumer.', 'Projection giới hạn thao tác qua tham chiếu; không cần clone instance.', 'Star projection khác với tự khẳng định type argument là Any?.'],
+  summary: ['out phù hợp khi kiểu chủ yếu trả giá trị kiểu T ra ngoài. in phù hợp khi kiểu nhận giá trị T vào.', 'Projection giới hạn những gì bên gọi được làm qua tham chiếu. Bản thân đối tượng vẫn là đối tượng cũ.', 'List<*> cho biết kiểu phần tử cụ thể chưa được biết. List<Any?> khai báo kiểu phần tử là Any?.'],
   glossary: [['Covariance', 'Giữ chiều subtype của type argument.'], ['Contravariance', 'Đảo chiều subtype của type argument.'], ['Type erasure', 'Runtime representation không giữ đầy đủ generic type argument để kiểm trực tiếp.']],
   references: [['Kotlin Generics', 'https://kotlinlang.org/docs/generics.html'], ['Kotlin Collections overview', 'https://kotlinlang.org/docs/collections-overview.html']],
   exercises: [

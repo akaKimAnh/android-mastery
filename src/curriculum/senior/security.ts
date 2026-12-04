@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const security = kotlinLesson({
   id: 'android-threat-model-keystore-tls', topic: 'security', title: 'Threat modeling, Keystore, TLS và quyền Android',
   level: 4, module: 'Bảo mật ứng dụng', prerequisites: ['android-auth-webview-boundaries', 'android-room-and-storage'], minutes: 75,
-  overview: 'Xác định dữ liệu cần bảo vệ, dữ liệu đi qua đâu và bên nào được quyền đọc. Chọn biện pháp theo rủi ro và kiểm tra trên bản release.',
+  overview: 'Xác định dữ liệu cần bảo vệ, dữ liệu đi qua đâu và bên nào được quyền đọc. Chọn biện pháp theo rủi ro và kiểm tra trên bản phát hành.',
   assumptions: 'Mẫu Android Keystore dùng API 23 trở lên. Mẫu config TLS dùng Network Security Configuration API 24 trở lên; cần xác minh thư viện và target thực. Ví dụ giả định ứng dụng sở hữu luồng mã hóa, không xử lý hạ tầng bên ngoài.',
   objectives: ['Vẽ tài sản/biên tin cậy và chọn kiểm soát ưu tiên.', 'Phân biệt khóa Keystore, ciphertext và TLS.', 'Giảm quyền, exported components và log nhạy cảm theo nguyên tắc OWASP mobile.'],
   definitions: [
@@ -18,7 +18,7 @@ export const security = kotlinLesson({
     'Giảm exported components và permissions theo chức năng. Với exported entry point, validate Intent/data và kiểm quyền hoặc identity phù hợp, xử lý trường hợp người dùng từ chối permission. Không ghi secrets, headers, dữ liệu cá nhân vào crash log/analytics. Dùng mã lỗi/correlation ID không nhạy cảm.',
   ],
   examples: [
-    ['Tạo khóa mục đích encrypt/decrypt', 'Phần cấu hình provider dựa API 23+, gọi khi alias mới, trong module Android của bài.',
+    ['Tạo khóa mục đích encrypt/decrypt', 'Phần cấu hình provider dựa API 23+, gọi khi alias mới, trong mô-đun Android của bài.',
       `import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import javax.crypto.KeyGenerator
@@ -74,7 +74,7 @@ fun main() {
     ['Kiểm exported component ở đâu?', 'Merged manifest theo variant và test permission/input ở entry points cho cả release.'],
   ],
   quiz: [
-    choice('debugtls', 'Bản debug cần tin một chứng chỉ CA để kiểm thử qua proxy. Cách nào giữ được xác thực chứng chỉ của bản release?', 'Cấu hình tin chứng chỉ dùng riêng cho debug giữ được cơ chế xác thực TLS của bản release.', [['Chỉ cho phép CA thử nghiệm ở bản debug và kiểm tra cấu hình bản release', 'Release giữ validation đúng policy.'], ['Tắt kiểm tra chứng chỉ cho mọi bản build', 'Phá xác thực kênh.']], [0], 'single', undefined, true),
+    choice('debugtls', 'Bản gỡ lỗi cần tin một chứng chỉ CA để kiểm thử qua proxy. Cách nào giữ được xác thực chứng chỉ của bản phát hành?', 'Cấu hình tin chứng chỉ dùng riêng cho debug giữ được cơ chế xác thực TLS của bản phát hành.', [['Chỉ cho phép CA thử nghiệm ở bản debug và kiểm tra cấu hình bản release', 'Release giữ validation đúng policy.'], ['Tắt kiểm tra chứng chỉ cho mọi bản build', 'Phá xác thực kênh.']], [0], 'single', undefined, true),
     truth('keys', 'Android Keystore có thể thay TLS để bảo vệ dữ liệu đang truyền trên mạng.', false, 'Keystore quản key, TLS bảo vệ kênh và xác thực peer.', 'Cần phân biệt trust boundaries.'),
     fill('masvs', 'Chuẩn OWASP dùng để xác minh bảo mật ứng dụng di động có tên viết tắt là gì?', 'MASVS', 'Mobile Application Security Verification Standard.', true),
     choice('gcm', 'Khi mã hóa bằng AES-GCM nhiều lần với cùng một khóa, các IV cần đáp ứng điều kiện nào?', 'Tránh reuse IV.', [['Mới theo mỗi operation theo API/provider', 'Bảo toàn giả định GCM.'], ['Cố định để dễ decode lại', 'Phá yêu cầu nonce uniqueness.']], [0]),

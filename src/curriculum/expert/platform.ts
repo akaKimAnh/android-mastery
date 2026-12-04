@@ -7,7 +7,7 @@ export const platformEvolution = kotlinLesson({
   objectives: ['Định nghĩa plugin boundary versioned và capability tối thiểu.', 'Thiết kế resilience, fallback và observability theo tier.', 'Bảo vệ lựa chọn kiến trúc bằng migration và benchmark có căn cứ.'],
   definitions: [
     ['Plugin boundary', 'Hợp đồng giữa host và extension gồm identity, protocol/version, capabilities, lifecycle, errors và cách cấp quyền.'],
-    ['Failure isolation', 'Giới hạn sự cố một module vào scope của nó, ví dụ owner riêng, budget độc lập hoặc process boundary khi rủi ro cần.'],
+    ['Failure isolation', 'Giới hạn sự cố một mô-đun vào scope của nó, ví dụ owner riêng, budget độc lập hoặc process boundary khi rủi ro cần.'],
     ['Compatibility matrix', 'Tập host/plugin, OS/API, ABI, device capability và build config cần hỗ trợ qua migration.'],
   ],
   mechanism: [
@@ -65,7 +65,7 @@ fun main() {
     ['Giữ degraded state đúng miền', 'Viết snapshot trả live trước; chỉ trả cache khi allowStale; nếu không thì null.',
       'fun main() {\n    println(snapshot(null, "cached", true))\n    println(snapshot(null, "cached", false))\n    println(snapshot("live", "cached", false))\n}', 'cached\nnull\nlive',
       'fun snapshot(live: String?, cache: String?, allowStale: Boolean): String? = live ?: if (allowStale) cache else null',
-      'Fixture tập trung data policy. UI thật expose cached flag/error và cập nhật observability.', ['Không trả cache cho operation cấm stale.', 'Live ưu tiên.', 'Nêu representation stale của app thực.']],
+      'Fixture tập trung data policy. UI thật expose cached flag/error và cập nhật observability.', ['Không trả cache cho operation cấm stale.', 'Live ưu tiên.', 'Nêu representation stale của ứng dụng thực.']],
   ],
   interviews: [
     ['Plugin process isolation giải quyết gì, đánh đổi gì?', 'Thu hẹp crash/memory/capability boundary, thêm IPC, latency, dev setup và lifecycle failure modes.'],

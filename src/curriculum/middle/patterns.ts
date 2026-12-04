@@ -13,7 +13,7 @@ export const designPatterns = kotlinLesson({
   ],
   mechanism: [
     'Dùng Factory khi phải chọn decoder theo định dạng hoặc cấu hình. Với chỉ một constructor rõ thì không cần lớp Factory. Dùng Builder khi nhiều tùy chọn liên hệ và phải chốt invariant ở build; giữ snapshot độc lập để thay đổi builder sau đó không sửa kết quả.',
-    'Strategy phù hợp cho thuật toán vượt biến động như policy tính phí. Context chọn strategy, strategy không tự chuyển trạng thái của context. State phù hợp cho workflow Pending → Running → Finished/Failed, event thay đổi state theo rule. Nếu state chỉ là dữ liệu đơn giản, sealed type + reducer thường dễ test hơn nhiều class State.',
+    'Strategy phù hợp cho thuật toán vượt biến động như policy tính phí. Context chọn strategy, strategy không tự chuyển trạng thái của context. State phù hợp cho workflow Pending → Running → Finished/Failed, event thay đổi state theo rule. Nếu state chỉ là dữ liệu đơn giản, sealed type + reducer thường dễ kiểm thử hơn nhiều class State.',
     'Observer có thể là listener, Flow hoặc callback registry. Xác định khi subscribe có nhận snapshot không, ai tháo và làm gì khi subscriber ném ngoại lệ. Tránh giữ registry có callback lâu hơn View owner; lifecycle-managed collection phù hợp UI Android.',
     'Adapter map API cũ sang interface mới, bảo toàn semantics nullable và lỗi. Decorator bọc chính interface để thêm log, metric hoặc caching. Order decorator có nghĩa: metric ngoài retry có thể đếm một operation, metric trong retry có thể đếm từng attempt. Test biên này rõ khi lắp.',
   ],
@@ -64,7 +64,7 @@ fun main() {
   ],
   applications: [
     ['Thêm logging quanh repository', 'Decorator giữ interface và tách concern khỏi implementation.', 'Lồng quá sâu làm khó lần theo retries, cancellation và metric; vẽ thứ tự wrappers.'],
-    ['Config màn hình nhiều rule', 'Builder kiểm invariant tại build; dùng constructor nếu chỉ vài tham số độc lập.', 'Builder thêm trạng thái có thể thay đổi tạm. Snapshot và validation phải rõ.'],
+    ['Config màn hình nhiều rule', 'Builder kiểm invariant tại build; dùng constructor nếu chỉ vài tham số độc lập.', 'Builder giữ dữ liệu tạm trong lúc tạo đối tượng. Hãy xác định lúc kiểm tra và lúc tạo bản chụp cho đối tượng hoàn chỉnh.'],
   ],
   mistakes: [
     ['Lẫn Adapter với Decorator và thay đổi contract ngầm.', 'Consumer tưởng cùng interface giữ semantics nhưng wrapper đổi lỗi hoặc null.', 'Đặt adapter ở biên và ghi hành vi mới rõ.'],

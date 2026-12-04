@@ -13,7 +13,7 @@ export const modularization = kotlinLesson({
   mechanism: [
     'Vẽ chiều app → feature → capability API, implementation phụ thuộc contract. Feature A không import implementation UI của B khi chỉ cần mở route; dùng API định danh hoặc router ở app. Core modules phân chia theo capability thật, tránh global trạng thái có thể thay đổi giấu trong core.',
     'Với library Gradle, implementation giữ dependency khỏi compile classpath API của bên sử dụng khi không cần. api xuất kiểu dependency cho bên sử dụng compile. Nếu method public trả kiểu ngoại, cần khai đúng hoặc map sang model của contract sở hữu. Runtime graph vẫn có thể chứa implementation dependency.',
-    'Module API riêng hữu ích khi nhiều consumers dùng chung hợp đồng và muốn wiring concrete khác. Thêm mô-đun làm tăng cấu hình/tasks và test fixtures, nên xem build scan, số module rebuild, ownership và tần suất sửa cùng nhau trước/sau.',
+    'Module API riêng hữu ích khi nhiều consumers dùng chung hợp đồng và muốn wiring concrete khác. Thêm mô-đun làm tăng cấu hình/tasks và test fixtures, nên xem build scan, số mô-đun rebuild, ownership và tần suất sửa cùng nhau trước/sau.',
     'Di chuyển không đổi behavior: đóng biên interface, đưa routing/DI ra composition root, di chuyển feature mỏng, chạy regression, rồi cắt đường phụ thuộc cũ. Kiểm cycle CI và không chuyển mọi thứ qua core để phá vòng hình thức.',
   ],
   examples: [
@@ -30,7 +30,7 @@ fun main() {
         override fun open(id: String) = "detail/" + id
     }
     println(History(router).select("A7"))
-}`, 'detail/A7', 'History không import lớp màn hình Detail. Trong app thật, router kiểm/encode argument theo graph.'],
+}`, 'detail/A7', 'History không import lớp màn hình Detail. Trong ứng dụng thật, router kiểm/encode argument theo graph.'],
     ['Chọn compile exposure trong build file', 'Ví dụ Kotlin DSL library feature-history có API public dùng TicketId thuộc :ticket-api, Retrofit implementation chỉ dùng nội bộ.',
       `dependencies {
     api(project(":ticket-api"))
@@ -66,11 +66,11 @@ fun main() {
     ['Feature A cần mở B, nối thế nào?', 'Dùng route contract/adapter ở app thay import implementation màn hình B nếu chỉ cần navigate.'],
   ],
   quiz: [
-    choice('api', 'API công khai của một module trả về kiểu đến từ `:shared-api`. Nếu vẫn giữ kiểu đó trong chữ ký, nên khai báo dependency thế nào để module gọi biên dịch được?', 'Consumer compile cần thấy kiểu public.', [['api nếu chọn giữ kiểu trong signature', 'Xuất dependency thích hợp.'], ['Giấu dependency bằng implementation mà không đổi contract', 'Consumer có thể thiếu type.']], [0], 'single', undefined, true),
+    choice('api', 'API công khai của một mô-đun trả về kiểu đến từ `:shared-api`. Nếu vẫn giữ kiểu đó trong chữ ký, nên khai báo dependency thế nào để module gọi biên dịch được?', 'Consumer compile cần thấy kiểu public.', [['api nếu chọn giữ kiểu trong signature', 'Xuất dependency thích hợp.'], ['Giấu dependency bằng implementation mà không đổi contract', 'Consumer có thể thiếu type.']], [0], 'single', undefined, true),
     truth('extra-modules', 'Chia thêm module có thể làm tăng chi phí cấu hình Gradle và độ phức tạp của đồ thị phụ thuộc.', true, 'Không có cải thiện mặc định.', 'Đo với workload thực.'),
     fill('details', 'Dùng configuration Gradle nào để dependency nội bộ không nằm trực tiếp trong compile classpath của module sử dụng?', 'implementation', 'Phân biệt với api.'),
     choice('navigation', 'Feature A cần mở Feature B nhưng không muốn phụ thuộc trực tiếp vào mã giao diện của B. Cách nối điều hướng nào phù hợp?', 'Giữ ownership và contract nhỏ.', [['Router ở app và ID route', 'A chỉ phát event.'], ['Import concrete B và B import A', 'Tạo coupling hoặc vòng.']], [0]),
-    choice('read', 'Trong tình huống nào nên cân nhắc tách interface công khai sang một module riêng?', 'Nhiều consumers và implementations khác nhau cần cùng contract.', [['Graph cần tách contract khỏi wiring', 'Giữ boundary.'], ['Chỉ để tăng số module', 'Không có lợi ích.']], [0]),
+    choice('read', 'Trong tình huống nào nên cân nhắc tách interface công khai sang một mô-đun riêng?', 'Nhiều consumers và implementations khác nhau cần cùng contract.', [['Graph cần tách contract khỏi wiring', 'Giữ boundary.'], ['Chỉ để tăng số module', 'Không có lợi ích.']], [0]),
   ],
   retry: [
     choice('retry-transitive', 'Dependency chỉ dùng trong phần triển khai và không xuất hiện trong API công khai. Chọn `api` hay `implementation`?', 'Giữ public surface nhỏ.', [['implementation', 'Giảm compile leak.'], ['api mọi lúc', 'Xuất dependency thừa.']], [0], 'single', undefined, true),

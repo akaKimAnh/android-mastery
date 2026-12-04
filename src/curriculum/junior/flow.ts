@@ -15,7 +15,7 @@ export const flowOperators = kotlinLesson({
     'Flow thông thường tuần tự: producer emit, operator transform, collector xử lý ở các điểm có thể suspend. Một collect mới trên cold builder chạy lại nguồn; nếu nguồn đồng nhất tốn tài nguyên và nhiều màn hình cùng cần, xem xét shareIn/stateIn với owner scope rõ.',
     'flowOn thay đổi context upstream phía trước nó, không đổi context của collect phía sau. Không tự withContext sang dispatcher khác trong flow builder rồi emit từ context đó. Nếu producer phải phát đồng thời từ nhiều coroutine, chọn channelFlow và contract buffer phù hợp.',
     'buffer tạo tách pipeline và khả năng xếp hàng giới hạn. conflate cho collector chậm nhận giá trị mới nhất thay vì xử lý mọi giá trị. collectLatest hủy body xử lý cũ khi có giá trị mới. Không dùng hai cơ chế bỏ/hủy khi từng giá trị là lệnh nghiệp vụ phải thực hiện.',
-    'zip ghép từng cặp tương ứng theo thứ tự và dừng khi không còn cặp. combine cần mỗi nguồn có ít nhất một giá trị, rồi cập nhật dựa trên giá trị mới nhất của từng nguồn. Không viết test assume mọi intermediate của combine ở scheduling bất định; cố định nhịp phát nếu test cần một chuỗi cụ thể.',
+    'zip ghép từng cặp tương ứng theo thứ tự và dừng khi không còn cặp. combine cần mỗi nguồn có ít nhất một giá trị, rồi cập nhật dựa trên giá trị mới nhất của từng nguồn. Không viết bài kiểm thử assume mọi intermediate của combine ở scheduling bất định; cố định nhịp phát nếu test cần một chuỗi cụ thể.',
   ],
   examples: [
     ['Cold builder chạy lại', 'Dùng hai collect với nguồn có side effect quan sát được.',

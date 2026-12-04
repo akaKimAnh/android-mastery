@@ -1,3 +1,4 @@
+import { vi } from '../ui/vi.ts'
 import { useState } from 'react'
 import { entries } from './entries.ts'
 
@@ -16,22 +17,22 @@ export function Handbook() {
       .includes(normalize(query.trim())),
   )
   return <>
-    <h1>Sổ tay Android</h1>
+    <h1>{vi.common.handbook}</h1>
     <div className="filters panel">
-      <label>Tìm tình huống hoặc thuật ngữ<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
-      <label>Chủ đề<select value={category} onChange={event => setCategory(event.target.value)}>
-        <option value="">Tất cả</option>{categories.map(name => <option key={name}>{name}</option>)}
+      <label>{vi.handbook.search}<input type="search" value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <label>{vi.common.topic}<select value={category} onChange={event => setCategory(event.target.value)}>
+        <option value="">{vi.handbook.all}</option>{categories.map(name => <option key={name}>{name}</option>)}
       </select></label>
     </div>
     {visible.length ? visible.map(entry => <article key={entry.id} className="panel dashboard-section handbook-entry">
       <p className="eyebrow">{entry.category}</p>
       <h2>{entry.title}</h2>
       <p>{entry.situation}</p>
-      <h3>Cách xử lý</h3><p>{entry.decision}</p>
-      <h3>Điều cần cân nhắc</h3><p>{entry.tradeoff}</p>
-      <h3>Cách làm nên tránh</h3><p>{entry.antiPattern}</p>
-      <h3>Cần kiểm tra gì?</h3><ul>{entry.checks.map(item => <li key={item}>{item}</li>)}</ul>
+      <h3>{vi.handbook.decision}</h3><p>{entry.decision}</p>
+      <h3>{vi.handbook.tradeoff}</h3><p>{entry.tradeoff}</p>
+      <h3>{vi.handbook.antiPattern}</h3><p>{entry.antiPattern}</p>
+      <h3>{vi.handbook.checklist}</h3><ul>{entry.checks.map(item => <li key={item}>{item}</li>)}</ul>
       <p><a href={entry.source[1]}>{entry.source[0]}</a></p>
-    </article>) : <p>Không tìm thấy mục phù hợp.</p>}
+    </article>) : <p>{vi.handbook.noResults}</p>}
   </>
 }

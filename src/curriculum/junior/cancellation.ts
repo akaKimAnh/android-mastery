@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const cancellation = kotlinLesson({
-  id: 'android-coroutines-cancel-mutex', topic: 'coroutines', title: 'Cancellation, supervision và Mutex',
+  id: 'android-coroutines-cancel-mutex', topic: 'coroutines', title: 'Hủy coroutine, cô lập lỗi và dùng Mutex',
   level: 2, module: 'Coroutines và Flow', prerequisites: ['android-coroutines-structured'], minutes: 65,
   overview: 'Hủy coroutine an toàn, cô lập lỗi giữa các công việc độc lập và bảo vệ thao tác đọc rồi sửa rồi ghi khi nhiều coroutine cùng chạy.',
   assumptions: 'Kotlin/JVM với org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2. Các ví dụ khóa quyền truy cập trong phạm vi một tiến trình.',

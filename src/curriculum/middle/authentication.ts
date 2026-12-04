@@ -5,9 +5,9 @@ export const authentication = kotlinLesson({
   level: 3, module: 'Bảo mật ứng dụng', prerequisites: ['android-http-retrofit', 'android-components-lifecycle'], minutes: 65,
   overview: 'Giới hạn quyền của nội dung trong WebView. Với OAuth, giữ thông tin xác minh riêng cho từng yêu cầu cấp quyền.',
   assumptions: 'Ví dụ Kotlin/JVM dùng dữ liệu thử. Android thực tế dùng thư viện OAuth/OIDC được duy trì và user-agent bên ngoài như Custom Tabs hoặc browser. Cần cấu hình provider và redirect đúng theo ứng dụng.',
-  objectives: ['Lý giải rủi ro của bridge khi không kiểm được nguồn gọi.', 'Giải thích vai trò PKCE, state và redirect validation.', 'Tách auth state, dữ liệu nhạy cảm và error state của UI.'],
+  objectives: ['Lý giải rủi ro của bridge khi không kiểm được nguồn gọi.', 'Giải thích vai trò PKCE, state và redirect validation.', 'Tách auth state, dữ liệu nhạy cảm và error state của giao diện.'],
   definitions: [
-    ['WebView native bridge', 'Cơ chế nối JavaScript với mã native có thể mang quyền của app. Bề mặt bridge phải nhỏ và chỉ có ở môi trường tin cậy.'],
+    ['WebView native bridge', 'Cơ chế nối JavaScript với mã native có thể mang quyền của ứng dụng. Bề mặt bridge phải nhỏ và chỉ có ở môi trường tin cậy.'],
     ['PKCE', 'Proof Key for Code Exchange. Client tạo verifier và gửi challenge ở authorization; khi đổi code lấy token, server kiểm verifier tương ứng.'],
     ['OAuth và OIDC', 'OAuth cấp quyền truy cập tài nguyên. OpenID Connect bổ sung identity protocol trên OAuth, có ID token và các bước xác minh riêng.'],
   ],

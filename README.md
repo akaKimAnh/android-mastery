@@ -1,6 +1,6 @@
 # Android Mastery
 
-Website tự học Android bằng tiếng Việt với 64 bài bao phủ toàn bộ 59 nhóm chủ đề từ Foundation đến Expert. Bắt đầu ở **Lộ trình** hoặc chọn **Kiểm tra** để làm đề đầu vào theo nhóm bài. Mỗi bài có ví dụ code, bài tập độc lập, lời giải, câu hỏi phỏng vấn và bài kiểm tra cuối bài. Khi bạn qua bài, thẻ của bài sẽ xuất hiện trong lịch **Ôn tập**. Website chấm bài và lưu tiến độ ngay trên thiết bị, không cần tài khoản hay API AI. [Phạm vi và tiến độ](TASKS.md)
+Website tự học Android bằng tiếng Việt với 66 bài thuộc 61 nhóm chủ đề, từ Kotlin cơ bản đến kiến trúc Android chuyên sâu. Mở **Lộ trình** để học theo năm chặng thực hành, hoặc vào **Kiểm tra** để xem mình đã biết phần nào. Trong bài học, bạn có thể rê chuột, chạm hoặc dùng phím Tab đến thuật ngữ có gạch chấm để đọc giải thích. Website chấm các câu có đáp án xác định và lưu tiến độ trong trình duyệt. [Phạm vi và tiến độ](TASKS.md)
 
 ## Chạy tại máy
 
@@ -13,7 +13,7 @@ npm run check
 npm run preview
 ```
 
-`npm run check` chạy lint, typecheck, unit test, kiểm tra hợp đồng bài học và production build. Build yêu cầu đủ 59 nhóm chủ đề. Có thể kiểm tra độ phủ riêng bằng `npm run validate -- --complete`. Vite in địa chỉ localhost khi khởi động. Bản dev dùng để sửa nhanh. Mở bản preview để thử Service Worker. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd` thay cho `npm`.
+`npm run check` chạy lint, typecheck, unit test, kiểm tra cấu trúc bài học và dựng bản phát hành. Lệnh build kiểm tra bài đã xuất bản cho cả 61 nhóm chủ đề của giáo trình. Có thể kiểm tra riêng bằng `npm run validate -- --complete`. Vite in địa chỉ localhost khi khởi động. Bản dev dùng để sửa nhanh. Mở bản preview để thử Service Worker. Nếu PowerShell chặn `npm.ps1`, dùng `npm.cmd` thay cho `npm`.
 
 ## Kiểm tra ví dụ Kotlin/JVM
 
@@ -31,7 +31,8 @@ Trong repository đích, chọn **Settings → Pages → Source → GitHub Actio
 
 ## Cấu trúc
 
-- `src/curriculum` chứa roadmap, dữ liệu bài và schema.
+- [`src/ui/vi.ts`](src/ui/vi.ts) chứa nhãn giao diện, thông báo, chữ hiển thị trong HTML và giải thích các thuật ngữ dùng chung. Sửa tệp này để đổi câu chữ trên các màn hình.
+- `src/curriculum` chứa giáo trình, quy tắc kiểm tra dữ liệu và nội dung riêng của từng bài. Nội dung năm chặng và đề tài thực hành nằm trong [`src/curriculum/study-guide.ts`](src/curriculum/study-guide.ts).
 - `src/assessment` chấm câu hỏi theo đáp án xác định.
 - `src/review` tính lịch theo ngày địa phương.
 - `src/progress` lưu dữ liệu, lịch sử và nhập/xuất JSON.

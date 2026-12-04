@@ -4,7 +4,7 @@ export const adaptive = kotlinLesson({
   id: 'android-adaptive-accessible-at-scale', topic: 'adaptive', title: 'Adaptive layouts và accessibility ở quy mô lớn',
   level: 4, module: 'Android UI', prerequisites: ['android-localization-accessibility', 'android-compose-stability-snapshots'], minutes: 65,
   overview: 'Giữ mục đang chọn và thao tác nhất quán khi cửa sổ đổi kích thước. Kiểm tra khả năng tiếp cận trên nhiều tính năng.',
-  assumptions: 'Mẫu dùng fixture lớp cửa sổ đơn giản và Compose layout primitives; khi có Material3 Adaptive, lấy windowSizeClass/display features theo thư viện đã chọn. Điểm ngắt demo không là chuẩn hệ thống bắt buộc.',
+  assumptions: 'Mẫu dùng dữ liệu thử lớp cửa sổ đơn giản và Compose layout primitives; khi có Material3 Adaptive, lấy windowSizeClass/display features theo thư viện đã chọn. Điểm ngắt demo không là chuẩn hệ thống bắt buộc.',
   objectives: ['Dùng window constraints thay giả định loại thiết bị.', 'Tách state selection khỏi một/two-pane presentation.', 'Chuẩn hóa semantics và ma trận kiểm thử accessibility.'],
   definitions: [
     ['Window size class', 'Phân loại cửa sổ hiện có cho quyết định layout. Giá trị có thể đổi khi resize, chia cửa sổ, xoay hoặc mở/gập thiết bị.'],

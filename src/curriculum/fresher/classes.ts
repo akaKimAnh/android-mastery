@@ -54,7 +54,7 @@ fun main() {
     ['Chỉ require ở một secondary constructor.', 'Các điểm tạo khác không đi qua body secondary.', 'Đưa invariant vào primary init hoặc một factory duy nhất nếu constructor private.'],
     ['Dùng object giữ session và giả định dữ liệu còn sau khi Android tạo lại tiến trình.', 'Singleton chỉ sống cùng phạm vi process/classloader.', 'Lưu dữ liệu cần thiết theo chính sách repository.'],
   ],
-  practices: ['Dùng val cho thuộc tính đã normalize.', 'Đọc thứ tự initializer khi property liên quan nhau.', 'Không đặt I/O lớn hoặc ghi callback vào constructor khó test.'],
+  practices: ['Dùng val cho thuộc tính đã normalize.', 'Đọc thứ tự initializer khi property liên quan nhau.', 'Không đặt I/O lớn hoặc ghi callback vào constructor khó kiểm thử.'],
   summary: ['Mọi đường tạo phải giữ invariant.', 'Object chia sẻ instance, companion nhóm API gắn với class, factory diễn tả cách tạo.'],
   glossary: [['Delegation', 'Chuyển phần khởi tạo từ constructor phụ sang một constructor khác.'], ['Factory', 'Hàm tạo đối tượng với tên thể hiện chính sách hoặc nguồn dữ liệu.']],
   references: [['Kotlin Classes', 'https://kotlinlang.org/docs/classes.html'], ['Kotlin Object declarations and expressions', 'https://kotlinlang.org/docs/object-declarations.html']],

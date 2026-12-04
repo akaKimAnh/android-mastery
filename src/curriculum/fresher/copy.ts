@@ -47,8 +47,8 @@ fun main() {
     ['Deep copy graph dữ liệu', 'Chỉ viết copy riêng khi xác định rõ vòng đời, định danh và quan hệ tham chiếu cần giữ.', 'Sao chép ngây thơ có thể lặp ở graph có vòng và nhân bản thực thể chung. ID hoặc DTO phẳng có thể đơn giản hơn.'],
   ],
   mistakes: [
-    ['Đổi trường status trong thân class mà UI cho rằng dữ liệu không đổi.', 'Status bị loại khỏi equals được sinh.', 'Đưa trường vào primary constructor nếu là dữ liệu của state.'],
-    ['Tạo bản nháp qua copy nhưng Hủy vẫn làm đổi bản gốc.', 'Field list hoặc phần tử bị chia sẻ.', 'Viết test thay cả phần tử lẫn cấu trúc. Tách tầng bị ghi hoặc thay model bất biến.'],
+    ['Đổi trường status trong thân class mà UI cho rằng dữ liệu không đổi.', 'Status bị loại khỏi equals được sinh.', 'Đưa thuộc tính vào primary constructor nếu data class cần dùng nó để so sánh hoặc sao chép.'],
+    ['Tạo bản nháp qua copy nhưng Hủy vẫn làm đổi bản gốc.', 'Field list hoặc phần tử bị chia sẻ.', 'Viết bài kiểm thử thay cả phần tử lẫn cấu trúc. Tách tầng bị ghi hoặc thay model bất biến.'],
     ['Bản sao mặc định có key giống hệt bản gốc trong database.', 'copy giữ giá trị ID nếu caller không truyền ID mới.', 'Tách thao tác cập nhật cùng record và nhân bản thành record mới ở repository.'],
   ],
   practices: ['Ghi rõ nghĩa của equality trước khi chọn data class cho entity.', 'Ưu tiên named argument để thấy thuộc tính nào được thay khi copy.', 'Test equality, identity và khả năng cô lập bằng các assertion riêng.'],

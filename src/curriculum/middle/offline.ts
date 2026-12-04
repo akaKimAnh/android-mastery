@@ -7,7 +7,7 @@ export const offlineFirst = kotlinLesson({
   objectives: ['Thiết kế local source of truth và outbox transaction.', 'Phân biệt retry idempotent với conflict resolution.', 'Xác định cache validity, remote keys và trạng thái Paging offline.'],
   definitions: [
     ['Local source of truth', 'Nguồn cục bộ observable mà giao diện đọc nhất quán; mạng cập nhật nó theo chính sách sync thay vì cạnh tranh ghi vào UI.'],
-    ['Outbox', 'Bảng lưu operation ID, payload, trạng thái và thông tin retry để khôi phục công việc đã cam kết cục bộ khi process bị kết thúc.'],
+    ['Outbox', 'Bảng lưu operation ID, payload, trạng thái và thông tin retry để khôi phục công việc đã cam kết cục bộ khi tiến trình bị kết thúc.'],
     ['Conflict', 'Hai cập nhật xuất phát từ dữ liệu không cùng version; việc hai request có cùng operation ID là vấn đề gửi lại trùng, khác conflict.'],
   ],
   mechanism: [
@@ -64,7 +64,7 @@ fun main() {
   ],
   mistakes: [
     ['Lưu nội dung local nhưng enqueue ngoài transaction.', 'Crash có thể làm nội dung không bao giờ đồng bộ.', 'Lưu operation và local ROW trong cùng transaction.'],
-    ['Refresh lỗi xóa toàn bộ cache ngay.', 'UI mất dữ liệu usable do transport failure.', 'Giữ local snapshot và ghi stale/error riêng, áp TTL theo policy.'],
+    ['Refresh lỗi xóa toàn bộ cache ngay.', 'UI mất dữ liệu usable do transport failure.', 'Giữ bản dữ liệu cục bộ. Theo dõi riêng lỗi tải và thời điểm dữ liệu hết hạn.'],
   ],
   practices: ['Mô phỏng timeout sau máy chủ ghi dữ liệu thành công, process death và trùng operation ID.', 'Test conflict giữa hai thiết bị bằng version xác định.', 'Giữ remote keys theo từng bộ lọc và ghi atomically với page.'],
   summary: ['Một nguồn local dẫn UI. Outbox durable giữ ý định ghi.', 'Retry giống ID khác với conflict khác version.', 'Paging cần keys nhất quán với dữ liệu và truy vấn.'],
@@ -78,7 +78,7 @@ fun main() {
     ['UI giữ cache khi refresh lỗi', 'Viết render nhận local data và refresh failure; nếu có dữ liệu thì hiện data dù mạng lỗi, nếu không thì hiện lỗi hoặc Empty.',
       'fun main() {\n    println(render(listOf("A"), true))\n    println(render(emptyList(), true))\n    println(render(emptyList(), false))\n}', 'A\nOffline\nEmpty',
       'fun render(local: List<String>, failed: Boolean): String = when {\n    local.isNotEmpty() -> local.joinToString(",")\n    failed -> "Offline"\n    else -> "Empty"\n}',
-      'Trong app thật trạng thái stale có thể đi cùng danh sách; bài này kiểm thứ tự ưu tiên khi chọn thông tin chính.', ['Không bỏ A trên transport error.', 'Lỗi chỉ fallback khi không có dữ liệu.', 'Empty được phân biệt.']],
+      'Trong ứng dụng thật trạng thái stale có thể đi cùng danh sách; bài này kiểm thứ tự ưu tiên khi chọn thông tin chính.', ['Không bỏ A trên transport error.', 'Lỗi chỉ fallback khi không có dữ liệu.', 'Empty được phân biệt.']],
   ],
   interviews: [
     ['Vì sao dùng outbox chung transaction với lần ghi cục bộ?', 'Tránh crash giữa hai việc khiến dữ liệu user đã sửa nhưng không có ý định sync đã lưu.'],

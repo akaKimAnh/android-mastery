@@ -42,7 +42,7 @@ fun main() {
   ],
   applications: [
     ['Một tiêu chí kiểm tra cần thay đổi', 'Truyền predicate với tên rõ mục đích, ghi kết quả Boolean nghĩa gì.', 'Tham số hàm đem lại khả năng thay policy nhưng nhiều callback tương tự làm chữ ký khó đọc.'],
-    ['Listener sống lâu hơn màn hình', 'Truyền dữ liệu tối thiểu hoặc hủy đăng ký callback đúng lifecycle.', 'Giữ lambda có thể giữ object mà lambda capture. API hủy đăng ký cần contract rõ ràng.'],
+    ['Listener sống lâu hơn màn hình', 'Truyền dữ liệu tối thiểu hoặc hủy đăng ký callback đúng vòng đời.', 'Giữ lambda có thể giữ object mà lambda capture. API hủy đăng ký cần contract rõ ràng.'],
   ],
   mistakes: [
     ['Diễn giải callback chạy ngay khi gán variable.', 'Nhầm tạo giá trị hàm với invoke.', 'Đặt log tại điểm gọi và nêu trong API khi nào gọi, gọi bao nhiêu lần.'],

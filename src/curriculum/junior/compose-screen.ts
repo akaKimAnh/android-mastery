@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const composeScreen = kotlinLesson({
-  id: 'android-compose-effects-navigation', topic: 'compose', title: 'Compose effects, navigation, lazy lists, animation và accessibility',
+  id: 'android-compose-effects-navigation', topic: 'compose', title: 'Compose Effects, danh sách và điều hướng với Navigation 2',
   level: 2, module: 'Android UI', prerequisites: ['android-compose-layout-state'], minutes: 75,
   overview: 'Gắn tác dụng phụ với vòng đời phù hợp, dùng khóa ổn định cho các mục trong danh sách và truyền ID khi điều hướng.',
   assumptions: 'App Android Compose có Material 3, foundation, animation và navigation-compose 2.9.x cho ví dụ route dạng String. Thiết kế production nên kiểm các phiên bản thư viện đã khóa và dùng tài nguyên localized.',
@@ -58,7 +58,7 @@ fun DemoNavigation() {
         }
     }
 }`, 'Nhấn Open ticket vào trang A7; nhấn Back quay về home.',
-      'Chỉ truyền ID sang detail. Trong app thật lookup id ở owner đích và xử lý trạng thái chưa tìm thấy thay vì tin route tự có record.', 'android'],
+      'Chỉ truyền ID sang detail. Trong ứng dụng thật lookup id ở owner đích và xử lý trạng thái chưa tìm thấy thay vì tin route tự có record.', 'android'],
     ['Effect chạy khi selection đổi', 'Đặt SelectionPreview dưới owner có selectedId và callback nhẹ; callback có thể thay khi composition cập nhật.',
       `import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material3.Text
@@ -80,7 +80,7 @@ fun SelectionPreview(selectedId: String?, onSeen: (String) -> Unit) {
       'Effect có lifecycle của composition và key, có thể chạy lại khi vào lại màn hình. Không dùng kiểu effect này để ghi nghiệp vụ đúng một lần.', 'android'],
   ],
   applications: [
-    ['Hàng dài cập nhật thường xuyên', 'Dùng LazyColumn và key bất biến. Trạng thái tương tác quan trọng thuộc owner, không chịu mất theo row recycle.', 'Key cần unique. Nếu id nghiệp vụ chưa có, tạo identity ổn định khi nhập dữ liệu.'],
+    ['Hàng dài cập nhật thường xuyên', 'Dùng LazyColumn và key bất biến. Trạng thái tương tác quan trọng thuộc owner, không chịu mất theo row recycle.', 'Mỗi mục cần một key riêng. Nếu dữ liệu chưa có ID, tạo ID một lần khi nhập dữ liệu để key giữ nguyên giữa các lần hiển thị.'],
     ['Form navigation nhiều màn hình', 'Callback rõ và ID route nhỏ; xử lý back stack ở host.', 'Giảm coupling; mỗi destination phải tự tải/restore hoặc giải thích cách đọc shared owner.'],
   ],
   mistakes: [
@@ -113,14 +113,14 @@ fun SelectionPreview(selectedId: String?, onSeen: (String) -> Unit) {
     truth('keys', 'Dùng chỉ số vị trí làm khóa cho `LazyColumn` giữ được định danh của từng mục ngay cả khi đổi thứ tự danh sách.', false, 'Index có thể thuộc item khác sau reorder.', 'Dùng ID ổn định.'),
     fill('new-handler', 'API nào cho phép effect đang chạy đọc callback mới nhất mà không phải khởi động lại mỗi khi callback đổi? Nhập tên hàm.', ['rememberUpdatedState', 'rememberUpdatedState()'], '`rememberUpdatedState()` cho effect đọc giá trị hiện tại mà không phải dùng callback làm khóa của effect.'),
     choice('semantics', 'Nút chỉ có biểu tượng X để đóng thông báo. Cần cung cấp thông tin gì để trình đọc màn hình giúp người dùng thao tác?', 'Hành động phải có label cho accessibility.', [['Nhận vai trò và nhãn đóng phù hợp', 'Screen reader biết ý nghĩa.'], ['Chỉ đổi màu icon', 'Màu không thể hiện tên hành động.']], [0]),
-    choice('navigation', 'Khi điều hướng đến màn hình chi tiết, nên truyền gì để màn hình đích tìm lại đúng dữ liệu?', 'Route nên mang tham số định danh/điều hướng tối thiểu.', [['ID ổn định', 'Màn hình đích đọc lại.'], ['Mọi object liên quan cùng bitmap', 'Payload lớn và stale.']], [0]),
+    choice('navigation', 'Khi điều hướng đến màn hình chi tiết, nên truyền gì để màn hình đích tìm lại đúng dữ liệu?', 'Route nên mang tham số định danh/điều hướng tối thiểu.', [['ID ổn định', 'Màn hình đích đọc lại.'], ['Mọi object liên quan cùng bitmap', 'Dữ liệu truyền đi vừa lớn vừa có thể cũ trước khi màn hình đọc.']], [0]),
   ],
   retry: [
     choice('retry-key', 'Điều gì xảy ra với coroutine của `LaunchedEffect(id)` khi `id` thay đổi trong một lần recomposition?', 'Mỗi key có lifecycle riêng.', [['Effect cũ bị hủy, effect mới bắt đầu', 'Khi được áp dụng lại.'], ['Luôn giữ coroutine cũ mãi', 'Không đúng cam kết.']], [0], 'single', undefined, true),
     truth('retry-focus', 'Component chuẩn có thể cung cấp sẵn vai trò cho trình đọc màn hình. Bạn vẫn cần đặt nhãn thích hợp và thử thao tác với TalkBack.', true, 'Default hỗ trợ role, tác giả bổ sung nội dung phù hợp.', 'Không tự đảm bảo mọi luồng hoàn chỉnh.'),
     fill('retry-list', 'Composable nào tạo danh sách cuộn dọc và chỉ chuẩn bị mục khi cần?', 'LazyColumn', '`LazyColumn` là danh sách cuộn dọc. Compose không cần dựng toàn bộ danh sách cùng một lúc.'),
     choice('retry-dispose', 'API yêu cầu truyền đối tượng callback để gỡ listener. Bạn cần truyền đối tượng nào?', 'Hợp đồng listener thường dựa identity.', [['Cùng callback đã đăng ký', 'Đúng đường hủy.'], ['Tạo lambda mới có body giống hệt', 'Khác instance.']], [0]),
-    choice('retry-host', 'Bạn muốn chạy preview của màn hình mà không có navigation graph. Nên truyền thao tác mở màn hình chi tiết vào composable dưới dạng nào?', 'Inject hành vi điều hướng via callback.', [['Nhận onOpen(id)', 'Host thực hiện điều hướng.'], ['Khởi tạo nav controller và toàn graph trong mỗi row', 'Coupling và lifecycle khó.']], [0]),
+    choice('retry-host', 'Bạn muốn chạy preview của màn hình mà không có navigation graph. Nên truyền thao tác mở màn hình chi tiết vào composable dưới dạng nào?', 'Truyền một callback để màn hình báo khi cần điều hướng.', [['Nhận onOpen(id)', 'Host thực hiện điều hướng.'], ['Khởi tạo nav controller và toàn graph trong mỗi row', 'Mỗi hàng sẽ phải biết sơ đồ điều hướng và khó quản lý vòng đời hơn.']], [0]),
   ],
-  cards: [['effects', 'Effect nào phù hợp setup và cleanup listener?', 'DisposableEffect với onDispose.'], ['route', 'Route detail nên truyền gì?', 'ID ổn định, tải lại data ở destination và validate args.']],
+  cards: [['effects', 'Effect nào phù hợp setup và cleanup listener?', 'DisposableEffect với onDispose.'], ['route', 'Khi mở trang chi tiết, nên truyền dữ liệu gì?', 'Truyền ID ổn định. Trang chi tiết kiểm tra ID rồi tải nội dung tương ứng.']],
 })

@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const systemDesign = kotlinLesson({
-  id: 'android-mobile-system-design', topic: 'system-design', title: 'Mobile system design: hợp đồng dữ liệu và phục hồi',
+  id: 'android-mobile-system-design', topic: 'system-design', title: 'Thiết kế ứng dụng Android để giữ dữ liệu và phục hồi khi lỗi',
   level: 5, module: 'Thiết kế hệ thống', prerequisites: ['android-offline-first-sync', 'android-observability-incidents', 'android-feature-modules-boundaries'], minutes: 85,
   overview: 'Thiết kế danh sách công việc dùng trên nhiều thiết bị. Làm rõ khi nào đọc hoặc ghi ngoại tuyến, cách phân trang, đồng bộ và khôi phục khi lỗi.',
   objectives: ['Chốt yêu cầu chức năng, mục tiêu độ trễ và ràng buộc dữ liệu trước sơ đồ.', 'So ba phương án consistency/sync và mô tả API/cursor.', 'Viết kế hoạch recovery, observability và hướng mở rộng.'],
@@ -67,7 +67,7 @@ fun main() {
     choice('requirements', 'Trước khi chọn kiến trúc offline, cần thống nhất yêu cầu nào về việc đọc, ghi và xác nhận thao tác?', 'Yêu cầu quyết định kiến trúc.', [['Chốt đọc/ghi offline và thời điểm xác nhận', 'Xác định contract.'], ['Chọn ngay một thư viện', 'Chưa biết bài toán.']], [0], 'single', undefined, true),
     truth('cursor', 'Có thể dùng cùng cursor phân trang cho hai bộ lọc khác nhau nếu danh sách chứa cùng một loại dữ liệu.', false, 'Cursor gắn query/sort.', 'Dùng token đúng namespace.'),
     fill('pending', 'Mẫu thiết kế nào lưu bền vững những thao tác đang chờ gửi lên máy chủ? Nhập tên tiếng Anh.', ['outbox', 'outbox pattern'], 'Outbox lưu thao tác cần gửi, thường trong cùng giao dịch với cập nhật dữ liệu cục bộ.', true),
-    choice('conflict', 'Máy chủ trả về `409 Conflict` vì phiên bản bản ghi đã thay đổi. Ứng dụng nên xử lý dữ liệu chỉnh sửa thế nào?', 'Conflict cần rule riêng.', [['Merge hoặc thông báo conflict', 'Không retry mù request stale.'], ['Xóa local data và gửi lại không giới hạn', 'Có thể mất sửa.']], [0]),
+    choice('conflict', 'Máy chủ trả về `409 Conflict` vì phiên bản bản ghi đã thay đổi. Ứng dụng nên xử lý dữ liệu chỉnh sửa thế nào?', 'Conflict cần rule riêng.', [['Merge hoặc thông báo conflict', 'Kiểm tra yêu cầu còn phù hợp trước khi gửi lại.'], ['Xóa local data và gửi lại không giới hạn', 'Có thể mất sửa.']], [0]),
     choice('measure', 'Những chỉ số nào giúp đánh giá hàng đợi đồng bộ có hoạt động tốt?', 'Đo điều kiện hệ thống và trải nghiệm.', [['Thời gian các thao tác còn chờ đồng bộ', 'Phát hiện backlog.'], ['Tỉ lệ đồng bộ thành công trong một khoảng thời gian', 'Đo reliability.'], ['Số tầng trong mã Android', 'Không đo việc sync.']], [0, 1], 'multiple'),
   ],
   retry: [

@@ -1,13 +1,13 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const androidBasics = kotlinLesson({
-  id: 'android-components-lifecycle', topic: 'android-basics', title: 'Android project, components và lifecycle',
+  id: 'android-components-lifecycle', topic: 'android-basics', title: 'Cấu trúc dự án Android và vòng đời của Activity, Fragment',
   level: 1, module: 'Android Core', prerequisites: ['kotlin-constructors', 'kotlin-interface-abstract'], minutes: 70,
   overview: 'Theo dõi cách Android tạo thành phần ứng dụng. Phân biệt vòng đời của màn hình, View và dữ liệu người dùng.',
-  assumptions: 'Ví dụ dùng Kotlin trong app Android riêng, compileSdk 34 trở lên. Phần Fragment dùng AndroidX Fragment 1.6.2 hoặc mới hơn. Cần cấu hình manifest/resources theo hướng dẫn từng ví dụ. Kết quả mô tả hành vi cần quan sát trên thiết bị hoặc emulator.',
+  assumptions: 'Ví dụ dùng Kotlin trong ứng dụng Android riêng, compileSdk 34 trở lên. Phần Fragment dùng AndroidX Fragment 1.6.2 hoặc mới hơn. Cần cấu hình manifest/resources theo hướng dẫn từng ví dụ. Kết quả mô tả hành vi cần quan sát trên thiết bị hoặc emulator.',
   objectives: ['Đọc cấu trúc module app, manifest, res và R.', 'Mở Activity bằng explicit Intent, giữ quyền ở boundary.', 'Chọn Context phù hợp và theo dõi Activity/Fragment view lifecycle.'],
   definitions: [
-    ['Manifest', 'Tệp mô tả component, permission và entry point. Build có thể merge manifest của app, variant và thư viện.'],
+    ['Manifest', 'Tệp mô tả các thành phần, quyền và cách Android mở ứng dụng. Khi build, công cụ có thể gộp manifest của ứng dụng, biến thể build và thư viện.'],
     ['Resource', 'Dữ liệu trong res/ như string hoặc layout, được tham chiếu bằng R và Android chọn biến thể theo cấu hình.'],
     ['Activity và Fragment', 'Activity là component màn hình do hệ thống tạo. Fragment AndroidX là phần UI và lifecycle được host quản lý; view có vòng đời riêng.'],
     ['Context và Intent', 'Context cung cấp truy cập tài nguyên, service hoặc thao tác liên quan đến môi trường ứng dụng/UI. Intent mô tả yêu cầu mở component hoặc truyền dữ liệu nhỏ qua extras.'],
@@ -95,7 +95,7 @@ class DetailFragment : Fragment() {
   ],
   practices: ['Đưa chuỗi UI thật vào res/values/strings.xml và dùng resources theo context.', 'Kiểm xoay màn hình, Back, ra nền rồi trở lại và start với extras thiếu.', 'Tách xử lý nghiệp vụ khỏi callback lifecycle để có thể kiểm thử.'],
   summary: ['Hệ thống mở component dựa trên manifest và Intent.', 'Chọn scope của Context và lifecycle owner có chủ đích.', 'Saved state cho dữ liệu nhỏ dùng tái tạo UI; persistence dùng cho dữ liệu bền vững.'],
-  glossary: [['Merged manifest', 'Manifest sau khi Gradle hợp nhất các nguồn của app, variant và dependency.'], ['Explicit Intent', 'Intent nêu rõ component đích.'], ['Configuration change', 'Thay đổi cấu hình như xoay màn hình; Android có thể thay instance màn hình để nạp lại resources phù hợp.']],
+  glossary: [['Merged manifest', 'Manifest sau khi Gradle hợp nhất các nguồn của ứng dụng, variant và dependency.'], ['Explicit Intent', 'Intent nêu rõ component đích.'], ['Configuration change', 'Thay đổi cấu hình như xoay màn hình; Android có thể thay instance màn hình để nạp lại resources phù hợp.']],
   references: [['Android Application fundamentals', 'https://developer.android.com/guide/components/fundamentals'], ['Android App manifest overview', 'https://developer.android.com/guide/topics/manifest/manifest-intro'], ['Android Activity lifecycle', 'https://developer.android.com/guide/components/activities/activity-lifecycle'], ['Android Fragment lifecycle', 'https://developer.android.com/guide/fragments/lifecycle']],
   exercises: [
     ['Bộ đếm giữ state khi xoay màn hình', 'Tạo app No Activity mới với namespace viet.mastery.counter. Dùng CounterActivity làm launcher, thêm khai báo MAIN/LAUNCHER với exported=true trong phần application của manifest. Ghép lời giải thành hàm khai báo ngoài lớp dùng Bundle rồi gọi từ Activity mẫu.',

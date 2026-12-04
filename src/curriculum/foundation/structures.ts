@@ -4,7 +4,7 @@ export const structures = kotlinLesson({
   id: 'kotlin-data-structures', topic: 'structures', title: 'Array, stack, queue, map và set',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-collection-costs'], minutes: 50,
   overview: 'Chọn cấu trúc dữ liệu theo thứ tự thêm và lấy phần tử. Xem cấu trúc đó xử lý thế nào khi rỗng, đầy hoặc gặp dữ liệu trùng.',
-  objectives: ['Dùng array kích thước cố định và phân biệt primitive arrays.', 'Cài LIFO/FIFO bằng ArrayDeque.', 'Ghép set/map cho duyệt và lookup có quy ước rõ ràng.'],
+  objectives: ['Dùng mảng kích thước cố định và nhận ra khi nào cần kiểu như IntArray.', 'Dùng ArrayDeque để lấy phần tử vào sau ra trước hoặc vào trước ra trước.', 'Chọn Set để kiểm tra phần tử có mặt và Map để tra giá trị theo khóa.'],
   definitions: [
     ['Array', 'Dãy có kích thước cố định, dùng index và cho phép thay giá trị từng ô. IntArray là kiểu chuyên biệt cho Int, khác Array<Int>.'],
     ['Stack', 'Quy tắc LIFO. Mục thêm sau cùng được lấy trước.'],
@@ -55,7 +55,7 @@ export const structures = kotlinLesson({
     ['Undo ném ngoại lệ khi lịch sử rỗng.', 'removeLast gọi khi không có phần tử.', 'Xác định empty policy rồi dùng removeLastOrNull hoặc vô hiệu nút khi rỗng.'],
   ],
   practices: ['Đặt tên push/pop hoặc enqueue/dequeue qua API nhỏ khi đầu lấy dễ nhầm.', 'Kiểm rỗng, một phần tử, trùng và graph có cycle.', 'Chọn IntArray cho buffer Int cố định nếu API phù hợp.'],
-  summary: ['Array dùng index cố định. Deque phục vụ LIFO/FIFO tuỳ đầu lấy.', 'Map/Set lưu quan hệ và membership cho luồng xử lý.'],
+  summary: ['Array có kích thước cố định và truy cập theo chỉ số. Với Deque, đầu thêm và đầu lấy quyết định thứ tự LIFO hay FIFO.', 'Map giúp tra giá trị theo khóa. Set trả lời một phần tử có thuộc tập hay không.'],
   glossary: [['LIFO', 'Last in, first out.'], ['FIFO', 'First in, first out.'], ['BFS', 'Breadth-first search, duyệt theo lớp ở graph không trọng số.']],
   references: [['Kotlin Arrays', 'https://kotlinlang.org/docs/arrays.html'], ['Kotlin Collection types', 'https://kotlinlang.org/docs/collection-types.html'], ['Kotlin ArrayDeque', 'https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-array-deque/']],
   exercises: [

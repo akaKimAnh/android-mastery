@@ -15,10 +15,10 @@ export const persistence = kotlinLesson({
     'Bảng cần primary key ổn định. Quan hệ 1-n dùng foreign key ở bảng con; index cột foreign key hữu ích cho join/lookup phổ biến. Dùng tham số query Room thay vì nối dữ liệu người dùng vào SQL. Thêm ORDER BY khi UI cần thứ tự ổn định.',
     'Dùng projection query chỉ lấy cột UI cần nếu chi phí quan trọng. Với @Embedded + @Relation, đặt @Transaction cho query quan hệ để đọc snapshot nhất quán. Đối với cập nhật nhiều bảng, bọc cùng transaction và tránh giữ transaction trong lúc gọi mạng.',
     'Khi thêm cột NOT NULL vào bảng đang có dòng, thiết lập default hợp lý hoặc backfill trước khi áp constraint. Export schema mỗi version, register migration, và test mở database version cũ với dữ liệu thật của fixture. Destructive migration chỉ hợp khi contract cho phép mất toàn bộ dữ liệu, chẳng hạn cache tái tạo.',
-    'DataStore phù hợp cấu hình nhỏ với Flow và cập nhật nhất quán. Giữ một instance đúng scope cho mỗi file theo loại được chọn. File app-specific phù hợp payload opaque; filesDir cho dữ liệu cần tồn tại đến khi xóa app/data, cacheDir cho nội dung có thể mất. Ghi file lớn ngoài Main và dùng chiến lược atomic khi cần giữ bản cũ nếu ghi lỗi.',
+    'DataStore phù hợp cấu hình nhỏ với Flow và cập nhật nhất quán. Giữ một instance đúng scope cho mỗi file theo loại được chọn. File app-specific phù hợp payload opaque; filesDir cho dữ liệu cần tồn tại đến khi xóa app/data, cacheDir cho nội dung có thể mất. Ghi tệp lớn ngoài Main và dùng chiến lược atomic khi cần giữ bản cũ nếu ghi lỗi.',
   ],
   examples: [
-    ['Room relation 1–n', 'Trong app Android riêng, tạo BoardDb version 1 chứa Shelf và Book. Đọc một kệ cùng mọi sách.',
+    ['Room relation 1–n', 'Trong ứng dụng Android riêng, tạo BoardDb version 1 chứa Shelf và Book. Đọc một kệ cùng mọi sách.',
       `import androidx.room.*
 
 @Entity
@@ -71,7 +71,7 @@ class ReaderSettings(private val store: DataStore<Preferences>) {
   ],
   applications: [
     ['Tìm hàng theo kho và quan hệ nhiều bảng', 'Room với khóa, index và truy vấn rõ thứ tự.', 'Cần schema/version migration. Tốc độ lookup phải cân với chi phí update và lưu index.'],
-    ['Lưu cấu hình theme hoặc một file xuất', 'DataStore cho cấu hình nhỏ; file app-specific cho blob không cần query.', 'DataStore không thay relational query. File cần phiên bản/atomicity riêng và đường đi IO.'],
+    ['Lưu cấu hình theme hoặc một tệp xuất', 'DataStore cho cấu hình nhỏ; file app-specific cho blob không cần query.', 'DataStore không thay relational query. File cần phiên bản/atomicity riêng và đường đi IO.'],
   ],
   mistakes: [
     ['Thêm NOT NULL không default khi đã có rows.', 'Hàng cũ không thỏa schema mới.', 'Đặt default/backfill có chủ đích và test migration v1→v2.'],
@@ -82,7 +82,7 @@ class ReaderSettings(private val store: DataStore<Preferences>) {
   glossary: [['Foreign key', 'Ràng buộc giá trị bảng con phải có khóa tương ứng ở bảng cha, theo policy update/delete.'], ['Backfill', 'Điền dữ liệu cho hàng hiện có khi nâng schema.']],
   references: [['Android Room relationships', 'https://developer.android.com/training/data-storage/room/relationships'], ['Android Room migrations', 'https://developer.android.com/training/data-storage/room/migrating-db-versions'], ['Android DataStore', 'https://developer.android.com/topic/libraries/architecture/datastore'], ['Android App-specific files', 'https://developer.android.com/training/data-storage/app-specific']],
   exercises: [
-    ['Thêm cột trạng thái lưu', 'Trong app Room tự tạo, dựng bảng Note v1 có id TEXT PRIMARY KEY và name TEXT NOT NULL. Tạo một hàng cũ, tăng version lên 2, thêm @ColumnInfo(defaultValue = "0") val archived: Boolean vào entity. Register Migration trong Room.databaseBuilder.',
+    ['Thêm cột trạng thái lưu', 'Trong ứng dụng Room tự tạo, dựng bảng Note v1 có id TEXT PRIMARY KEY và name TEXT NOT NULL. Tạo một hàng cũ, tăng version lên 2, thêm @ColumnInfo(defaultValue = "0") val archived: Boolean vào entity. Register Migration trong Room.databaseBuilder.',
       'import androidx.room.migration.Migration\nimport androidx.sqlite.db.SupportSQLiteDatabase\n\nfun migrationForNotes(): Migration = Migration1To2',
       'Sau migration, hàng cũ giữ nguyên id/name và archived là false.',
       'object Migration1To2 : Migration(1, 2) {\n    override fun migrate(db: SupportSQLiteDatabase) {\n        db.execSQL("ALTER TABLE Note ADD COLUMN archived INTEGER NOT NULL DEFAULT 0")\n    }\n}',
@@ -91,7 +91,7 @@ class ReaderSettings(private val store: DataStore<Preferences>) {
       'import android.content.Context\nimport java.io.File\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.withContext\n\nsuspend fun roundTrip(context: Context): String {\n    record(context, "Draft")\n    return withContext(Dispatchers.IO) { File(context.filesDir, "draft.txt").readText() }\n}',
       'roundTrip trả Draft. File thuộc private app directory.',
       'suspend fun record(context: Context, text: String) = withContext(Dispatchers.IO) {\n    File(context.filesDir, "draft.txt").writeText(text)\n}',
-      'IO không nằm trên UI thread. Với dữ liệu không được phép ghi dở, dùng cơ chế atomic write/thay file hoặc database transaction.', ['Tên file cố định trong app-specific storage.', 'Đọc và ghi ngoài Main.', 'Thử lỗi không gian lưu trữ.'], 'android'],
+      'IO không nằm trên giao diện thread. Với dữ liệu không được phép ghi dở, dùng cơ chế atomic write/thay file hoặc database transaction.', ['Tên file cố định trong app-specific storage.', 'Đọc và ghi ngoài Main.', 'Thử lỗi không gian lưu trữ.'], 'android'],
   ],
   interviews: [
     ['Migration test khác test fresh install?', 'Fresh install tạo trực tiếp schema mới. Migration phải bắt đầu với DB version cũ có rows, kiểm schema đích và dữ liệu giữ đúng.'],

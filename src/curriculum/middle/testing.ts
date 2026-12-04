@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const androidTests = kotlinLesson({
-  id: 'android-testing-behavior', topic: 'testing', title: 'Unit, integration và UI tests trên Android',
+  id: 'android-testing-behavior', topic: 'testing', title: 'Kiểm thử Android với Unit Test, Integration Test và UI Test',
   level: 3, module: 'Kiến trúc và kiểm thử', prerequisites: ['android-udf-di', 'android-room-and-storage', 'android-coroutines-cancel-mutex'], minutes: 65,
   overview: 'Chọn loại kiểm thử theo lỗi bạn muốn phát hiện. Dùng fake phù hợp và kiểm soát thời gian coroutine để bài kiểm thử lặp lại được.',
   assumptions: 'Ví dụ virtual-time dùng kotlinx-coroutines-test:1.10.2 và Kotlin/JVM. Test UI/Room cần AndroidX Test hoặc môi trường Android phù hợp cùng schema đã export.',

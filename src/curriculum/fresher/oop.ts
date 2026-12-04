@@ -58,14 +58,14 @@ fun main() {
   ],
   applications: [
     ['Đổi cách tính phí theo tenant', 'Inject Fee hoặc truyền (Int) -> Int nếu chỉ có một thao tác.', 'Interface giúp đặt tên contract và có thể thêm hành vi với kế hoạch tương thích. Hàm gọn khi chỉ cần policy đơn.'],
-    ['Dùng cùng skeleton xử lý đã ổn định', 'Dùng abstract base khi các implementation thực sự tuân theo cam kết của API chung và phải chia sẻ cơ chế khởi tạo.', 'Subclass phụ thuộc vào lifecycle của base. Collaborator composition cô lập thay đổi hơn khi hai phần tiến hóa độc lập.'],
+    ['Dùng cùng skeleton xử lý đã ổn định', 'Dùng abstract base khi các implementation thực sự tuân theo cam kết của API chung và phải chia sẻ cơ chế khởi tạo.', 'Lớp con phụ thuộc vào cách lớp cha hoạt động. Ghép hai đối tượng giúp mỗi phần dễ thay đổi hơn khi chúng có trách nhiệm độc lập.'],
   ],
   mistakes: [
     ['Class báo invariant nhưng exposes MutableList nội bộ.', 'Caller ghi qua alias.', 'Trả snapshot hoặc API truy vấn; tách cả phần tử nếu chúng mutable.'],
     ['Override chạy trước khi lớp con sẵn sàng.', 'Lớp cha gọi virtual method trong init.', 'Trì hoãn hook đến sau khởi tạo hoặc dùng hàm final với dữ liệu constructor.'],
     ['Subclass chỉ tái sử dụng code và đổi ý nghĩa kết quả.', 'Client dựa vào contract chung mà override phá.', 'Tách abstraction hoặc delegate qua composition.'],
   ],
-  practices: ['Viết test invariant trước và sau thao tác bị từ chối.', 'Ưu tiên kiểu phụ thuộc hẹp tại consumer.', 'Mở class/member khi cần extension point có quy ước rõ ràng.'],
+  practices: ['Viết bài kiểm thử invariant trước và sau thao tác bị từ chối.', 'Ưu tiên kiểu phụ thuộc hẹp tại consumer.', 'Mở class/member khi cần extension point có quy ước rõ ràng.'],
   summary: ['Encapsulation bảo vệ invariant bằng kiểm soát mọi đường ghi.', 'Dispatch chọn implementation nhưng không thay contract.', 'Composition phù hợp khi thay collaborator mà không cần quan hệ subtype.'],
   glossary: [['Dynamic dispatch', 'Chọn implementation của member overridable dựa trên object lúc chạy.'], ['Substitutability', 'Subtype có thể dùng ở vị trí base mà không phá các giả định đã ghi trong contract.']],
   references: [['Kotlin Inheritance', 'https://kotlinlang.org/docs/inheritance.html'], ['Kotlin Interfaces', 'https://kotlinlang.org/docs/interfaces.html'], ['Kotlin Visibility modifiers', 'https://kotlinlang.org/docs/visibility-modifiers.html']],

@@ -45,7 +45,7 @@ fun main() {
       'Xóa callback bỏ một đường giữ từ host. Nó không khẳng định lúc GC thu hồi Screen, vì các đường khác hoặc biến local vẫn có thể sống.'],
   ],
   applications: [
-    ['Phân tích cold start của app có thời gian init kéo dài', 'Đo startup mode đúng, nhìn trace process creation/initialization và đối chiếu cùng build profile.', 'Tối ưu preload có thể dời thời gian tới thao tác sau. Đo TTID, TTFD và first interaction.'],
+    ['Phân tích cold start của ứng dụng có thời gian init kéo dài', 'Đo startup mode đúng, nhìn trace process creation/initialization và đối chiếu cùng build profile.', 'Tối ưu preload có thể dời thời gian tới thao tác sau. Đo TTID, TTFD và first interaction.'],
     ['App có provider/service chạy process khác', 'Tách state in-memory theo process; dùng durable store hoặc IPC có quy ước rõ ràng.', 'Đồng bộ cross-process thêm latency, lỗi process death và ma trận testing.'],
   ],
   mistakes: [
@@ -60,7 +60,7 @@ fun main() {
     ['Xác định đường chạy khi khởi động lạnh giả lập', 'Viết mode từ processAlive và activityReady. Khi chưa có process trả cold; có process nhưng chưa Activity trả warm; cả hai true hot trong fixture đơn giản.',
       'fun main() {\n    println(mode(false, false))\n    println(mode(true, false))\n    println(mode(true, true))\n}', 'cold\nwarm\nhot',
       'fun mode(processAlive: Boolean, activityReady: Boolean): String = when {\n    !processAlive -> "cold"\n    !activityReady -> "warm"\n    else -> "hot"\n}',
-      'Thực tế startup metrics có mô tả chi tiết hơn theo Android; không dùng fixture này để gắn nhãn telemetry production.', ['Ba ca tương ứng.', 'Giải thích vì sao phải đo mode thực.']],
+      'Thực tế startup metrics có mô tả chi tiết hơn theo Android; không dùng dữ liệu thử này để gắn nhãn telemetry production.', ['Ba ca tương ứng.', 'Giải thích vì sao phải đo mode thực.']],
     ['Mô tả đường giữ object', 'Viết holdsScreen trả true khi có callback đăng ký. Test clear loại đường giữ duy nhất của host.',
       'class Host(var listener: (() -> Unit)? = null)\n\nfun main() {\n    val host = Host { println("work") }\n    println(holdsScreen(host))\n    host.listener = null\n    println(holdsScreen(host))\n}', 'true\nfalse',
       'fun holdsScreen(host: Host): Boolean = host.listener != null',

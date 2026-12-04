@@ -5,7 +5,7 @@ export const concurrency = kotlinLesson({
   level: 4, module: 'Hiệu năng và độ tin cậy', prerequisites: ['android-coroutines-cancel-mutex', 'android-flow-hot-lifecycle'], minutes: 75,
   overview: 'Tìm điều kiện có thể bị phá khi nhiều tác vụ xen kẽ. Chọn giao dịch, khóa, toán tử nguyên tử hoặc một nơi cập nhật tuần tự.',
   assumptions: 'Ví dụ Kotlin/JVM với coroutines 1.10.2. Các mô hình khóa trong bộ nhớ chỉ áp dụng trong một tiến trình.',
-  objectives: ['Giải thích visibility, atomicity và race bằng interleaving.', 'Tránh deadlock bằng lock ordering hoặc chuyển quyền ghi.', 'Đặt policy cancellation và backpressure theo độ bền của dữ liệu.'],
+  objectives: ['Giải thích visibility, atomicity và race khi các bước của nhiều tác vụ chạy xen kẽ.', 'Dùng cùng một thứ tự lấy khóa hoặc giao quyền ghi cho một nơi để tránh deadlock.', 'Chọn cách hủy tác vụ và xử lý quá tải tùy dữ liệu nào được phép bỏ, dữ liệu nào cần giữ.'],
   definitions: [
     ['Race condition', 'Kết quả phụ thuộc thứ tự thao tác cạnh tranh. Data race cụ thể liên quan truy cập memory không được đồng bộ với ít nhất một write.'],
     ['Atomicity', 'Một thao tác quan sát như xảy ra tại một điểm theo cam kết của API. Đọc rồi ghi không tự trở thành atomic chỉ vì từng bước riêng an toàn.'],
@@ -49,7 +49,7 @@ fun main() {
     ['Giữ lock rồi await callback gọi lại owner.', 'Có thể vòng phụ thuộc hoặc reentrant lock.', 'Hoàn tất critical section trước I/O/callback, thiết kế thứ tự lock chung.'],
   ],
   practices: ['Viết invariant và một lịch interleaving vi phạm nó.', 'Kiểm busy-loop cancellation và timeout ở biên phù hợp.', 'Đo queue age/backlog cùng CPU và latency.'],
-  summary: ['Visibility không thay atomicity.', 'Order lock và lifetime công việc ảnh hưởng consistency.', 'Backpressure phải có policy theo kiểu dữ liệu.'],
+  summary: ['Một luồng nhìn thấy giá trị mới vẫn có thể ghi đè thay đổi từ luồng khác. Bảo vệ cả thao tác đọc, sửa rồi ghi khi cần.', 'Giữ thứ tự lấy khóa nhất quán và xác định công việc còn được phép chạy bao lâu.', 'Khi bên gửi nhanh hơn bên xử lý, hãy quyết định lúc nào chờ, lưu tạm hoặc bỏ dữ liệu.'],
   glossary: [['CAS', 'Compare-and-set chỉ cập nhật nếu giá trị hiện hành đúng giá trị mong đợi.'], ['Critical section', 'Đoạn cần giữ invariant và bị cô lập khỏi writer khác.']],
   references: [['Kotlin Shared mutable state and concurrency', 'https://kotlinlang.org/docs/shared-mutable-state-and-concurrency.html'], ['Kotlin Coroutine exceptions handling', 'https://kotlinlang.org/docs/exception-handling.html']],
   exercises: [

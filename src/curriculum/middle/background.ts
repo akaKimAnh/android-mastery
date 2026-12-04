@@ -4,7 +4,7 @@ export const background = kotlinLesson({
   id: 'android-background-work-selection', topic: 'background', title: 'WorkManager, foreground service và AlarmManager',
   level: 3, module: 'Dữ liệu bền vững', prerequisites: ['android-offline-first-sync', 'android-coroutines-cancel-mutex'], minutes: 65,
   overview: 'Chọn cơ chế chạy nền theo thời điểm cần chạy, yêu cầu phục hồi sau khi tiến trình bị dừng và những gì người dùng cần thấy.',
-  assumptions: 'Ví dụ Android dùng androidx.work:work-runtime:2.12.0 với JVM target 17. Kiểm targetSdk và tài liệu trước release: Android 12 giới hạn khởi động FGS từ nền, Android 14 yêu cầu khai báo loại/quyền tương ứng cho nhiều FGS. Hành vi exact alarms phụ thuộc quyền và phiên bản.',
+  assumptions: 'Ví dụ Android dùng androidx.work:work-runtime:2.12.0 với JVM target 17. Kiểm targetSdk và tài liệu trước khi phát hành: Android 12 giới hạn khởi động FGS từ nền, Android 14 yêu cầu khai báo loại/quyền tương ứng cho nhiều FGS. Hành vi exact alarms phụ thuộc quyền và phiên bản.',
   objectives: ['Phân biệt công việc UI, deferrable persistent, foreground và alarm.', 'Thiết kế unique work, constraints và retry.', 'Nêu giới hạn background/FGS và lựa chọn fallback.'],
   definitions: [
     ['WorkManager', 'Lập lịch công việc bền vững, có constraints, backoff và lifecycle độc lập với UI. Không bảo đảm chạy đúng một thời điểm theo đồng hồ.'],
@@ -13,12 +13,12 @@ export const background = kotlinLesson({
   ],
   mechanism: [
     'Nếu công việc chỉ sống cùng màn hình, coroutine scope của owner đủ. Nếu có thể trì hoãn nhưng cần tiếp tục sau khi UI mất hoặc app restart, WorkManager phù hợp với constraints. Đừng dùng nó làm timer đếm ngược chính xác từng giây.',
-    'Unique work với ExistingWorkPolicy.KEEP giữ một request pending/running cùng tên. Đây là dedup scheduler, không biến tác vụ network thành đúng một hiệu ứng. Worker có thể bị dừng rồi chạy lại; outbox, transaction và idempotency key vẫn cần.',
+    'Unique work với ExistingWorkPolicy.KEEP giữ một yêu cầu pending/running cùng tên. Đây là dedup scheduler, không biến tác vụ network thành đúng một hiệu ứng. Worker có thể bị dừng rồi chạy lại; outbox, transaction và idempotency key vẫn cần.',
     'Result.retry dùng cho lỗi tạm thời có thể phục hồi; Result.failure cho input lỗi vĩnh viễn. Backoff tránh hot loop. Worker hủy theo hệ thống, cần cleanup và không nuốt cancellation. Lưu payload lớn trong DB/file; input Data chỉ nên có ID và tham số nhỏ.',
     'Foreground service dành cho hoạt động ongoing dễ nhận biết, như phát media hoặc tác vụ trực tiếp phù hợp contract. Khởi động từ nền có nhiều hạn chế tùy target/version. AlarmManager cho trigger đúng giờ khi đủ quyền; công việc follow-up dài có thể lập lịch lại qua WorkManager. Không dùng alarm lặp chính xác như cách thay thế policy hệ thống.',
   ],
   examples: [
-    ['Đặt unique work có network constraint', 'Trong app Android có WorkManager, inject worker factory phù hợp nếu cần dependency. Ví dụ chỉ đưa key để worker đọc outbox.',
+    ['Đặt unique work có network constraint', 'Trong ứng dụng Android có WorkManager, inject worker factory phù hợp nếu cần dependency. Ví dụ chỉ đưa key để worker đọc outbox.',
       `import android.content.Context
 import androidx.work.*
 
@@ -59,7 +59,7 @@ fun main() {
     ['Báo thức người dùng đặt theo giờ', 'Dùng AlarmManager nếu cần đúng giờ và app đủ điều kiện. Khi quyền thiếu, có fallback rõ.', 'Exact alarm tốn pin và chịu permission/restrictions; hầu hết sync không nên dùng.'],
   ],
   mistakes: [
-    ['Dùng FGS như cách chạy vô hạn ở nền.', 'FGS có yêu cầu hành vi, loại, permission và notification.', 'Đánh giá workload, chọn owner hoặc WorkManager; kiểm target Android của app.'],
+    ['Dùng FGS như cách chạy vô hạn ở nền.', 'FGS có yêu cầu hành vi, loại, permission và notification.', 'Đánh giá workload, chọn owner hoặc WorkManager; kiểm target Android của ứng dụng.'],
     ['Cho rằng Result.retry không thể lặp effect.', 'WorkManager có thể gọi lại doWork sau lỗi hoặc dừng.', 'Dùng idempotency key và log/ack rõ.'],
   ],
   practices: ['Test constraint đổi, doWork bị hủy và restart.', 'Chọn tên unique liên quan đúng scope tài nguyên.', 'Diễn giải downtime hoặc pending cho người dùng khi cần.'],

@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const logic = kotlinLesson({
-  id: 'kotlin-control-flow', topic: 'logic', title: 'Từ yêu cầu đến control flow',
+  id: 'kotlin-control-flow', topic: 'logic', title: 'Viết điều kiện và vòng lặp theo yêu cầu',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: [], minutes: 40,
   overview: 'Biến một quy tắc thành các nhánh có thứ tự rõ ràng. Khi viết vòng lặp, hãy xác định trước lúc bắt đầu, lúc dừng và cách xử lý đầu vào rỗng.',
   objectives: ['Lập bảng ca đầu vào và ranh giới.', 'Dự đoán nhánh if/when được chọn.', 'Theo dõi accumulator và điều kiện dừng qua các lần lặp.'],
@@ -55,7 +55,7 @@ fun main() {
     ['Nhánh ưu đãi cao bị nhánh thường chặn.', 'Hai điều kiện chồng lấn và nhánh rộng đứng trước.', 'Dùng ca kiểm thử tại mọi ngưỡng và sắp xếp theo đặc hiệu.'],
     ['while lặp mãi khi gặp dòng lỗi.', 'continue chạy trước phép tăng con trỏ.', 'Đặt bước tiến vào đầu lượt hoặc dùng for khi số lần duyệt đã định.'],
   ],
-  practices: ['Kiểm thử rỗng, một phần tử, cận dưới/cận trên và ca lỗi.', 'Đặt tên biến Boolean nói về ý nghĩa nghiệp vụ.', 'Tách I/O khỏi hàm quyết định để test với input xác định.'],
+  practices: ['Kiểm thử rỗng, một phần tử, cận dưới/cận trên và ca lỗi.', 'Đặt tên biến Boolean nói về ý nghĩa nghiệp vụ.', 'Tách I/O khỏi hàm quyết định để kiểm thử với input xác định.'],
   summary: ['Kiểm tra thứ tự trong tập điều kiện chồng lấn.', 'Viết invariant của accumulator và dùng dữ liệu nhỏ để đối chiếu từng bước.'],
   glossary: [['Short-circuit', 'Bỏ vế phải của biểu thức logic khi vế trái đã đủ quyết định.'], ['Sentinel', 'Giá trị quy ước báo kết thúc hoặc sự kiện đặc biệt, cần tách khỏi dữ liệu hợp lệ.']],
   references: [['Kotlin Conditions and loops', 'https://kotlinlang.org/docs/control-flow.html'], ['Kotlin Returns and jumps', 'https://kotlinlang.org/docs/returns.html']],

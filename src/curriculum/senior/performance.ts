@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const performance = kotlinLesson({
-  id: 'android-performance-evidence', topic: 'performance', title: 'Đo startup, jank, ANR, leak và Baseline Profiles',
+  id: 'android-performance-evidence', topic: 'performance', title: 'Đo tốc độ khởi động, giật khung hình và rò rỉ bộ nhớ',
   level: 4, module: 'Hiệu năng và độ tin cậy', prerequisites: ['android-testing-behavior', 'android-compose-stability-snapshots', 'jvm-stack-heap'], minutes: 75,
   overview: 'Biến nhận xét ‘ứng dụng chậm’ thành phép đo có thể lặp lại. Dùng trace tìm chỗ nghẽn rồi đo lại với cùng điều kiện.',
   assumptions: 'Dữ liệu số trong ví dụ là fixture học tập. Benchmark app thực hiện trên build gần release, thiết bị và startup/compilation mode được ghi rõ.',
@@ -33,7 +33,7 @@ fun main() {
     println(percentile(samples, 0.95))
 }`, '93\n190',
       'Với 5 mẫu, nearest-rank p95 là mẫu cao nhất. Phải ghi sample size, không diễn giải tail nhỏ như số đo mạnh.'],
-    ['Đánh dấu đoạn parse trong System Trace', 'Đặt helper trong module Android minSdk 18+, name ngắn và không chứa dữ liệu nhạy cảm.',
+    ['Đánh dấu đoạn parse trong System Trace', 'Đặt helper trong mô-đun Android minSdk 18+, name ngắn và không chứa dữ liệu nhạy cảm.',
       `import android.os.Trace
 
 fun <T> tracedParse(block: () -> T): T {
@@ -48,7 +48,7 @@ fun <T> tracedParse(block: () -> T): T {
   ],
   applications: [
     ['Cold start theo bản phát hành', 'Macrobenchmark lặp kịch bản với StartupTimingMetric; chọn compilation mode đúng câu hỏi profile.', 'Thiết bị/thời gian đo có chi phí; chạy đại diện và đối chiếu chỉ số production khi có.'],
-    ['Memory tăng sau nhiều lần mở màn hình', 'So heap dumps sau cùng một kịch bản, tìm retained instances và đường GC roots.', 'Dump có thể tác động runtime và chứa data; dùng fixture và loại data nhạy cảm.'],
+    ['Memory tăng sau nhiều lần mở màn hình', 'So heap dumps sau cùng một kịch bản, tìm retained instances và đường GC roots.', 'Dump có thể tác động runtime và chứa data; dùng dữ liệu thử và loại data nhạy cảm.'],
   ],
   mistakes: [
     ['So startup debug emulator với release điện thoại.', 'Nhiều biến thay đổi cùng lúc.', 'Cùng hardware/config/release, đổi một giả thuyết rồi đo lại.'],

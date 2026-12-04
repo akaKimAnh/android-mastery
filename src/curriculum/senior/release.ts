@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const release = kotlinLesson({
-  id: 'android-ci-signing-rollout', topic: 'release', title: 'CI/CD, signing, staged rollout và rollback',
+  id: 'android-ci-signing-rollout', topic: 'release', title: 'Ký ứng dụng, phát hành theo từng đợt và xử lý lỗi với CI/CD',
   level: 4, module: 'Build và phát hành', prerequisites: ['android-gradle-r8', 'android-testing-behavior', 'android-threat-model-keystore-tls'], minutes: 65,
   overview: 'Gắn kết quả kiểm thử, thông tin ký và gói cài đặt với cùng một bản phát hành. Dùng số liệu theo dõi để quyết định khi nào mở rộng rollout.',
   assumptions: 'Workflow minh họa Android app phân phối qua Play App Signing. Quy trình store và chính sách phiên bản phải kiểm theo tài khoản và thiết bị mục tiêu trước khi áp dụng.',
@@ -44,7 +44,7 @@ fun main() {
   ],
   applications: [
     ['Migration schema có thể ảnh hưởng bản rollback', 'Thiết kế mở rộng trước, đọc được song song, backfill rồi mới loại trường sau thời gian an toàn.', 'Tốn thời gian duy trì hai contract nhưng giảm risk hay lock-in bản đã nâng schema.'],
-    ['Release chứa thay đổi hành vi lớn', 'Rollout nhỏ cùng metrics và kill switch đã test khi phù hợp.', 'Điều kiện remote/offline có thể giữ flag cũ. Fix-forward cần luôn sẵn kế hoạch.'],
+    ['Release chứa thay đổi hành vi lớn', 'Rollout nhỏ cùng metrics và kill switch đã kiểm thử khi phù hợp.', 'Điều kiện remote/offline có thể giữ flag cũ. Fix-forward cần luôn sẵn kế hoạch.'],
   ],
   mistakes: [
     ['Halt rollout và coi lỗi mất trên máy đã update.', 'Halt ngừng phân phối thêm; installs cũ vẫn chạy bản lỗi.', 'Giảm tác động bằng config hoặc phát bản sửa và đo recovery.'],
@@ -81,7 +81,7 @@ fun main() {
     truth('retry-sample', 'Chạy thử 10 lần không gặp crash là đủ để khẳng định bản phát hành an toàn cho mọi nhóm người dùng.', false, 'Sample nhỏ có độ không chắc cao.', 'Xem guardrails và phân bố.'),
     fill('retry-name', 'Phát hành một phiên bản mới có số phiên bản cao hơn để sửa bản đang lưu hành gọi là gì? Nhập thuật ngữ tiếng Anh.', ['fix-forward', 'fix forward'], 'Fix-forward phát hành phần sửa tiếp theo mà không cần quay về bản nhị phân cũ.', true),
     choice('retry-secret', 'Nên lưu thông tin bí mật dùng để ký bản phát hành ở đâu trong hệ thống CI?', 'Giữ quyền truy cập hẹp và tách build output/log.', [['Secret store CI phù hợp', 'Không commit key.'], ['Repository public cùng workflow', 'Rò credential.']], [0]),
-    choice('retry-minified', 'Vì sao cần kiểm thử riêng bản release đã thu gọn và tối ưu bằng R8?', 'R8 và manifest/config variant khác debug.', [['Để phát hiện behavior chỉ lỗi ở artifact ship', 'Như reflection/keep rules.'], ['Không cần vì unit debug pass', 'Không bao phủ artifact.']], [0]),
+    choice('retry-minified', 'Vì sao cần kiểm thử riêng bản phát hành đã thu gọn và tối ưu bằng R8?', 'R8 và manifest/config variant khác debug.', [['Để phát hiện behavior chỉ lỗi ở artifact ship', 'Như reflection/keep rules.'], ['Không cần vì unit debug pass', 'Không bao phủ artifact.']], [0]),
   ],
   cards: [['halt', 'Halt có đưa máy đã update về bản trước?', 'Không. Cần mitigation hoặc fix-forward.'], ['signing', 'Upload key và app signing key khác gì?', 'Upload xác thực artifact gửi lên; app signing dùng cho gói phân phối.']],
 })

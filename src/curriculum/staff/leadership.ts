@@ -42,7 +42,7 @@ fun main() {
   ],
   mistakes: [
     ['Ước lượng một số chắc chắn bỏ dependency bên ngoài.', 'Không phản ánh timeline và bất định.', 'Ghi range, assumptions, SPIKE và trigger cập nhật.'],
-    ['Review chỉ nitpick nhưng bỏ migration mất dữ liệu.', 'Review không theo impact.', 'Phân loại blockers và chứng minh failure bằng fixture.'],
+    ['Review chỉ nitpick nhưng bỏ migration mất dữ liệu.', 'Review không theo impact.', 'Nêu rõ lỗi nào chặn việc duyệt và dùng dữ liệu thử để tái hiện lỗi.'],
   ],
   practices: ['Giữ ADR nhỏ và theo history.', 'Review hướng tới có người hiểu và sở hữu, gắn tiêu chí test.', 'Chốt handoff, date, metering và rollback trước rollout.'],
   summary: ['Staff/lead chịu trách nhiệm rõ về quyết định, người sở hữu, bằng chứng và trade-off.', 'Quản nợ và rollout dựa impact, dependency và dữ liệu theo thời gian.'],

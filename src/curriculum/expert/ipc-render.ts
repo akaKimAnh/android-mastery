@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const ipcAndRendering = kotlinLesson({
-  id: 'android-looper-binder-rendering', topic: 'internals', title: 'Looper, Binder IPC, components và rendering pipeline',
+  id: 'android-looper-binder-rendering', topic: 'internals', title: 'Looper, Binder IPC và cách Android vẽ khung hình',
   level: 6, module: 'Android internals', prerequisites: ['android-zygote-art-dex', 'android-background-work-selection'], minutes: 85,
   overview: 'Theo dõi sự kiện từ lúc vào luồng của ứng dụng, qua lời gọi giữa các tiến trình, đến lúc khung hình xuất hiện. Dùng trace để tìm điểm chậm.',
   assumptions: 'Android SDK code dùng Handler/Looper/Choreographer; hình thức Binder/graphics dựa AOSP và có thể thay đổi theo phiên bản, renderer và thiết bị.',
@@ -27,7 +27,7 @@ export const ipcAndRendering = kotlinLesson({
     ],
   },
   examples: [
-    ['Lifecycle của một main callback', 'Dùng trong module Android, gọi enqueue/cancel từ owner lifecycle.',
+    ['Lifecycle của một main callback', 'Dùng trong mô-đun Android, gọi enqueue/cancel từ owner lifecycle.',
       `import android.os.Handler
 import android.os.Looper
 

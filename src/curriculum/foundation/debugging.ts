@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const debugging = kotlinLesson({
-  id: 'kotlin-debug-and-git', topic: 'debug-git', title: 'Debugging có giả thuyết và Git cơ bản',
+  id: 'kotlin-debug-and-git', topic: 'debug-git', title: 'Tìm và kiểm tra nguyên nhân lỗi với Debugger và Git',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-control-flow', 'kotlin-functions'], minutes: 55,
   overview: 'Thu nhỏ lỗi thành một trường hợp bạn có thể tái hiện. Dùng debugger để quan sát chương trình và Git để tìm hoặc kiểm tra thay đổi gây lỗi.',
   objectives: ['Viết ca tái hiện và đọc frame hữu ích.', 'Dùng breakpoint, locals và test để bác bỏ giả thuyết.', 'Phân biệt working tree, index và commit.'],
@@ -22,7 +22,7 @@ export const debugging = kotlinLesson({
 
 fun main() {
     for (total in listOf(99, 100, 101)) println(total.toString() + " => " + fee(total))
-}`, '99 => 10\n100 => 10\n101 => 0', 'Đây là output của lỗi minh họa. Breakpoint trong fee với total 100 cho thấy điều kiện > bỏ cận. Bản sửa >= cần test quanh cận.'],
+}`, '99 => 10\n100 => 10\n101 => 0', 'Đây là output của lỗi minh họa. Breakpoint trong fee với total 100 cho thấy điều kiện > bỏ cận. Bản sửa >= cần kiểm thử quanh cận.'],
     ['Lỗi do toán hạng Int', 'Có báo cáo tỉ lệ luôn 0 với 2/5 dù output được convert sang Double.',
       `fun ratio(used: Int, total: Int) = (used / total).toDouble()
 
@@ -59,7 +59,7 @@ fun main() {
     ['Điều gì làm git bisect kém tin cậy?', 'Test flaky, revision trung gian không build hoặc điều kiện good/bad thay đổi. Có thể cần skip mốc không thể xác định.'],
   ],
   quiz: [
-    choice('stage', 'Khi chạy `git commit` thông thường, Git lấy nội dung từ đâu?', 'Git tạo tree từ index đã stage.', [['Index', 'Staged snapshot.'], ['Mọi file đang mở', 'Editor không quyết định Git commit.']], [0], 'single', undefined, true),
+    choice('stage', 'Khi chạy `git commit` thông thường, Git lấy nội dung từ đâu?', 'Git tạo tree từ index đã stage.', [['Index', 'Đây là bản chụp thay đổi đã đưa vào vùng staging.'], ['Mọi file đang mở', 'Editor không quyết định Git commit.']], [0], 'single', undefined, true),
     truth('breakpoint', 'Khi debugger dừng ở điểm ngắt (breakpoint), bạn có thể chọn một khung gọi hàm (stack frame) để xem các biến cục bộ trong khung đó nếu có thông tin gỡ lỗi.', true, 'Debugger trình bày state quan sát tại frame.', 'Cần build và symbols phù hợp để đọc chính xác.'),
     fill('staged-diff', 'Cờ nào dùng với `git diff` để xem nội dung đã đưa vào vùng chờ commit? Chỉ nhập tên cờ.', ['--cached', '--staged'], '`git diff --cached` và `git diff --staged` đều so sánh nội dung đang chờ commit với `HEAD`.'),
     choice('minimal', 'Yêu cầu là chấp nhận giá trị từ 100 trở lên. Nhập giá trị nào sẽ phát hiện điều kiện bị viết nhầm thành `> 100`?', 'Đầu vào đúng cận là nơi hai toán tử khác.', [['100', 'Bằng cận.'], ['101', 'Cả hai cùng true.']], [0]),

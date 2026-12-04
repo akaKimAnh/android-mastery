@@ -1,12 +1,12 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const types = kotlinLesson({
-  id: 'kotlin-types', topic: 'types', title: 'Kiểu, val/var và tính khả biến',
+  id: 'kotlin-types', topic: 'types', title: 'Kiểu dữ liệu, val, var và khi nào dữ liệu thay đổi được',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-control-flow'], minutes: 40,
   overview: 'Chọn kiểu theo các giá trị dữ liệu có thể nhận. Phân biệt việc gán lại biến với việc sửa đối tượng mà biến đang trỏ tới.',
   objectives: ['Đọc kiểu tĩnh và phép suy luận.', 'Tránh tràn số và chia nguyên ngoài ý muốn.', 'Giải thích val, var và mutable object bằng ví dụ.'],
   definitions: [
-    ['Kiểu tĩnh', 'Kiểu compiler thấy từ khai báo và control flow. Nó quyết định toán tử và member được phép gọi.'],
+    ['Kiểu tĩnh', 'Kiểu mà trình biên dịch suy ra từ khai báo và các nhánh. Kiểu này quyết định phép toán và thành viên nào dùng được.'],
     ['Type inference', 'Compiler suy kiểu từ initializer và ngữ cảnh thay vì yêu cầu annotation ở mọi biến.'],
     ['Mutability', 'Khả năng thay đổi trạng thái. var cho phép gán lại binding; val không cho gán lại binding sau khi khởi tạo.'],
   ],

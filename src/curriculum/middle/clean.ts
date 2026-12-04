@@ -7,7 +7,7 @@ export const cleanArchitecture = kotlinLesson({
   objectives: ['Vẽ chiều phụ thuộc source qua các tầng.', 'Chọn repository và use case theo trách nhiệm.', 'Tách DTO/entity/domain/UI khi các contract tiến hóa khác nhau.'],
   definitions: [
     ['Boundary', 'Điểm hai mô hình hoặc phạm vi thay đổi giao tiếp bằng kiểu và hợp đồng cụ thể.'],
-    ['Dependency direction', 'Chiều module biết code/kiểu của module khác. Khác với hướng dữ liệu chạy lúc runtime.'],
+    ['Dependency direction', 'Chiều module biết code/kiểu của module khác. Khác với hướng dữ liệu chạy khi chạy.'],
     ['Use case', 'Một hành vi nghiệp vụ có giá trị rõ, có thể điều phối nhiều policy hoặc repository.'],
   ],
   mechanism: [
@@ -49,7 +49,7 @@ fun main() {
       'Không dùng số 0 thay cho thiếu giá. Khi cần phản hồi cụ thể, trả lỗi phân loại thay cho null duy nhất.'],
   ],
   applications: [
-    ['Ứng dụng có nghiệp vụ được chia sẻ ở nhiều màn hình', 'Đưa business rule vào module truyền được fake repository.', 'Tăng số module/mapping, đổi lại hợp đồng kiểm được độc lập.'],
+    ['Ứng dụng có nghiệp vụ được chia sẻ ở nhiều màn hình', 'Đưa business rule vào module truyền được fake repository.', 'Tăng số mô-đun/mapping, đổi lại hợp đồng kiểm được độc lập.'],
     ['Màn hình CRUD đơn giản', 'Có thể inject repository trực tiếp vào ViewModel và map state đơn giản.', 'Thêm use case sau nếu có policy dùng lại hoặc orchestration thực.'],
   ],
   mistakes: [

@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const functions = kotlinLesson({
-  id: 'kotlin-functions', topic: 'functions', title: 'Function, tham số và contract',
+  id: 'kotlin-functions', topic: 'functions', title: 'Hàm Kotlin, tham số và giá trị trả về',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-types'], minutes: 45,
   overview: 'Tách phần tính toán khỏi thao tác như ghi tệp hoặc gọi mạng. Đặt tên tham số và kiểu trả về để người gọi hiểu nên truyền gì và sẽ nhận lại gì.',
   objectives: ['Phân biệt tham số và đối số.', 'Dùng default, named argument và vararg đúng cam kết.', 'Chọn cách trả kết quả và xử lý đầu vào lỗi.'],
@@ -13,7 +13,7 @@ export const functions = kotlinLesson({
   mechanism: [
     'Ở điểm gọi, các đối số được đánh giá rồi truyền vào hàm. vararg cho phép số lượng đối số linh hoạt; gọi với một array dùng spread *. Hãy dùng List parameter nếu dữ liệu vốn là một batch cần kiểm soát, thay vì ép caller chuyển qua array.',
     'Default value dùng khi caller bỏ một tham số. Named arguments hữu ích với nhiều tham số cùng kiểu, nhất là Boolean hoặc số có đơn vị khác nhau. Đổi tên parameter public có thể phá code Kotlin dùng named argument dù tên hàm và kiểu giữ nguyên.',
-    'Expression body dấu = suy kiểu từ biểu thức; block body dùng return để trả giá trị và cần khai báo kiểu nếu trả non-Unit. Dùng Unit cho thao tác hiệu ứng. Tách hàm tính thuần để test nhiều ca rồi gọi hiệu ứng sau.',
+    'Expression body dấu = suy kiểu từ biểu thức; block body dùng return để trả giá trị và cần khai báo kiểu nếu trả non-Unit. Dùng Unit cho thao tác hiệu ứng. Tách hàm tính thuần để kiểm thử nhiều ca rồi gọi hiệu ứng sau.',
     'require bảo vệ điều kiện đầu vào; check bảo vệ trạng thái nội tại. Với lỗi dữ liệu dự kiến trong UI, trả kết quả biểu diễn lỗi thay vì ném exception làm cách xử lý mặc định. Viết trường hợp kiểm thử phân biệt hai loại thất bại.',
   ],
   examples: [
@@ -42,8 +42,8 @@ fun main() {
 }`, '35\n160\n0', 'Spread đưa các phần tử của route vào vararg. Không có chặng thì tổng bằng 0.'],
   ],
   applications: [
-    ['Tính giá trị phục vụ hiển thị và lưu trữ', 'Tách hàm tính thuần rồi để tầng caller quyết định side effect.', 'Thêm một biên lời gọi nhưng dễ test và đổi nơi lưu.'],
-    ['Cấu hình API có nhiều cờ', 'Dùng named argument hoặc nhóm vào kiểu config nếu số chiều tăng.', 'Config trung gian tốn một type, đổi lại validation và defaults có một nơi.'],
+    ['Tính giá trị phục vụ hiển thị và lưu trữ', 'Tách hàm tính thuần rồi để tầng caller quyết định side effect.', 'Thêm một biên lời gọi nhưng dễ kiểm thử và đổi nơi lưu.'],
+    ['Cấu hình API có nhiều cờ', 'Dùng named argument hoặc nhóm vào kiểu config nếu số chiều tăng.', 'Bạn thêm một kiểu dữ liệu để có chỗ chung kiểm tra cấu hình và đặt giá trị mặc định.'],
   ],
   mistakes: [
     ['Đảo tham số cùng kiểu mà trình biên dịch không báo.', 'Chữ ký positional không mã hóa ý nghĩa tác vụ.', 'Đặt tên rõ đơn vị, gọi named hoặc tạo kiểu domain.'],
@@ -80,7 +80,7 @@ fun main() {
     truth('retry-vararg', 'Có thể gọi một hàm chỉ có một tham số `vararg` mà không truyền đối số nào.', true, 'Vararg chấp nhận 0 phần tử.', 'Không yêu cầu tối thiểu một phần tử trừ logic validate.'),
     fill('retry-unit', 'Trong Kotlin, một hàm thực hiện thao tác nhưng không trả về kết quả có ý nghĩa thường có kiểu trả về nào?', 'Unit', 'Kiểu `Unit` chỉ có một giá trị, cũng viết là `Unit`.'),
     choice('retry-output', 'Dòng sau in gì?', 'Biểu thức dùng tham số b mặc định.', [['20', '5 nhân 4.'], ['5', 'b không bằng 1.']], [0], 'output', 'fun product(a: Int, b: Int = 4) = a * b\nprintln(product(5))'),
-    choice('retry-contract', 'Người dùng có thể nhập tuổi sai định dạng. Hàm chuyển chuỗi thành số nên xử lý lỗi nhập liệu dự kiến như thế nào?', 'Kiểu kết quả giúp caller hiển thị lỗi.', [['Trả `null` hoặc dùng một kiểu kết quả biểu thị dữ liệu không hợp lệ', 'UI có đường xử lý rõ.'], ['Dùng `!!` rồi bỏ qua `NullPointerException`', 'Lỗi runtime mơ hồ và mất lý do.']], [0]),
+    choice('retry-contract', 'Người dùng có thể nhập tuổi sai định dạng. Hàm chuyển chuỗi thành số nên xử lý lỗi nhập liệu dự kiến như thế nào?', 'Kiểu kết quả giúp caller hiển thị lỗi.', [['Trả `null` hoặc dùng một kiểu kết quả biểu thị dữ liệu không hợp lệ', 'UI có đường xử lý rõ.'], ['Dùng `!!` rồi bỏ qua `NullPointerException`', 'Lỗi khi chạy mơ hồ và mất lý do.']], [0]),
   ],
   cards: [['named', 'Đổi tên public parameter có thể phá code nào?', 'Kotlin code dùng named arguments.'], ['vararg', 'Truyền array vào vararg thế nào?', 'Dùng toán tử spread *, chọn array đúng kiểu phần tử.']],
 })

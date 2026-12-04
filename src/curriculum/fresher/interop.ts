@@ -87,7 +87,7 @@ fun main() {
     truth('retry-side', 'Getter Java gọi bằng cú pháp thuộc tính Kotlin vẫn có thể thực hiện tác dụng phụ.', true, 'Vẫn là gọi method Java.', 'Cú pháp không bảo đảm getter thuần.'),
     fill('retry-overload', 'Annotation nào sinh các overload Java cho hàm Kotlin có tham số mặc định? Nhập tên, có thể kèm `@`.', ['JvmOverloads', '@JvmOverloads'], '@JvmOverloads thiết kế call path Java.'),
     choice('retry-companion', 'Nếu chưa sinh thêm phương thức static, Java thường gọi phương thức của `companion object` theo cú pháp nào?', 'Companion là object riêng nhìn được trong JVM surface.', [['Class.Companion.method()', 'Truy cập companion instance.'], ['Class.method() luôn có sẵn', 'Không bảo đảm static method tự sinh.']], [0]),
-    choice('retry-catch', 'Trình biên dịch Kotlin có bắt buộc xử lý mọi checked exception do phương thức Java khai báo không?', 'Kotlin không ép checked exception.', [['Không, nhưng nên khai contract xử lý', 'Caller vẫn có thể nhận lỗi runtime.'], ['Có, giống hệt Java compiler', 'Kotlin không áp checked rule này.']], [0]),
+    choice('retry-catch', 'Trình biên dịch Kotlin có bắt buộc xử lý mọi checked exception do phương thức Java khai báo không?', 'Kotlin không ép checked exception.', [['Không, nhưng nên khai contract xử lý', 'Caller vẫn có thể nhận lỗi khi chạy.'], ['Có, giống hệt Java compiler', 'Kotlin không áp checked rule này.']], [0]),
   ],
   cards: [['platform', 'T! có bảo đảm non-null không?', 'Không. Adapter Kotlin nên quyết định nullable và validate.'], ['jvm-overload', 'Công cụ cho Java gọi thiếu đối số default là gì?', 'Thêm overload hoặc @JvmOverloads có chủ đích.']],
 })

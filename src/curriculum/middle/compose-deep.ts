@@ -19,7 +19,7 @@ export const composeDeep = kotlinLesson({
     'DisposableEffect đi cùng cleanup, LaunchedEffect keys bao các giá trị mà thay đổi cần restart, và derivedStateOf chỉ nên dùng khi tần suất state đầu vào cao hơn kết quả hữu ích (ví dụ Boolean vượt ngưỡng). Không dùng effect để sửa state liên tục theo body.',
   ],
   examples: [
-    ['CompositionLocal scope và override', 'Gọi ThemeLabel trong app Compose; phần con đọc theme label của scope gần nhất.',
+    ['CompositionLocal scope và override', 'Gọi ThemeLabel trong ứng dụng Compose; phần con đọc theme label của scope gần nhất.',
       `import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -75,7 +75,7 @@ fun OneSlot(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
   interviews: [
     ['@Stable có làm mọi writer được Compose quan sát?', 'Không. Nó là semantic contract, cần observable state hoặc giá trị bất biến theo thiết kế.'],
     ['snapshotFlow có phải chạy block đúng một lần?', 'Không. Block có thể chạy lại khi snapshot reads đổi, nên giữ thuần và trả kết quả cần quan sát.'],
-    ['CompositionLocal phù hợp dependency nào?', 'Dữ liệu ambient theo subtree. Dependency nghiệp vụ explicit dễ test và dễ thấy hơn.'],
+    ['CompositionLocal phù hợp dependency nào?', 'Dữ liệu ambient theo subtree. Dependency nghiệp vụ explicit dễ kiểm thử và dễ thấy hơn.'],
   ],
   quiz: [
     choice('promise', 'Một model được gắn `@Immutable` nhưng chứa danh sách mà nơi khác còn sửa được. Annotation này có tự biến danh sách thành bất biến không?', 'Annotation không đổi underlying state.', [['Không làm list bất biến', 'Lời hứa có thể sai.'], ['Tự copy mọi field', 'Compiler không thực hiện deep copy.']], [0], 'single', undefined, true),

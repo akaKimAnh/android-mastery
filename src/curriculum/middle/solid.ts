@@ -61,7 +61,7 @@ fun main() {
   ],
   applications: [
     ['Thay backend hoặc lưu trữ không đổi UI', 'Định nghĩa abstraction hẹp ở boundary mà policy cần.', 'Interface đáng giá khi có thay thế/test hoặc module tách. Tránh wrapper trùng chữ ký không thêm contract.'],
-    ['Vài case đóng của state machine', 'Dùng sealed state và when exhaustive khi muốn compile bắt mọi nhánh.', 'So với strategy open mở rộng được, sealed làm thay đổi có kiểm soát trong một module.'],
+    ['Vài case đóng của state machine', 'Dùng sealed state và when exhaustive khi muốn compile bắt mọi nhánh.', 'So với strategy open mở rộng được, sealed làm thay đổi có kiểm soát trong một mô-đun.'],
   ],
   mistakes: [
     ['Tạo interface cho mọi concrete class dù chỉ có một policy đơn giản.', 'Nhầm DIP với số lớp/interface.', 'Đặt abstraction khi boundary/lý do thay đổi có thật.'],
@@ -69,7 +69,7 @@ fun main() {
   ],
   practices: ['Viết kiểm thử cam kết (contract test) chung trước khi thêm implementation.', 'Đánh giá số nơi cần đổi theo tình huống thay đổi thực.', 'Giữ API nhỏ nhưng bảo toàn invariant và lỗi.'],
   summary: ['SOLID là công cụ phân tích thay đổi và khả năng thay thế, không phải quota lớp.', 'Đặt contract tại bên sở hữu policy và lắp implementation bên ngoài.'],
-  glossary: [['Cohesion', 'Mức độ các phần trong một module cùng phục vụ một mục đích.'], ['Contract test', 'Bộ ca chung chạy trên nhiều implementation để kiểm hành vi thay thế được.']],
+  glossary: [['Cohesion', 'Mức độ các phần trong một mô-đun cùng phục vụ một mục đích.'], ['Contract test', 'Bộ ca chung chạy trên nhiều implementation để kiểm hành vi thay thế được.']],
   references: [['Android Architecture recommendations', 'https://developer.android.com/topic/architecture/recommendations'], ['Kotlin Interfaces', 'https://kotlinlang.org/docs/interfaces.html']],
   exercises: [
     ['Capability chỉ đọc', 'Viết TitleReader với method title(id) nullable và label hiển thị Unnamed khi không có. Bên sử dụng không biết thao tác lưu.',

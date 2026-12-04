@@ -3,7 +3,7 @@ import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 export const scopeFunctions = kotlinLesson({
   id: 'kotlin-scope-functions', topic: 'scope', title: 'Scope functions: receiver và giá trị trả về',
   level: 1, module: 'Kotlin Core', prerequisites: ['kotlin-references', 'kotlin-lambdas'], minutes: 45,
-  overview: 'Khi gặp một scope function, hãy xem lambda truy cập đối tượng bằng this hay it, rồi xác định cả lời gọi trả về đối tượng đó hay giá trị lambda tính được.',
+  overview: 'Khi đọc một lời gọi như apply hoặc let, hãy hỏi hai câu. Bên trong lambda, bạn dùng this hay it để chỉ đối tượng? Khi hàm chạy xong, bạn nhận lại đối tượng đó hay kết quả do lambda tính ra?',
   objectives: ['Xác định this và it đang chỉ đối tượng nào.', 'Dự đoán kiểu trả về của let, run, with, apply và also.', 'Tách chuỗi lời gọi khó đọc thành các bước có tên rõ ràng.'],
   definitions: [
     ['Lambda có receiver', 'Với lambda kiểu T.() -> R, this chỉ đối tượng kiểu T. Có thể bỏ this khi gọi thành viên nếu tên không gây nhầm lẫn.'],

@@ -44,7 +44,7 @@ fun main() {
   ],
   applications: [
     ['Placeholder tên hiển thị', 'Có thể đưa fallback ở tầng trình bày nếu tên chỉ là nhãn.', 'Giữ null trong model khi các tầng khác cần biết dữ liệu chưa được cung cấp.'],
-    ['Điều kiện bất biến bắt buộc', 'Dùng requireNotNull tại biên đầu vào đáng tin về contract, thông điệp ghi rõ giá trị cần có.', 'Có lỗi runtime rõ hơn, nhưng dữ liệu người dùng thiếu thường cần feedback hoặc giá trị kết quả có kiểu.'],
+    ['Điều kiện bất biến bắt buộc', 'Dùng requireNotNull tại biên đầu vào đáng tin về contract, thông điệp ghi rõ giá trị cần có.', 'Có lỗi khi chạy rõ hơn, nhưng dữ liệu người dùng thiếu thường cần feedback hoặc giá trị kết quả có kiểu.'],
   ],
   mistakes: [
     ['Smart cast lỗi với var property.', 'Compiler không bảo đảm hai lần đọc ra cùng giá trị.', 'Chụp local val rồi kiểm hoặc dùng safe-call.'],
@@ -73,7 +73,7 @@ fun main() {
     choice('nullable', 'Biến `name` có kiểu `String?`. Biểu thức nào đọc độ dài nếu `name` khác `null` và trả về `null` nếu `name` là `null`?', '`name?.length` chỉ đọc `length` khi `name` khác `null`.', [['name?.length', 'Bỏ gọi khi name null.'], ['name.length', 'Compiler không cho dereference trực tiếp.']], [0], 'single', undefined, true),
     truth('elvis-eager', 'Kotlin luôn tính vế phải của toán tử `?:`, kể cả khi vế trái khác `null`.', false, 'Chỉ chạy khi vế trái null.', 'Khi vế trái có giá trị, Kotlin bỏ vế phải.'),
     fill('symbol', 'Ký hiệu nào dùng để lấy giá trị thay thế khi biểu thức bên trái cho kết quả `null`?', '?:', 'Elvis chọn vế phải khi vế trái trả null.'),
-    choice('output', 'Dòng này in gì?', 'Safe call trả null, Elvis lấy 4.', [['4', 'Fallback.'], ['null', 'Elvis đã thay null.']], [0], 'output', 'val name: String? = null\nprintln(name?.length ?: 4)'),
+    choice('output', 'Dòng này in gì?', 'Safe call trả null, Elvis lấy 4.', [['4', 'Đây là giá trị dùng khi không có dữ liệu.'], ['null', 'Elvis đã thay null.']], [0], 'output', 'val name: String? = null\nprintln(name?.length ?: 4)'),
     choice('smart-cast', 'Một thuộc tính kiểu `String?` có thể thay đổi giữa hai lần đọc. Cách nào vừa kiểm tra `null` vừa xử lý đúng giá trị đã đọc?', 'Cả hai dùng một giá trị ổn định trong body.', [['Gán vào một biến `val` cục bộ rồi kiểm tra biến đó', 'Theo dõi được stable local.'], ['Dùng `?.let` và xử lý giá trị qua tham số lambda', 'Giá trị checked được đưa vào lambda.'], ['Kiểm tra thuộc tính rồi đọc trực tiếp thuộc tính lần nữa', 'Giá trị có thể đổi.']], [0, 1], 'multiple'),
   ],
   retry: [

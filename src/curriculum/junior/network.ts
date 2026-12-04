@@ -9,7 +9,7 @@ export const network = kotlinLesson({
   definitions: [
     ['HTTP và REST', 'HTTP quy định request/response gồm method, headers, status và body. Tài nguyên REST có quy ước rõ ràng URI và semantics thao tác; JSON chỉ là một cách biểu diễn.'],
     ['Transport failure', 'Không nhận được response hợp lệ do các lỗi như DNS, I/O, TLS hoặc timeout.'],
-    ['Serialization và DTO', 'Chuyển dữ liệu giữa wire representation và kiểu dữ liệu. DTO phản ánh contract server; domain model phản ánh invariant của app.'],
+    ['Serialization và DTO', 'Chuyển dữ liệu giữa wire representation và kiểu dữ liệu. DTO phản ánh contract server; domain model phản ánh invariant của ứng dụng.'],
   ],
   mechanism: [
     'GET đọc tài nguyên, POST thường tạo hoặc thực hiện lệnh. Status 2xx là HTTP success nhưng body vẫn có thể vắng hoặc invalid theo cam kết của API. 401/403/404/429/5xx cần xử lý khác nhau. Một timeout không chứng minh server chưa thực hiện POST.',
@@ -18,7 +18,7 @@ export const network = kotlinLesson({
     'Đặt deadline hợp lý cho connect/read/write và toàn bộ call theo mục tiêu trải nghiệm. Retry có giới hạn, backoff/jitter và tôn trọng Retry-After khi hợp contract. Chỉ tự retry thao tác an toàn hoặc có idempotency key được server hỗ trợ.',
   ],
   examples: [
-    ['Hợp đồng endpoint và timeout', 'Trong module luyện tập, tạo Retrofit qua Retrofit.Builder với base URL HTTPS kết thúc bằng /. Đăng ký converter kotlinx.serialization cho DTO, rồi cài client này. Không cần gọi dịch vụ thật để đọc contract.',
+    ['Hợp đồng endpoint và timeout', 'Trong mô-đun luyện tập, tạo Retrofit qua Retrofit.Builder với base URL HTTPS kết thúc bằng /. Đăng ký converter kotlinx.serialization cho DTO, rồi cài client này. Không cần gọi dịch vụ thật để đọc contract.',
       `import java.util.concurrent.TimeUnit
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient

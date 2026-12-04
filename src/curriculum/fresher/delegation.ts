@@ -63,7 +63,7 @@ fun main() {
 }`, 'invalid\nclose', 'require ném IllegalArgumentException. Không qua action thành công; finally chạy sau catch.'],
   ],
   applications: [
-    ['Dữ liệu đọc ít và tính đủ rẻ trên thread caller', 'Dùng lazy để tránh tính trước, hoặc computed getter khi phải phản ánh dữ liệu nguồn luôn mới.', 'Cache lazy có thể stale nếu nguồn cập nhật, và lần đọc đầu vẫn trả chi phí ngay trên thread đó.'],
+    ['Dữ liệu đọc ít và tính đủ rẻ trên thread caller', 'Dùng lazy để tránh tính trước, hoặc computed getter khi phải phản ánh dữ liệu nguồn luôn mới.', 'Giá trị lazy có thể cũ nếu nguồn thay đổi. Lần đọc đầu tiên phải tính giá trị trên chính luồng đang đọc.'],
     ['Reuse implementation của interface', 'Dùng delegation khi wrapper chỉ cần thay rõ một số member công khai.', 'Luồng gọi nội bộ backing không bị intercept. Composition tường minh dễ theo dõi khi policy phức tạp.'],
   ],
   mistakes: [

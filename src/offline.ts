@@ -1,12 +1,13 @@
+import { vi } from './ui/vi.ts'
 import { useEffect, useState } from 'react'
 
 export function useOffline() {
-  const [offline, setOffline] = useState(import.meta.env.PROD ? 'Đang chuẩn bị offline…' : 'Offline kiểm tra trên bản build')
+  const [offline, setOffline] = useState<string>(import.meta.env.PROD ? vi.offline.preparing : vi.offline.development)
   const [waiting, setWaiting] = useState<ServiceWorker>()
   useEffect(() => {
     if (!import.meta.env.PROD) return
     if (!('serviceWorker' in navigator)) {
-      setOffline('Trình duyệt không hỗ trợ offline')
+      setOffline(vi.offline.unsupported)
       return
     }
     const serviceWorker = navigator.serviceWorker
@@ -15,7 +16,7 @@ export function useOffline() {
     const listeners = new Map<ServiceWorker, () => void>()
     const onController = () => {
       setWaiting(undefined)
-      setOffline('Sẵn sàng học offline')
+      setOffline(vi.offline.ready)
     }
     if (serviceWorker.controller) onController()
     const onUpdate = () => {
@@ -23,7 +24,7 @@ export function useOffline() {
       if (!worker) return
       const onState = () => {
         if (worker.state === 'installed' && serviceWorker.controller) setWaiting(worker)
-        if (worker.state === 'redundant' && !serviceWorker.controller) setOffline('Chưa tải đủ học liệu offline')
+        if (worker.state === 'redundant' && !serviceWorker.controller) setOffline(vi.offline.incomplete)
       }
       listeners.set(worker, onState)
       worker.addEventListener('statechange', onState)
@@ -37,8 +38,8 @@ export function useOffline() {
       result.addEventListener('updatefound', onUpdate)
       onUpdate()
       await serviceWorker.ready
-      if (!disposed && serviceWorker.controller) setOffline('Sẵn sàng học offline')
-    }).catch(() => { if (!disposed && !serviceWorker.controller) setOffline('Chưa tải đủ học liệu offline') })
+      if (!disposed && serviceWorker.controller) setOffline(vi.offline.ready)
+    }).catch(() => { if (!disposed && !serviceWorker.controller) setOffline(vi.offline.incomplete) })
     return () => {
       disposed = true
       serviceWorker.removeEventListener('controllerchange', onController)

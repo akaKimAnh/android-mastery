@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const collectionCosts = kotlinLesson({
-  id: 'kotlin-collection-costs', topic: 'collections', title: 'Collections: chọn theo thao tác và chi phí',
+  id: 'kotlin-collection-costs', topic: 'collections', title: 'Chọn Collections theo cách đọc và sửa dữ liệu',
   level: 0, module: 'Nền tảng Kotlin', prerequisites: ['kotlin-equality'], minutes: 50,
   overview: 'Chọn List, Set hoặc Map theo cách đọc và cập nhật dữ liệu. Tính riêng chi phí tạo cấu trúc và chi phí cho mỗi lần tra cứu.',
   objectives: ['So List, Set và Map theo thứ tự, duplicate và cách truy cập.', 'Tính chi phí chuỗi thao tác với giả định implementation.', 'Xử lý key trùng và giữ thứ tự cần thiết.'],
@@ -42,7 +42,7 @@ fun main() {
     ['Một bản ghi mất sau associateBy.', 'Key trùng được ghi đè bởi phần tử sau.', 'Dùng groupBy hoặc kiểm/định nghĩa chính sách duplicate.'],
   ],
   practices: ['Chọn một thao tác chủ đạo trước khi chọn kiểu.', 'Nêu implementation khi nói Big O.', 'Test duplicate, thứ tự và input rỗng.'],
-  summary: ['List giữ thứ tự và duplicate, Set giữ membership, Map truy cập qua key.', 'Tính cả chi phí xây và duy trì chỉ mục.'],
+  summary: ['List giữ thứ tự và cho phép trùng. Set giúp kiểm tra một phần tử có mặt hay không. Map tra dữ liệu theo khóa.', 'Tính cả chi phí xây và duy trì chỉ mục.'],
   glossary: [['Index phụ', 'Bản biểu diễn dữ liệu tối ưu cho một dạng tra cứu.'], ['Amortized', 'Chi phí chia đều trên chuỗi thao tác; một lần riêng vẫn có thể đắt.']],
   references: [['Kotlin Collection types', 'https://kotlinlang.org/docs/collection-types.html'], ['Kotlin associateBy', 'https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/associate-by.html']],
   exercises: [

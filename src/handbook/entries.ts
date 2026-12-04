@@ -39,7 +39,7 @@ export const entries = [
     situation: 'Nhóm muốn biết việc trì hoãn khởi tạo một SDK có làm màn hình đầu sẵn sàng nhanh hơn.',
     decision: 'Chọn luồng thao tác, chế độ khởi động và chỉ số trước khi sửa. Dùng Macrobenchmark trên bản build gần release. Giữ nguyên thiết bị, dữ liệu và chế độ biên dịch. Xem trace để biết công việc đã chuyển sang thời điểm nào.',
     tradeoff: 'Trì hoãn có thể giúp khung hình đầu tiên xuất hiện sớm hơn nhưng làm lần tương tác đầu chậm hơn. Đo cả thời điểm người dùng có thể bắt đầu thao tác.',
-    antiPattern: 'So một lần mở bản debug trên trình giả lập với một lần mở bản release trên điện thoại.',
+    antiPattern: 'So một lần mở bản gỡ lỗi trên trình giả lập với một lần mở bản phát hành trên điện thoại.',
     checks: ['Giữ thiết bị, loại bản build, dữ liệu và số lần đo giống nhau.', 'So sánh phân bố của nhiều lần đo.', 'Kiểm tra lỗi hoặc tác dụng phụ sau khi trì hoãn khởi tạo.'],
     source: ['Android Developers · Write a Macrobenchmark', 'https://developer.android.com/topic/performance/benchmarking/macrobenchmark-overview'],
   },

@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const extensions = kotlinLesson({
-  id: 'kotlin-extensions', topic: 'extensions', title: 'Extension resolution và receiver',
+  id: 'kotlin-extensions', topic: 'extensions', title: 'Kotlin chọn Extension Function nào?',
   level: 1, module: 'Kotlin Core', prerequisites: ['kotlin-oop', 'kotlin-null-safety'], minutes: 40,
   overview: 'Dự đoán extension nào được gọi dựa trên kiểu trình biên dịch thấy. Phân biệt cách chọn đó với việc gọi một phương thức được lớp con ghi đè.',
   objectives: ['Dự đoán extension qua base reference.', 'Phân biệt member cùng tên và extension.', 'Dùng nullable receiver và extension property đúng cam kết.'],
@@ -44,7 +44,7 @@ fun main() {
 }`, 'Unknown\nA7', 'Extension nhận null theo khai báo và chỉ tính getter; không thay receiver.'],
   ],
   applications: [
-    ['Chuyển đổi dữ liệu ở biên UI', 'Dùng extension toUiModel khi là biến đổi rõ ràng và không cần service ẩn.', 'Extension giúp đọc theo kiểu receiver. Nếu cần dependency, class mapper có constructor explicit dễ test.'],
+    ['Chuyển đổi dữ liệu ở biên UI', 'Dùng extension toUiModel khi là biến đổi rõ ràng và không cần service ẩn.', 'Extension giúp đọc theo kiểu receiver. Nếu cần dependency, class mapper có constructor explicit dễ kiểm thử.'],
     ['Thay đổi hành vi theo runtime', 'Dùng contract member override nếu sở hữu hierarchy; nếu không, adapter hoặc strategy công khai.', 'Explicit dispatch tránh dựa vào kiểu tĩnh ngẫu nhiên của biến.'],
   ],
   mistakes: [

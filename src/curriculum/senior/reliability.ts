@@ -69,7 +69,7 @@ fun main() {
     choice('denom', 'Log ghi 5 lỗi nhưng bạn không biết có bao nhiêu người dùng hay phiên sử dụng. Có thể kết luận gì từ số liệu này?', 'Không có mẫu số để suy rate.', [['Chỉ biết count quan sát được', 'Thiếu denominator.'], ['Rate là 5%', 'Không thể suy.']], [0], 'single', undefined, true),
     truth('recovery', 'Dừng rollout đủ để kết luận người dùng đã cài bản lỗi có thể sử dụng lại bình thường.', false, 'Halt giới hạn phát thêm.', 'Đo nhóm bị ảnh hưởng.'),
     fill('objective', 'Tên viết tắt của mục tiêu độ tin cậy dịch vụ trong một khoảng thời gian là gì?', 'SLO', 'SLO là Service Level Objective.', true),
-    choice('metric', 'Cần tệp gì để đọc tên lớp và phương thức trong stack trace của bản release đã thu gọn?', 'Mapping cùng artifact.', [['Mapping đúng build', 'Đảm bảo tên khớp.'], ['Log raw token để tìm user', 'Vi phạm privacy và không giải stack.']], [0]),
+    choice('metric', 'Cần tệp gì để đọc tên lớp và phương thức trong stack trace của bản phát hành đã thu gọn?', 'Mapping cùng artifact.', [['Mapping đúng build', 'Đảm bảo tên khớp.'], ['Log raw token để tìm user', 'Vi phạm privacy và không giải stack.']], [0]),
     choice('mitigate', 'Trong lúc xử lý sự cố, những bước nào giúp bạn đo được tình trạng và đánh giá biện pháp giảm tác động?', 'Khoanh vùng, giảm tác động và kiểm hồi phục.', [['Xem cohort build/device', 'Tìm phạm vi.'], ['Ghi thời điểm mitigation và đo sau đó', 'Có bằng chứng.'], ['Xóa toàn bộ logs khi deploy fix', 'Mất timeline.']], [0, 1], 'multiple'),
   ],
   retry: [

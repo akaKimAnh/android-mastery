@@ -1,7 +1,7 @@
 import { choice, fill, kotlinLesson, truth } from '../kotlin.ts'
 
 export const migrationStrategy = kotlinLesson({
-  id: 'android-legacy-migration-build', topic: 'migration-strategy', title: 'Migration legacy, modularization và build performance',
+  id: 'android-legacy-migration-build', topic: 'migration-strategy', title: 'Nâng cấp mã cũ, chia mô-đun và cải thiện thời gian build',
   level: 5, module: 'Thiết kế hệ thống', prerequisites: ['android-mobile-system-design', 'android-feature-modules-boundaries'], minutes: 70,
   overview: 'Chuyển hệ thống cũ từng phần để có thể quay lui. Đo tác động đến hành vi sản phẩm và thời gian build của đội phát triển.',
   objectives: ['Lập đường migration với biên, parity và điểm rollback.', 'Phân biệt cấu hình Gradle, task cache và incremental work.', 'Chọn chỉ số build và product guardrails cho từng bước.'],
@@ -11,7 +11,7 @@ export const migrationStrategy = kotlinLesson({
     ['Build cache', 'Tái sử dụng task outputs khi declared inputs tương đương; khác configuration cache lưu kết quả cấu hình và khác incremental work trong task.'],
   ],
   mechanism: [
-    'Bắt đầu bằng inventory owner, luồng critical, API contracts và data compatibility. Viết test characterization cho behavior hiện có kể cả bug được chấp nhận tạm. Đặt adapter seam để phân route hay module theo flag. Chuyển một pilot có tác động vừa và đo trước/sau.',
+    'Bắt đầu bằng inventory owner, luồng critical, API contracts và data compatibility. Viết bài kiểm thử characterization cho behavior hiện có kể cả bug được chấp nhận tạm. Đặt adapter seam để phân route hay module theo flag. Chuyển một pilot có tác động vừa và đo trước/sau.',
     'Dùng shadow read khi an toàn để so kết quả hai đường, tránh double-write bất cẩn. Nếu cần dual-write, định nghĩa transaction/outbox, thứ tự ghi, reconciliation và source of truth. Expand schema trước, backfill idempotently, cutover sau khi đủ coverage/cohort, rồi mới ngừng đọc format cũ.',
     'Đo riêng cold clean build, warm incremental edit, CI cache hit và configuration time. Build cache cần inputs/outputs đầy đủ, deterministic tasks và không nhúng secrets. Giảm API leakage, processor không incremental và work lặp trước khi tách thêm modules.',
     'Rollback không đơn giản đổi flag nếu data mới đã viết theo schema cũ không đọc được. Đặt checkpoint trước mỗi thay đổi irreversible, giữ read compatibility và kill switch. Viết owner/date, criterion tháo đường cũ, guardrail và xác minh loại bỏ dead code sau rollout.',
@@ -67,7 +67,7 @@ fun main() {
     ['Khi nào loại đường cũ?', 'Khi parity, telemetry usage, compatibility và rollout đủ, có owner xác nhận downstream không cần nữa.'],
   ],
   quiz: [
-    choice('cutover', 'Dữ liệu đã được ghi theo cấu trúc mới mà phiên bản cũ không đọc được. Chỉ tắt cờ tính năng có đủ để quay về bản cũ không?', 'Cần tương thích cả dữ liệu.', [['Không chắc, phải xem đường đọc và schema', 'Data có thể đã irreversible.'], ['Đủ cho mọi migration', 'Flag không đảo schema.']], [0], 'single', undefined, true),
+    choice('cutover', 'Dữ liệu đã được ghi theo cấu trúc mới mà phiên bản cũ không đọc được. Chỉ tắt cờ tính năng có đủ để quay về bản cũ không?', 'Cần tương thích cả dữ liệu.', [['Không chắc, phải xem đường đọc và schema', 'Data có thể đã irreversible.'], ['Đủ cho mọi migration', 'Đổi cờ tính năng không tự hoàn tác thay đổi cấu trúc dữ liệu.']], [0], 'single', undefined, true),
     truth('shadow', 'Khi đọc song song để so kết quả với luồng chính (shadow read), luồng phụ không nên tạo thêm tác dụng phụ trong hệ thống.', true, 'Mục tiêu là so sánh.', 'Double-write cần contract riêng.'),
     fill('cache', 'Cơ chế nào của Gradle lưu kết quả của task để dùng lại khi đầu vào phù hợp? Nhập tên tiếng Anh.', 'build cache', 'Build cache lưu đầu ra của task. Configuration cache lưu kết quả của giai đoạn cấu hình.', true),
     choice('metrics', 'Cần đo những tình huống build nào để đánh giá việc tách module có cải thiện thời gian build hay không?', 'Cần workloads thực.', [['Clean, incremental và cache behavior', 'Đánh giá từng cost.'], ['Chỉ tổng số modules', 'Không đo thời gian.']], [0]),

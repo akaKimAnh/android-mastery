@@ -13,7 +13,7 @@ export const sealedTypes = kotlinLesson({
   mechanism: [
     'Thay isLoading/isError/data bằng trạng thái có hợp đồng: Pending không có dữ liệu; Ready mang data; Failed giữ lý do. Một instance chỉ thuộc một nhánh nên không sinh tổ hợp bất hợp lệ ngoài thiết kế. Nếu muốn hiển thị dữ liệu cũ khi đang refresh, cho payload thích hợp vào state tương ứng.',
     'Với sealed type, code ở module/package được phép mới khai báo direct subtype phù hợp. Các lớp con gián tiếp đi theo mức mở của parent trực tiếp; khi dùng when, nhánh type check vẫn bao phủ subtypes của kiểu nhánh đó.',
-    'Dùng when như expression không có else khi muốn trình biên dịch báo nhánh thiếu khi thêm trạng thái. Ở biên đọc dữ liệu API, enum không biết mã mới của server; parser cần quyết định unknown, null hoặc fallback an toàn có ghi rõ.',
+    'Dùng when như expression không có else khi muốn trình biên dịch báo nhánh thiếu khi thêm trạng thái. Ở biên đọc dữ liệu API, enum không biết mã mới của máy chủ; parser cần quyết định unknown, null hoặc fallback an toàn có ghi rõ.',
     'Không lưu ordinal cho database/protocol vì thứ tự enum có thể đổi. Đặt code ổn định và test mapping với dữ liệu cũ. Tên enum cũng có thể bị đổi trong source khi refactor.',
   ],
   examples: [
@@ -52,7 +52,7 @@ fun main() {
     ['Mô hình kết quả domain khác nhau', 'Dùng sealed interface và các data class/data object cho payload riêng.', 'Thêm variant có thể làm nơi gọi hàm cần đổi khi compile lại. Cân nhắc độ ổn định nếu là API công khai.'],
   ],
   mistakes: [
-    ['Save ordinal rồi sắp lại enum.', 'Ordinal đổi theo thứ tự khai báo.', 'Save explicit code và hỗ trợ dữ liệu cũ.'],
+    ['Save ordinal rồi sắp lại enum.', 'Ordinal đổi theo thứ tự khai báo.', 'Lưu mã riêng cho từng trạng thái và đọc được dữ liệu từ phiên bản cũ.'],
     ['Dùng else ẩn khi thêm nhánh giao diện mới.', 'Nhánh mới rơi vào default quá rộng.', 'Khi các ca cùng được sở hữu, dùng exhaustive when và xử lý nhánh mới có chủ đích.'],
   ],
   practices: ['Dùng trạng thái đúng miền thay vì nhiều flag.', 'Tách parser đầu vào chưa biết khỏi enum nội bộ.', 'Test loading, ready, failed và unknown wire code.'],

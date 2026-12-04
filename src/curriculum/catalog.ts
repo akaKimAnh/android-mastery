@@ -35,6 +35,7 @@ import { persistence } from './junior/persistence.ts'
 import { views } from './junior/views.ts'
 import { composeState } from './junior/compose.ts'
 import { composeScreen } from './junior/compose-screen.ts'
+import { navigation3 } from './junior/navigation3.ts'
 import { offlineFirst } from './middle/offline.ts'
 import { solid } from './middle/solid.ts'
 import { cleanArchitecture } from './middle/clean.ts'
@@ -57,6 +58,7 @@ import { adaptive } from './senior/adaptive.ts'
 import { systemDesign } from './staff/system.ts'
 import { migrationStrategy } from './staff/migration.ts'
 import { leadership } from './staff/leadership.ts'
+import { multiplatform } from './staff/multiplatform.ts'
 import { runtimeInternals } from './expert/runtime.ts'
 import { ipcAndRendering } from './expert/ipc-render.ts'
 import { compiler } from './expert/compiler.ts'
@@ -68,9 +70,9 @@ export const lessons: readonly Lesson[] = [logic, types, functions, nullSafety, 
   collectionCosts, structures, algorithms, debugging, classes, dataCopy, oop, interfaces, sealedTypes, extensions,
   transforms, lambdas, scopeFunctions, generics, inline, delegation, dslReflection, interop, androidBasics,
   coroutines, cancellation, flowOperators, flowState, viewModel, architecture, network, persistence,
-  views, composeState, composeScreen, solid, cleanArchitecture, uiPatterns, designPatterns, dependencyInjection,
+  views, composeState, composeScreen, navigation3, solid, cleanArchitecture, uiPatterns, designPatterns, dependencyInjection,
   offlineFirst, background, androidTests, composeDeep, localization, authentication, concurrency, performance, security, gradle,
-  modularization, release, reliability, adaptive, systemDesign, migrationStrategy, leadership, runtimeInternals,
+  modularization, release, reliability, adaptive, systemDesign, migrationStrategy, leadership, multiplatform, runtimeInternals,
   ipcAndRendering, compiler, sdkDesign, platformEvolution]
 export const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]))
 export const lessonsByTopic = new Map<string, Lesson[]>()
